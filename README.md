@@ -3,7 +3,7 @@
 
 **Versão:** 1.0  
 **Data:** Outubro de 2026  
-**Tipo:** Plataforma web de paisagismo visual  
+**Tipo:** PWA instalável de paisagismo visual<br>
 **Público-alvo:** Pessoas que desejam planejar jardins e profissionais de paisagismo.
 
 ---
@@ -13,6 +13,8 @@
 O VerdeForma é uma plataforma web de paisagismo que permite criar projetos visuais a partir de fotografias reais de jardins, quintais, fachadas, varandas e outras áreas externas.
 
 A aplicação oferece um editor visual no qual o usuário pode adicionar plantas, árvores, arbustos, vasos, pedras e elementos decorativos sobre uma fotografia. Esses elementos podem ser arrastados, redimensionados, girados, duplicados e excluídos.
+
+A aplicação será uma Progressive Web App (PWA), instalável em dispositivos compatíveis. O usuário poderá abrir projetos já baixados, criar e editar projetos sem conexão; as alterações serão salvas no dispositivo e sincronizadas com a conta quando a conexão voltar.
 
 O sistema contará com um dashboard inicial que apresenta os projetos já criados e um botão para iniciar novos projetos.
 
@@ -32,6 +34,8 @@ Desenvolver uma plataforma intuitiva que permita planejar, editar, salvar e apre
 - Disponibilizar um catálogo pesquisável de plantas.
 - Permitir manipulação dos elementos com mouse e toque.
 - Implementar salvamento e carregamento dos projetos.
+- Permitir criar e editar projetos offline, sincronizando alterações quando houver conexão.
+- Permitir instalar e abrir a aplicação como PWA em dispositivos compatíveis.
 - Permitir exportação das composições como imagem.
 - Garantir segurança e privacidade dos projetos.
 - Preparar a arquitetura para futuras integrações com inteligência artificial.
@@ -320,6 +324,8 @@ Elementos:
 
 - Cabeçalho.
 - Projetos recentes.
+- Projetos locais e estado de sincronização.
+- Indicador de conexão e de alterações pendentes.
 - Pesquisa.
 - Ordenação.
 - Botão "Novo projeto".
@@ -349,6 +355,7 @@ Elementos:
 - Controles de transformação.
 - Histórico.
 - Status de salvamento.
+- Status de conexão e sincronização.
 - Botão de exportação.
 
 ## 6.6. Apresentação
@@ -375,7 +382,7 @@ Elementos:
 
 # 7. ARQUITETURA TÉCNICA
 
-A aplicação será desenvolvida como uma plataforma web responsiva, com arquitetura modular.
+A aplicação será desenvolvida como uma PWA responsiva, instalável em navegadores compatíveis, com arquitetura modular e suporte à edição offline.
 
 A recomendação é evitar microserviços no MVP para manter o desenvolvimento simples.
 
@@ -386,6 +393,7 @@ Tecnologias:
 - React.
 - TypeScript.
 - Vite.
+- vite-plugin-pwa para integração do manifesto e do service worker.
 - React Router.
 - React Konva.
 - Zustand.
@@ -401,6 +409,7 @@ Responsabilidades:
 - Estado das composições.
 - Navegação.
 - Exportação pelo navegador.
+- Indicação da conexão e da situação de sincronização.
 
 ## 7.2. Editor visual
 
@@ -435,7 +444,7 @@ Responsabilidades:
 
 - Cadastro de usuários.
 - Autenticação.
-- Armazenamento dos projetos.
+- Armazenamento dos projetos sincronizados.
 - Catálogo de plantas.
 - Armazenamento das fotografias.
 - Controle de acesso.
@@ -459,6 +468,26 @@ As operações comuns de leitura e gravação poderão utilizar o cliente Supaba
 - Banco de dados: Supabase.
 - Arquivos: Supabase Storage.
 - Repositório: GitHub.
+- A aplicação deverá ser publicada via HTTPS, requisito para instalação e service workers em produção.
+
+## 7.6. PWA e funcionamento offline
+
+O service worker deverá armazenar em cache o shell da aplicação e seus arquivos estáticos para permitir abrir a interface sem conexão. Dados privados de projetos e respostas autenticadas do Supabase não deverão ser armazenados no cache HTTP do service worker.
+
+O manifesto deverá definir, no mínimo, o nome, o nome curto, a rota inicial, o modo de exibição, as cores do tema e ícones nos tamanhos exigidos pelos navegadores compatíveis.
+
+O armazenamento local durável será feito em IndexedDB. A cópia local de cada projeto deverá incluir o documento editável e, quando necessário para edição offline, os arquivos de imagem associados. O catálogo necessário para editar projetos baixados também deverá estar disponível localmente.
+
+Regras de funcionamento:
+
+- O usuário deverá ter iniciado uma sessão online antes de ficar sem conexão. Para continuar um projeto existente offline, deverá tê-lo aberto ou baixado enquanto estava online; projetos novos poderão ser criados offline se o catálogo necessário estiver disponível localmente.
+- Projetos criados ou alterados offline deverão ser salvos primeiro no dispositivo e identificados como pendentes de sincronização; o envio de fotografias para o Supabase Storage também ficará pendente.
+- Ao iniciar a aplicação e quando a conexão voltar, a aplicação deverá tentar sincronizar a fila pendente. A interface deverá continuar a funcionar mesmo se a sincronização falhar, sem apresentar o conteúdo local como sincronizado.
+- A sincronização deverá ser idempotente para evitar duplicar projetos ou uploads ao repetir tentativas. Não deverá depender exclusivamente da API Background Sync, que não tem suporte uniforme nos navegadores.
+- Se o projeto na nuvem tiver sido alterado desde a última cópia local, a aplicação deverá preservar as duas versões e pedir ao usuário para resolver o conflito; não deverá sobrescrever alterações silenciosamente.
+- A aplicação deverá informar quando houver alterações locais pendentes e oferecer uma ação explícita para tentar sincronizar novamente.
+- A autenticação, o cadastro, a recuperação de senha e o primeiro download de um projeto exigem conexão. O acesso offline limita-se a dados já armazenados localmente para a conta autenticada.
+- A aplicação deverá lidar com limites de armazenamento do dispositivo e falhas ao persistir dados, informando o usuário e evitando indicar que conteúdo não persistido foi salvo.
 
 # 8. ESTRUTURA DO REPOSITÓRIO
 
@@ -467,6 +496,9 @@ A estrutura sugerida é:
 verdeforma/
 - apps/
   - web/
+    - public/
+      - icons/
+      - manifest.webmanifest
     - src/
       - components/
       - features/
@@ -476,6 +508,8 @@ verdeforma/
         - auth/
       - hooks/
       - lib/
+        - offline/
+        - sync/
       - routes/
       - types/
   - api/
@@ -567,6 +601,8 @@ Cada projeto deverá armazenar:
 - Data da última alteração.
 - Versão do formato dos dados.
 
+Na cópia local em IndexedDB, cada projeto também deverá manter metadados de sincronização, incluindo o identificador da conta proprietária, o identificador local, o estado de sincronização e a versão remota usada como base. Esses metadados locais não substituem as regras de acesso do Supabase.
+
 Cada elemento deverá conter:
 
 - id.
@@ -619,11 +655,11 @@ O usuário poderá reverter operações e reaplicá-las.
 
 ## 10.8. Salvamento
 
-O sistema deverá indicar se as alterações estão sendo salvas, foram salvas ou apresentaram erro.
+O sistema deverá diferenciar claramente alterações salvas no dispositivo, pendentes de sincronização, sincronizadas com a nuvem e com erro.
 
-O salvamento automático deverá utilizar um intervalo de espera após as alterações, evitando enviar uma requisição a cada movimento.
+O salvamento local deverá ocorrer antes de confirmar que uma alteração foi persistida. O salvamento automático deverá utilizar um intervalo de espera após as alterações, evitando gravar em IndexedDB ou enviar uma requisição a cada movimento.
 
-O sistema não deverá informar que o projeto foi salvo antes de receber a confirmação da operação.
+Quando houver conexão, as alterações serão sincronizadas com a nuvem; a interface só deverá marcar o projeto como sincronizado após a confirmação do Supabase. Falhas de rede não deverão descartar a cópia local nem a fila de sincronização.
 
 # 11. SEGURANÇA
 
@@ -642,6 +678,10 @@ Medidas necessárias:
 - Tratar erros de rede e falhas de salvamento.
 - Implementar exclusão adequada dos arquivos relacionados a projetos removidos.
 - Testar tentativas de acesso entre contas diferentes.
+- Associar os dados offline à conta proprietária e impedir que uma sessão acesse cópias locais de outra conta.
+- Ao sair da conta, informar se existem alterações pendentes e permitir sincronizá-las antes de remover ou manter os dados locais; nunca apagar alterações pendentes sem confirmação.
+- Não armazenar tokens, credenciais ou respostas privadas no cache do service worker.
+- Considerar que dados em IndexedDB são acessíveis no dispositivo por quem controla o perfil do navegador; não armazenar segredos nesses dados.
 
 # 12. PLANO DE DESENVOLVIMENTO DO MVP
 
@@ -653,12 +693,13 @@ Atividades:
 
 - Criar o repositório.
 - Configurar React, TypeScript e Vite.
+- Configurar manifesto, ícones, service worker e estratégia de cache da PWA.
 - Criar o layout básico.
 - Implementar rotas.
 - Configurar Supabase.
 - Implementar autenticação.
 
-Entrega: aplicação navegável com cadastro e login.
+Entrega: aplicação navegável e instalável em navegadores compatíveis, com cadastro e login online.
 
 ## Semana 2 — Dashboard e canvas inicial
 
@@ -703,13 +744,15 @@ Entrega: editor funcional para composições básicas.
 Atividades:
 
 - Criar estrutura das tabelas.
-- Implementar gravação dos projetos.
+- Implementar gravação local dos projetos em IndexedDB.
+- Implementar fila de sincronização e envio de fotografias pendentes.
 - Implementar carregamento.
 - Implementar salvamento automático.
+- Implementar detecção e resolução explícita de conflitos.
 - Configurar políticas de acesso.
-- Testar recuperação dos projetos.
+- Testar recuperação dos projetos online e offline.
 
-Entrega: projetos persistentes e protegidos.
+Entrega: projetos persistentes no dispositivo e na nuvem, com sincronização protegida.
 
 ## Semana 6 — Exportação e responsividade
 
@@ -719,8 +762,9 @@ Atividades:
 - Adaptar o editor para telas menores.
 - Melhorar a navegação por toque.
 - Implementar estados de erro e carregamento.
+- Validar instalação, abertura offline e atualização da PWA.
 
-Entrega: primeira versão utilizável em desktop e celular.
+Entrega: primeira versão utilizável em desktop e celular, instalada e com edição offline.
 
 ## Semanas 7 e 8 — Testes e publicação
 
@@ -752,6 +796,10 @@ O MVP será considerado funcional quando:
 10. O usuário conseguir exportar uma imagem.
 11. Os projetos privados não puderem ser acessados por usuários não autorizados.
 12. A interface funcionar em desktop e celular.
+13. A PWA puder ser instalada em navegadores compatíveis e abrir seu shell sem conexão.
+14. Um projeto previamente baixado puder ser editado offline e um projeto novo puder ser criado offline quando o catálogo necessário estiver disponível, com alterações e imagens preservadas localmente.
+15. Alterações offline forem sincronizadas ao restabelecer a conexão, com estado visível e sem duplicação.
+16. Conflitos entre cópia local e remota forem sinalizados e resolvidos sem sobrescrita silenciosa.
 
 # 14. TESTES
 
@@ -785,6 +833,10 @@ Validar:
 - Carregamento.
 - Exportação.
 - Integração com banco de dados.
+- Persistência local e retomada da fila após fechar e reabrir a aplicação.
+- Sincronização repetida sem duplicar projetos ou arquivos.
+- Tratamento de falha de rede e de limites de armazenamento.
+- Resolução de conflito entre cópias local e remota.
 
 ## Testes de segurança
 
@@ -795,6 +847,10 @@ Validar se um usuário consegue acessar somente os projetos autorizados.
 Fluxo principal:
 
 Login → Dashboard → Novo projeto → Upload da foto → Adicionar plantas → Editar composição → Salvar → Reabrir → Exportar.
+
+Fluxo offline:
+
+Login online → Abrir projeto → Ficar sem conexão → Editar e salvar localmente → Fechar e reabrir a aplicação offline → Reconectar → Sincronizar → Confirmar o projeto atualizado na nuvem.
 
 # 15. FUNCIONALIDADES FUTURAS
 
@@ -854,9 +910,21 @@ Mitigação: entregar primeiro o editor funcional.
 
 ## Perda de alterações
 
-Risco: falhas de rede durante o salvamento.
+Risco: falhas de rede, encerramento da aplicação ou falta de espaço no dispositivo durante o salvamento ou a sincronização.
 
-Mitigação: autosave, estados de salvamento e recuperação de alterações pendentes.
+Mitigação: gravar localmente antes de confirmar, manter fila persistente, indicar estados de sincronização e informar falhas de armazenamento.
+
+## Conflitos de sincronização
+
+Risco: o mesmo projeto ser alterado em mais de um dispositivo antes da sincronização.
+
+Mitigação: detectar divergência pela versão remota usada como base, preservar as duas cópias e solicitar resolução explícita.
+
+## Dados locais no dispositivo
+
+Risco: outras pessoas com acesso ao mesmo perfil do navegador visualizarem projetos armazenados localmente.
+
+Mitigação: associar registros à conta, isolar dados entre sessões, oferecer remoção local segura após sincronização e informar sobre o armazenamento no dispositivo.
 
 ## Problemas de desempenho
 
@@ -917,6 +985,8 @@ Esse fluxo representa o valor central do VerdeForma.
 - Ação principal: botão "+ Novo projeto".
 - Principal diferencial: editor visual com elementos arrastáveis e redimensionáveis.
 - Frontend: React + TypeScript + Vite.
+- Distribuição: PWA instalável com service worker e manifesto.
+- Funcionamento offline: projetos e imagens previamente carregados persistidos em IndexedDB, com fila de sincronização.
 - Canvas: React Konva.
 - Estado: Zustand.
 - Backend: Node.js + Express quando necessário.
@@ -924,6 +994,7 @@ Esse fluxo representa o valor central do VerdeForma.
 - Autenticação: Supabase Auth.
 - Arquivos: Supabase Storage.
 - Hospedagem: Vercel para o frontend e serviço Node.js para a API.
+- Sincronização: Supabase como armazenamento remoto; IndexedDB como cópia local de trabalho.
 - Primeira versão: sem dependência obrigatória de IA.
 - Próxima evolução: geração realista com IA, orçamento e ferramentas profissionais.
 
@@ -933,7 +1004,7 @@ O VerdeForma será uma plataforma de paisagismo visual cujo objetivo é permitir
 
 O dashboard organizará os projetos e facilitará a criação de novos. O editor permitirá montar composições sobre fotografias reais, controlando individualmente cada elemento.
 
-A prioridade é entregar uma experiência confiável de criação, edição, salvamento e exportação. A partir dessa base, será possível acrescentar recursos de inteligência artificial e planejamento sem comprometer a simplicidade do produto inicial.
+A prioridade é entregar uma experiência confiável de criação, edição, salvamento offline, sincronização e exportação. A PWA deverá preservar o trabalho no dispositivo quando a rede falhar, comunicar claramente o estado de sincronização e evitar conflitos com sobrescritas silenciosas. A partir dessa base, será possível acrescentar recursos de inteligência artificial e planejamento sem comprometer a simplicidade do produto inicial.
 
 **Primeiro marco de desenvolvimento:** construir o dashboard, o fluxo de criação de projeto e um canvas capaz de receber uma fotografia. Em seguida, implementar o catálogo e as ferramentas de edição.
 
