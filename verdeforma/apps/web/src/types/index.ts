@@ -1,0 +1,55 @@
+export interface User {
+  id: string
+  email: string
+  name: string | null
+  account_type: 'homeowner' | 'professional' | null
+  created_at: string
+}
+
+export interface Plant {
+  id: string
+  name: string
+  scientific_name: string | null
+  category: string
+  image_path: string | null
+  sunlight: string | null
+  mature_size: string | null
+  description: string | null
+}
+
+export interface CanvasElement {
+  id: string
+  plantId: string | null
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation: number
+  zIndex: number
+  locked: boolean
+}
+
+export interface ProjectDocument {
+  elements: CanvasElement[]
+  canvas_width: number
+  canvas_height: number
+}
+
+export interface Project {
+  id: string
+  owner_id: string
+  name: string
+  original_image_path: string | null
+  canvas_width: number
+  canvas_height: number
+  document_json: ProjectDocument
+  document_version: number
+  created_at: string
+  updated_at: string
+}
+
+export interface SyncStatus {
+  synced: boolean
+  pending: boolean
+  error: string | null
+}
