@@ -13,7 +13,7 @@ import {
   type LocalProject,
   type SyncQueueItem,
 } from '@/lib/idb'
-import type { DocumentJson, GardenElement } from '@/types'
+import type { DocumentJson, CanvasElement } from '@/types'
 
 interface ProjectFilters {
   search: string
@@ -40,7 +40,7 @@ interface ProjectsState {
   updateProjectName: (id: string, name: string) => Promise<void>
   duplicateProject: (id: string) => Promise<void>
   deleteProject: (id: string) => Promise<void>
-  saveDocument: (id: string, elements: GardenElement[], width: number, height: number) => Promise<void>
+  saveDocument: (id: string, elements: CanvasElement[], width: number, height: number) => Promise<void>
   enqueueSync: (item: Omit<SyncQueueItem, 'id' | 'createdAt' | 'attempts'>) => Promise<void>
   syncPending: () => Promise<void>
   getVisible: () => LocalProject[]

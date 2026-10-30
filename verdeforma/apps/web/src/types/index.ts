@@ -47,7 +47,7 @@ export interface CanvasElement {
 
 export interface DocumentJson {
   version: number;
-  elements: GardenElement[];
+  elements: CanvasElement[];
 }
 
 export interface ProjectDocument {

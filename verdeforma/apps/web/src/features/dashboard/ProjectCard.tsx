@@ -1,0 +1,71 @@
+import { useEffect, useRef, useState } from 'react'
+import { useProjectsStore } from '@/store/projectsStore'
+import type { LocalProject } from '@/lib/idb'
+import { getPhoto } from '@/lib/idb'
+import { Image as ImageIcon } from 'lucide-react'
+
+export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen: (id: string) => void }) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const revokeRef = useRef<string | null>(null)
+  const { updateProjectName, duplicateProject, deleteProject } = useProjectsStore()
+
+  useEffect(() => {
+    if (revokeRef.current) {
+      URL.revokeObjectURL(revokeRef.current)
+      revokeRef.current = null
+    }
+    if (project.originalImagePath?.startsWith('local://photos/')) {
+      getPhoto(project.id).then((photo) => {
+        if (photo) {
+          const url = URL.createObjectURL(photo.blob)
+          revokeRef.current = url
+          setPreviewUrl(url)
+        }
+      })
+    }
+    return () => {
+      if (revokeRef.current) URL.revokeObjectURL(revokeRef.current)
+    }
+  }, [project.id, project.originalImagePath])
+
+  const handleRename = () => {
+    const name = window.prompt('Novo nome do projeto', project.name)
+    if (name && name.trim() && name.trim() !== project.name) {
+      updateProjectName(project.id, name.trim())
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm('Excluir este projeto? Essa ação não pode ser desfeita.')) return
+    await deleteProject(project.id)
+  }
+
+  return (
+    <div
+      onClick={() => onOpen(project.id)}
+      style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, border: '1px solid #e5e4e7', borderRadius: 12, background: '#fff' }}
+    >
+      <div style={{ position: 'relative', width: '100%', height: 150, borderRadius: 8, overflow: 'hidden', background: '#e5e4e7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {previewUrl ? (
+          <img src={previewUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="preview" />
+        ) : (
+          <ImageIcon width={42} height={42} style={{ opacity: 0.3 }} />
+        )}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ fontSize: 16, fontWeight: 600, color: '#08060d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.name}</div>
+          <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ padding: 4, background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }} title="Renomear">✎</button>
+        </div>
+        <div style={{ fontSize: 12, color: '#6b6375' }}>
+          Última edição: {new Date(project.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#fff', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Renomear</button>
+        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#fff', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Duplicar</button>
+        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #fecaca', background: '#fff', borderRadius: 6, fontSize: 13, color: '#dc2626', cursor: 'pointer' }}>Excluir</button>
+      </div>
+    </div>
+  )
+}

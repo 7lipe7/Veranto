@@ -1,4 +1,5 @@
-import { openDB, DBSchema, IDBPDatabase } from 'idb'
+import { openDB } from 'idb'
+import type { DBSchema, IDBPDatabase } from 'idb'
 import type { DocumentJson } from '@/types'
 
 export interface LocalProject {
@@ -64,7 +65,8 @@ export function getDb(): Promise<IDBPDatabase<VerdeFormaDB>> {
 
 export async function getProject(id: string): Promise<LocalProject | null> {
   const db = await getDb()
-  return db.get('projects', id)
+  const project = await db.get('projects', id)
+  return project ?? null
 }
 
 export async function getAllProjects(): Promise<LocalProject[]> {
@@ -104,5 +106,6 @@ export async function putPhoto(projectId: string, blob: Blob, contentType: strin
 
 export async function getPhoto(projectId: string): Promise<{ blob: Blob; contentType: string } | null> {
   const db = await getDb()
-  return db.get('photos', projectId)
+  const photo = await db.get('photos', projectId)
+  return photo ?? null
 }

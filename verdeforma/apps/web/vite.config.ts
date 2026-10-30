@@ -15,7 +15,7 @@ export default defineConfig({
 
 
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/favicon.ico', 'icons/iconeLogo.png'],
+      includeAssets: `['icons/favicon.ico', 'icons/iconeLogo.png']`,
       manifest: {
         name: 'VerdeForma — paisagismo visual',
         short_name: 'VerdeForma',

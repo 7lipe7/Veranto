@@ -1,5 +1,3 @@
-
-import './App.css'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import { listenToAuthChanges } from '@/store/authStore'
@@ -7,35 +5,9 @@ import { useAuthStore } from '@/store/authStore'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { Login } from '@/features/auth/Login'
 import { Register } from '@/features/auth/Register'
-
-function DashboardPlaceholder() {
-  const { user, signOut } = useAuthStore()
-  return (
-    <div style={{ padding: 24, textAlign: 'center' }}>
-      <h1>Dashboard</h1>
-      <p>Bem-vindo, {user?.email ?? 'usuário'}</p>
-      <p style={{ marginTop: 12, fontSize: 14, color: '#666' }}>
-        Aqui aparecerão seus projetos em breve.
-      </p>
-      <button
-        onClick={() => signOut()}
-        style={{
-          marginTop: 20,
-          padding: '8 16',
-          background: '#aa3bff',
-          color: '#fff',
-          border: 'none',
-          borderRadius: 6,
-          fontWeight: 600,
-          cursor: 'pointer',
-          fontSize: 14,
-        }}
-      >
-        Sair
-      </button>
-    </div>
-  )
-}
+import { Dashboard } from '@/features/dashboard/Dashboard'
+import { NewProject } from '@/features/project/NewProject'
+import { Editor } from '@/features/editor/editor'
 
 function App() {
   const restoreSession = useAuthStore((state) => state.restoreSession)
@@ -51,14 +23,9 @@ function App() {
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPlaceholder />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/projects/new" element={<ProtectedRoute><NewProject /></ProtectedRoute>} />
+        <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   )
