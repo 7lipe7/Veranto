@@ -42,7 +42,7 @@ export function Dashboard() {
                     <button
                         onClick={syncPending}
                         disabled={sync.pending}
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', border: '1px solid #e5e4e7', background: '#fff', borderRadius: 8, cursor: sync.pending ? 'not-allowed' : 'pointer', fontSize: 13 }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', border: '1px solid #2fff00', background: '#070707', borderRadius: 8, cursor: sync.pending ? 'not-allowed' : 'pointer', fontSize: 13 }}
                     >
                         <RefreshCw style={{ width: 14, height: 14 }} />
                         {sync.pending ? 'Sincronizando…' : 'Sincronizar'}

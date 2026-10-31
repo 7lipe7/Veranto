@@ -62,9 +62,9 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#fff', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Renomear</button>
-        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#fff', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Duplicar</button>
-        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #fecaca', background: '#fff', borderRadius: 6, fontSize: 13, color: '#dc2626', cursor: 'pointer' }}>Excluir</button>
+        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#000000', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Renomear</button>
+        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#030303', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Duplicar</button>
+        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #ffffff', background: '#fd0909', borderRadius: 6, fontSize: 13, color: '#000000', cursor: 'pointer' }}>Excluir</button>
       </div>
     </div>
   )
