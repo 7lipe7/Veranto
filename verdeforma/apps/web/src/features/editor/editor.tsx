@@ -1,10 +1,12 @@
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Stage, Layer, Rect, Text, Group, Transformer, Image } from 'react-konva'
 import { useProjectsStore } from '@/store/projectsStore'
 import { useEditorStore } from '@/store/editorStore'
-import type { CanvasElement } from '@/types'
-import { ArrowLeft, Plus, Trash2, Copy, Undo, Redo, Download, Image as ImageIcon } from 'lucide-react'
+import { useCatalogStore } from '@/store/catalogStore'
+import type { CanvasElement, Plant } from '@/types'
+import { CatalogPanel } from '@/features/catalog/CatalogPanel'
+import { ArrowLeft, Plus, Trash2, Copy, Undo, Redo, Download, Image as ImageIcon, Image as ImageIcon2 } from 'lucide-react'
 
 export function Editor() {
   const { projectId } = useParams<{ projectId: string }>()
@@ -24,11 +26,15 @@ export function Editor() {
     selectElement,
     undo,
     redo,
+    resizeCanvas,
   } = useEditorStore()
 
   const project = projects.find((p) => p.id === projectId)
   const stageRef = useRef<any>(null)
   const imageCache = useRef<Record<string, HTMLImageElement>>({})
+  const { plants: catalogPlants } = useCatalogStore()
+  const [showCatalog, setShowCatalog] = useState(false)
+  const [canvasSize, setCanvasSize] = useState({ w: canvasWidth, h: canvasHeight })
 
   const getImage = useCallback((src: string) => {
     let img = imageCache.current[src]
@@ -44,6 +50,7 @@ export function Editor() {
   useEffect(() => {
     if (project) {
       setProject(project as any)
+      setCanvasSize({ w: project.canvasWidth ?? 1200, h: project.canvasHeight ?? 800 })
     }
   }, [project, projectId, setProject])
 
@@ -60,6 +67,22 @@ export function Editor() {
       locked: false,
     }
     addElement(el)
+  }
+
+  const handleAddPlant = (plant: Plant) => {
+    const el: CanvasElement = {
+      id: crypto.randomUUID(),
+      plantId: plant.id,
+      x: canvasWidth / 2 - 75,
+      y: canvasHeight / 2 - 75,
+      width: 120,
+      height: 120,
+      rotation: 0,
+      zIndex: elements.length,
+      locked: false,
+    }
+    addElement(el)
+    setShowCatalog(false)
   }
 
   const handleExport = () => {
@@ -82,7 +105,7 @@ export function Editor() {
   }
 
   return (
-    <div style={{ display: 'flex', height: '100vh', background: '#f4f7f2' }}>
+    <div style={{ display: 'flex', height: '100vh', background: '#f4f7f2', position: 'relative' }}>
       <aside style={{ width: 270, padding: 20, borderRight: '1px solid #e5e4e7', display: 'flex', flexDirection: 'column', gap: 14, background: '#fff', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button onClick={() => navigate('/dashboard')} style={{ padding: 6, background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }}><ArrowLeft width={20} height={20} /></button>
@@ -91,6 +114,9 @@ export function Editor() {
         <div style={{ display: 'flex', gap: 6 }}>
           <button onClick={handleAdd} style={{ flex: 1, padding: 9, background: '#aa3bff', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600, cursor: 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <Plus width={16} height={16} /> Adicionar elemento
+          </button>
+          <button onClick={() => setShowCatalog(!showCatalog)} style={{ padding: 9, background: '#f4f3ec', border: '1px solid #e5e4e7', borderRadius: 8, cursor: 'pointer', color: showCatalog ? '#aa3bff' : '#6b6375', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ImageIcon2 width={16} height={16} />
           </button>
         </div>
         <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
@@ -132,8 +158,36 @@ export function Editor() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#6b6375' }}>VerdeForma • Editor</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 12, color: '#6b6375' }}>{canvasWidth} × {canvasHeight} px</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', border: '1px solid #e5e4e7', borderRadius: 6, background: '#fff' }}>
+              <span style={{ fontSize: 12, color: '#6b6375' }}>Largura</span>
+              <input
+                type="number"
+                value={canvasSize.w}
+                onChange={(e) => setCanvasSize({ ...canvasSize, w: parseInt(e.target.value) || 1200 })}
+                style={{ width: 60, padding: '4px 6px', border: 'none', fontSize: 12, background: 'transparent', outline: 'none' }}
+              />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', border: '1px solid #e5e4e7', borderRadius: 6, background: '#fff' }}>
+              <span style={{ fontSize: 12, color: '#6b6375' }}>Altura</span>
+              <input
+                type="number"
+                value={canvasSize.h}
+                onChange={(e) => setCanvasSize({ ...canvasSize, h: parseInt(e.target.value) || 800 })}
+                style={{ width: 60, padding: '4px 6px', border: 'none', fontSize: 12, background: 'transparent', outline: 'none' }}
+              />
+            </div>
+            <button
+              onClick={() => {
+                resizeCanvas(canvasSize.w, canvasSize.h)
+              }}
+              style={{ padding: '6px 12px', border: '1px solid #aa3bff', borderRadius: 6, background: '#fff', color: '#aa3bff', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
+            >
+              Aplicar
+            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: 12, color: '#6b6375' }}>{canvasWidth} × {canvasHeight} px</span>
+            </div>
           </div>
         </header>
         <div style={{ flex: 1, position: 'relative', minHeight: '100vh' }}>
@@ -167,24 +221,50 @@ export function Editor() {
                     selectElement(el.id)
                   }}
                 >
-                  <Rect
-                    width={el.width}
-                    height={el.height}
-                    fill="#dcfce7"
-                    stroke="#4ade80"
-                    strokeWidth={2}
-                    cornerRadius={6}
-                    opacity={selectedId === el.id ? 1 : 0.85}
-                  />
-                  <Text
-                    text="•"
-                    x={el.width / 2 - 6}
-                    y={el.height / 2 - 10}
-                    fontSize={18}
-                    fill="#15803d"
-                    align="center"
-                    verticalAlign="middle"
-                  />
+                  {el.plantId ? (
+                    <>
+                      <Rect
+                        width={el.width}
+                        height={el.height}
+                        fill="#fff"
+                        stroke="#e5e4e7"
+                        strokeWidth={1}
+                        cornerRadius={8}
+                        opacity={selectedId === el.id ? 1 : 0.9}
+                      />
+                      {el.plantId && catalogPlants.some((p) => p.id === el.plantId) && (
+                        <Image
+                          image={getImage(catalogPlants.find((p) => p.id === el.plantId)!.image_path!)}
+                          x={4}
+                          y={4}
+                          width={el.width - 8}
+                          height={el.height - 8}
+                          draggable={false}
+                        />
+                      )}
+                      {!el.plantId || !catalogPlants.some((p) => p.id === el.plantId) && (
+                        <Text
+                          text="•"
+                          x={el.width / 2 - 6}
+                          y={el.height / 2 - 10}
+                          fontSize={18}
+                          fill="#15803d"
+                          align="center"
+                          verticalAlign="middle"
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <Rect
+                      width={el.width}
+                      height={el.height}
+                      fill="#dcfce7"
+                      stroke="#4ade80"
+                      strokeWidth={2}
+                      cornerRadius={6}
+                      opacity={selectedId === el.id ? 1 : 0.85}
+                    />
+                  )}
                   {selectedId === el.id && <Transformer />}
                 </Group>
               ))}
@@ -192,6 +272,36 @@ export function Editor() {
           </Stage>
         </div>
       </main>
+
+      {showCatalog && (
+        <aside
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            width: 320,
+            background: '#fff',
+            borderLeft: '1px solid #e5e4e7',
+            display: 'flex',
+            flexDirection: 'column',
+            zIndex: 30,
+            boxShadow: '-2px 0 8px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ padding: 12, borderBottom: '1px solid #e5e4e7', display: 'flex', alignItems: 'center', gap: 8, background: '#f4f7f2' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: '#08060d' }}>Catálogo</span>
+            <button
+              onClick={() => setShowCatalog(false)}
+              style={{ marginLeft: 'auto', padding: 4, background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }}
+              title="Fechar"
+            >
+              ✕
+            </button>
+          </div>
+          <CatalogPanel onAddPlant={handleAddPlant} />
+        </aside>
+      )}
     </div>
   )
 }
