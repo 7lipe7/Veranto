@@ -127,6 +127,26 @@
   text-align: center;
 }
 
+.painel-catalogo__botao-novo {
+  margin-left: auto;
+  padding: 6px 12px;
+  background: #f4f3ec;
+  border: 1px solid #e5e4e7;
+  border-radius: 6px;
+  color: #374151;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.painel-catalogo__botao-novo:hover {
+  background: #e5e4e7;
+  border-color: #d1d5db;
+}
+
 .painel-catalogo__planta {
   display: flex;
   flex-direction: column;

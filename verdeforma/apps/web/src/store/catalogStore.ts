@@ -12,6 +12,9 @@ interface CatalogState {
   setSearch: (s: string) => void
   setCategory: (c: string | null) => void
   loadPlants: () => Promise<void>
+  createPlant: (plant: Omit<Plant, 'id' | 'created_at'>, imageFile?: File) => Promise<string>
+  updatePlant: (id: string, plant: Partial<Plant>, imageFile?: File) => Promise<void>
+  deletePlant: (id: string) => Promise<void>
   getFiltered: () => Plant[]
 }
 
@@ -42,6 +45,94 @@ export const useCatalogStore = create<CatalogState>()(
           loading: false,
           error: err instanceof Error ? err.message : 'Erro ao carregar catálogo de plantas',
         })
+      }
+    },
+
+    createPlant: async (plant, imageFile) => {
+      set({ loading: true, error: null })
+      try {
+        let imagePath: string | null = null
+
+        if (imageFile) {
+          const fileName = `${crypto.randomUUID()}-${imageFile.name}`
+          const { error: uploadError } = await supabase.storage
+            .from('plant-images')
+            .upload(fileName, imageFile)
+          if (uploadError) throw uploadError
+          imagePath = fileName
+        }
+
+        const { data, error } = await supabase
+          .from('plants')
+          .insert([{ ...plant, image_path: imagePath }])
+          .select()
+          .single()
+
+        if (error) throw error
+
+        set((state) => ({
+          plants: [...state.plants, data],
+          loading: false,
+        }))
+        return data.id
+      } catch (err) {
+        set({
+          loading: false,
+          error: err instanceof Error ? err.message : 'Erro ao criar planta',
+        })
+        throw err
+      }
+    },
+
+    updatePlant: async (id, plant, imageFile) => {
+      set({ loading: true, error: null })
+      try {
+        let imagePath: string | undefined = undefined
+
+        if (imageFile) {
+          const fileName = `${crypto.randomUUID()}-${imageFile.name}`
+          const { error: uploadError } = await supabase.storage
+            .from('plant-images')
+            .upload(fileName, imageFile)
+          if (uploadError) throw uploadError
+          imagePath = fileName
+        }
+
+        const { error } = await supabase
+          .from('plants')
+          .update({ ...plant, ...(imagePath !== undefined ? { image_path: imagePath } : {}) })
+          .eq('id', id)
+
+        if (error) throw error
+
+        set((state) => ({
+          plants: state.plants.map((p) => (p.id === id ? { ...p, ...plant, ...(imagePath !== undefined ? { image_path: imagePath } : {}) } : p)),
+          loading: false,
+        }))
+      } catch (err) {
+        set({
+          loading: false,
+          error: err instanceof Error ? err.message : 'Erro ao atualizar planta',
+        })
+        throw err
+      }
+    },
+
+    deletePlant: async (id) => {
+      set({ loading: true, error: null })
+      try {
+        const { error } = await supabase.from('plants').delete().eq('id', id)
+        if (error) throw error
+        set((state) => ({
+          plants: state.plants.filter((p) => p.id !== id),
+          loading: false,
+        }))
+      } catch (err) {
+        set({
+          loading: false,
+          error: err instanceof Error ? err.message : 'Erro ao excluir planta',
+        })
+        throw err
       }
     },
 

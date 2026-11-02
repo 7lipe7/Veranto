@@ -9,6 +9,7 @@ import { getPhoto } from '@/lib/idb'
 import { ControlesTela } from './ControlesTela'
 import { PranchetaEditor, type PranchetaEditorRef } from './PranchetaEditor'
 import { CatalogoEditor } from './CatalogoEditor'
+import { CadastroPlanta } from '@/features/catalog/CadastroPlanta'
 import { MenuEditor } from './MenuEditor'
 import './Editor.css'
 
@@ -45,6 +46,7 @@ export function Editor() {
   const referenciaUrlFundo = useRef<string | null>(null)
   const [catalogoAberto, setCatalogoAberto] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
+  const [cadastrandoPlanta, setCadastrandoPlanta] = useState(false)
   const [tamanhoCanvas, setTamanhoCanvas] = useState({ largura: larguraCanvas, altura: alturaCanvas })
   const [urlImagemFundo, setUrlImagemFundo] = useState<string | null>(null)
   const emDispositivoMovel = window.innerWidth < 768
@@ -205,7 +207,24 @@ export function Editor() {
         aberto={catalogoAberto}
         aoFechar={() => setCatalogoAberto(false)}
         aoAdicionarPlanta={adicionarPlanta}
+        aoCadastrarPlanta={() => setCadastrandoPlanta(true)}
       />
+      {cadastrandoPlanta && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 100, backdropFilter: 'blur(4px)' }} onClick={() => setCadastrandoPlanta(false)}>
+          <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: 'min(560px, 95vw)', height: '100dvh', maxHeight: '100dvh', background: '#fff', borderRadius: 0, padding: 0, zIndex: 101, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, padding: '20px 24px', borderBottom: '1px solid #e5e4e7', background: '#f4f7f2', flexShrink: 0 }}>
+              <span style={{ fontWeight: 600, fontSize: 16 }}>Nova planta</span>
+              <button onClick={() => setCadastrandoPlanta(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }} aria-label="Fechar">✕</button>
+            </div>
+            <div style={{ overflowY: 'auto', flex: 1, padding: 24 }}>
+              <CadastroPlanta aoConcluir={() => {
+                setCadastrandoPlanta(false)
+                void carregarPlantas()
+              }} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCatalogStore } from '@/store/catalogStore'
-import { Search, Menu, LayoutDashboard } from 'lucide-react'
+import { Search, Menu, LayoutDashboard, Plus } from 'lucide-react'
 import type { Plant } from '@/types'
 import './CatalogPanel.css'
 
@@ -32,9 +32,10 @@ const ICONES_CATEGORIAS: Record<string, string> = {
 
 interface PropriedadesPainelCatalogo {
   aoAdicionarPlanta: (planta: Plant) => void
+  aoCadastrarPlanta: () => void
 }
 
-export function CatalogPanel({ aoAdicionarPlanta }: PropriedadesPainelCatalogo) {
+export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: PropriedadesPainelCatalogo) {
   const {
     plants: plantas,
     loading: carregando,
@@ -65,6 +66,9 @@ export function CatalogPanel({ aoAdicionarPlanta }: PropriedadesPainelCatalogo) 
       <div className="painel-catalogo__titulo">
         <LayoutDashboard size={20} />
         <span>Catálogo de plantas</span>
+        <button onClick={aoCadastrarPlanta} className="painel-catalogo__botao-novo">
+          <Plus size={16} /> Nova planta
+        </button>
       </div>
       <div className="painel-catalogo__busca">
         <Search size={16} />
