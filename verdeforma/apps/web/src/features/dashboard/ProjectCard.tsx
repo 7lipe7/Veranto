@@ -55,16 +55,16 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 16, fontWeight: 600, color: '#08060d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.name}</div>
-          <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ padding: 4, background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }} title="Renomear">✎</button>
+          <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ padding: 6, background: '#f4f3ec', border: '1px solid #e5e4e7', borderRadius: 6, cursor: 'pointer', color: '#4b5563', lineHeight: 1 }} title="Renomear" aria-label={`Renomear ${project.name}`}>✎</button>
         </div>
         <div style={{ fontSize: 12, color: '#6b6375' }}>
           Última edição: {new Date(project.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#000000', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Renomear</button>
-        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #e5e4e7', background: '#030303', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}>Duplicar</button>
-        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #ffffff', background: '#fd0909', borderRadius: 6, fontSize: 13, color: '#000000', cursor: 'pointer' }}>Excluir</button>
+        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#fff', borderRadius: 6, fontSize: 13, color: '#374151', fontWeight: 600, cursor: 'pointer' }}>Renomear</button>
+        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#f4f7f2', borderRadius: 6, fontSize: 13, color: '#2f6b3a', fontWeight: 600, cursor: 'pointer' }}>Duplicar</button>
+        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #b91c1c', background: '#dc2626', borderRadius: 6, fontSize: 13, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>Excluir</button>
       </div>
     </div>
   )
