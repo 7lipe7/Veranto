@@ -1,0 +1,262 @@
+.editor-menu__barra {
+  z-index: 20;
+  display: flex;
+  width: 270px;
+  flex: 0 0 270px;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 20px;
+  border-right: 1px solid #e5e4e7;
+  background: #fff;
+}
+
+.editor-menu__barra--mobile {
+  width: 52px;
+  flex-basis: 52px;
+  padding: 6px;
+  border: 0;
+}
+
+.editor-menu__cabecalho,
+.editor-menu__acoes-principais,
+.editor-menu__historico,
+.editor-menu__rotulo-elementos,
+.editor-menu__topo-gaveta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-menu__titulo-projeto,
+.editor-menu__nome-elemento {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-menu__titulo-projeto {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.editor-menu__botao,
+.editor-menu__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.editor-menu__icone {
+  flex: 0 0 auto;
+  padding: 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.editor-menu__icone--ativo {
+  border-color: #7c22c4;
+  background: #f3e8ff;
+  color: #7c22c4;
+}
+
+.editor-menu__botao {
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.editor-menu__botao--primario {
+  border: 1px solid #7c22c4;
+  background: #7c22c4;
+  color: #fff;
+}
+
+.editor-menu__botao--secundario {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #374151;
+}
+
+.editor-menu__acoes-principais > .editor-menu__botao {
+  flex: 1;
+  padding: 9px;
+  font-size: 14px;
+}
+
+.editor-menu__historico {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.editor-menu__historico > .editor-menu__botao {
+  flex: 1;
+}
+
+.editor-menu__rotulo-elementos {
+  padding-top: 10px;
+  border-top: 1px solid #e5e4e7;
+  color: #6b6375;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.editor-menu__botao--salvar {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.editor-menu__lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+
+.editor-menu__elemento {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.editor-menu__elemento--selecionado {
+  border-color: #aa3bff;
+  background: #f3e8ff;
+}
+
+.editor-menu__miniatura {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #e5e4e7;
+  font-size: 12px;
+}
+
+.editor-menu__nome-elemento {
+  flex: 1;
+  font-size: 13px;
+}
+
+.editor-menu__icone--excluir {
+  border: 0;
+  background: transparent;
+  color: #dc2626;
+}
+
+.editor-menu__vazio {
+  padding: 8px;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.editor-menu__exportar {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.editor-menu__abrir {
+  width: 100%;
+  margin-top: auto;
+  padding: 8px;
+}
+
+.editor-menu__fundo {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+
+.editor-menu__gaveta {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 0 auto;
+  display: flex;
+  width: 75vw;
+  max-width: 350px;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: -2px 0 8px rgb(0 0 0 / 10%);
+  animation: editor-menu-deslizar 0.3s ease;
+}
+
+.editor-menu__topo-gaveta {
+  padding: 12px;
+  border-bottom: 1px solid #e5e4e7;
+  background: #f4f7f2;
+  color: #08060d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor-menu__conteudo-gaveta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.editor-menu__botao--largura-total {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.editor-menu__historico--mobile {
+  padding-top: 10px;
+  border-top: 1px solid #e5e4e7;
+}
+
+.editor-menu__elementos-mobile {
+  padding-top: 16px;
+  color: #6b6375;
+  font-size: 13px;
+}
+
+.editor-menu__elementos-mobile > strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.editor-menu__elementos-mobile .editor-menu__elemento {
+  margin-bottom: 6px;
+}
+
+.editor-menu__acoes-gaveta {
+  padding-top: 16px;
+  border-top: 1px solid #e5e4e7;
+}
+
+.editor-menu__acoes-gaveta > .editor-menu__botao + .editor-menu__botao {
+  margin-top: 8px;
+}
+
+@keyframes editor-menu-deslizar {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

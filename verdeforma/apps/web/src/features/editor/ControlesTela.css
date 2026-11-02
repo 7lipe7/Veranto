@@ -1,0 +1,75 @@
+.controles-tela {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  border-bottom: 1px solid #e5e4e7;
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(4px);
+}
+
+.controles-tela__marca {
+  color: #6b6375;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.controles-tela__acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.controles-tela__campo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #e5e4e7;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.controles-tela__campo > span,
+.controles-tela__dimensoes {
+  color: #6b6375;
+  font-size: 12px;
+}
+
+.controles-tela__campo input {
+  width: 60px;
+  padding: 4px 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #111827;
+  font-size: 12px;
+}
+
+.controles-tela__aplicar {
+  padding: 6px 12px;
+  border: 1px solid #7c22c4;
+  border-radius: 6px;
+  background: #7c22c4;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .controles-tela {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 10px 16px;
+  }
+
+  .controles-tela__acoes {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

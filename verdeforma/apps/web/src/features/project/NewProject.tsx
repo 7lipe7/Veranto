@@ -81,7 +81,7 @@ export function NewProject() {
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
-            style={{ padding: '0 16px', background: '#f4f3ec', border: '1px solid #e5e4e7', borderRadius: 8, fontSize: 14, cursor: 'pointer' }}
+            style={{ padding: '0 16px', background: '#ff0000', border: '1px solid #e5e4e7', borderRadius: 8, fontSize: 14, cursor: 'pointer' }}
           >
             Cancelar
           </button>

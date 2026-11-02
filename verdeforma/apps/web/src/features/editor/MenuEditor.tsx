@@ -1,0 +1,149 @@
+import { ArrowLeft, Copy, Download, Image as IconeImagem, Plus, Redo, Trash2, Undo } from 'lucide-react'
+import type { CanvasElement } from '@/types'
+import './MenuEditor.css'
+
+interface PropriedadesMenuEditor {
+  nomeProjeto: string
+  elementos: CanvasElement[]
+  idSelecionado: string | null
+  emDispositivoMovel: boolean
+  aberto: boolean
+  catalogoAberto: boolean
+  aoVoltar: () => void
+  aoAbrirMenu: () => void
+  aoFecharMenu: () => void
+  aoAdicionar: () => void
+  aoAlternarCatalogo: () => void
+  aoDesfazer: () => void
+  aoRefazer: () => void
+  aoSalvar: () => void
+  aoExportar: () => void
+  aoSelecionar: (id: string) => void
+  aoDuplicar: (id: string) => void
+  aoExcluir: (id: string) => void
+}
+
+export function MenuEditor({
+  nomeProjeto,
+  elementos,
+  idSelecionado,
+  emDispositivoMovel,
+  aberto,
+  catalogoAberto,
+  aoVoltar,
+  aoAbrirMenu,
+  aoFecharMenu,
+  aoAdicionar,
+  aoAlternarCatalogo,
+  aoDesfazer,
+  aoRefazer,
+  aoSalvar,
+  aoExportar,
+  aoSelecionar,
+  aoDuplicar,
+  aoExcluir,
+}: PropriedadesMenuEditor) {
+  const renderizarElemento = (elemento: CanvasElement) => (
+    <div
+      key={elemento.id}
+      className={`editor-menu__elemento${idSelecionado === elemento.id ? ' editor-menu__elemento--selecionado' : ''}`}
+      onClick={() => {
+        aoSelecionar(elemento.id)
+        if (emDispositivoMovel) aoFecharMenu()
+      }}
+    >
+      <div className="editor-menu__miniatura" aria-hidden="true">🌿</div>
+      <div className="editor-menu__nome-elemento">Elemento {elemento.id.slice(0, 4)}</div>
+      <button className="editor-menu__icone" onClick={(evento) => { evento.stopPropagation(); aoDuplicar(elemento.id) }} title="Duplicar" aria-label="Duplicar elemento">
+        <Copy size={14} />
+      </button>
+      <button className="editor-menu__icone editor-menu__icone--excluir" onClick={(evento) => { evento.stopPropagation(); aoExcluir(elemento.id) }} title="Excluir" aria-label="Excluir elemento">
+        <Trash2 size={14} />
+      </button>
+    </div>
+  )
+
+  return (
+    <>
+      <aside className={`editor-menu__barra${emDispositivoMovel ? ' editor-menu__barra--mobile' : ''}`}>
+        {!emDispositivoMovel ? (
+          <>
+            <div className="editor-menu__cabecalho">
+              <button className="editor-menu__icone" onClick={aoVoltar} aria-label="Voltar ao painel" title="Voltar ao painel">
+                <ArrowLeft size={20} />
+              </button>
+              <span className="editor-menu__titulo-projeto">{nomeProjeto}</span>
+            </div>
+            <div className="editor-menu__acoes-principais">
+              <button className="editor-menu__botao editor-menu__botao--primario" onClick={aoAdicionar}>
+                <Plus size={16} /> Adicionar elemento
+              </button>
+              <button
+                className={`editor-menu__icone${catalogoAberto ? ' editor-menu__icone--ativo' : ''}`}
+                onClick={aoAlternarCatalogo}
+                aria-label="Abrir catálogo de plantas"
+                aria-pressed={catalogoAberto}
+                title="Catálogo de plantas"
+              >
+                <IconeImagem size={16} />
+              </button>
+            </div>
+            <div className="editor-menu__historico">
+              <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoDesfazer}><Undo size={14} /> Desfazer</button>
+              <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoRefazer}><Redo size={14} /> Refazer</button>
+            </div>
+            <div className="editor-menu__rotulo-elementos">
+              <span>Elementos</span>
+              <button className="editor-menu__botao editor-menu__botao--primario editor-menu__botao--salvar" onClick={aoSalvar}>Salvar</button>
+            </div>
+            <div className="editor-menu__lista">
+              {elementos.map(renderizarElemento)}
+              {elementos.length === 0 && <div className="editor-menu__vazio">Nenhum elemento adicionado</div>}
+            </div>
+            <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__exportar" onClick={aoExportar}>
+              <Download size={16} /> Exportar PNG
+            </button>
+          </>
+        ) : (
+          <button className="editor-menu__botao editor-menu__botao--primario editor-menu__abrir" onClick={aoAbrirMenu} title="Menu / Elementos" aria-label="Abrir menu e elementos">
+            <Plus size={18} />
+          </button>
+        )}
+      </aside>
+
+      {emDispositivoMovel && aberto && (
+        <>
+          <div className="editor-menu__fundo" onClick={aoFecharMenu} />
+          <aside className="editor-menu__gaveta">
+            <div className="editor-menu__topo-gaveta">
+              <button className="editor-menu__icone" onClick={aoFecharMenu} aria-label="Fechar menu">✕</button>
+              <span>{nomeProjeto}</span>
+            </div>
+            <div className="editor-menu__conteudo-gaveta">
+              <button className="editor-menu__botao editor-menu__botao--primario editor-menu__botao--largura-total" onClick={aoAdicionar}>
+                <Plus size={16} /> Adicionar elemento
+              </button>
+              <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__botao--largura-total" onClick={() => { aoFecharMenu(); aoAlternarCatalogo() }}>
+                <IconeImagem size={16} /> Catálogo de plantas
+              </button>
+              <div className="editor-menu__historico editor-menu__historico--mobile">
+                <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoDesfazer}><Undo size={14} /> Desfazer</button>
+                <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoRefazer}><Redo size={14} /> Refazer</button>
+              </div>
+              <section className="editor-menu__elementos-mobile">
+                <strong>Elementos ({elementos.length})</strong>
+                {elementos.map(renderizarElemento)}
+              </section>
+              <div className="editor-menu__acoes-gaveta">
+                <button className="editor-menu__botao editor-menu__botao--primario editor-menu__botao--largura-total" onClick={aoSalvar}>Salvar projeto</button>
+                <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__botao--largura-total" onClick={aoExportar}>
+                  <Download size={16} /> Exportar PNG
+                </button>
+              </div>
+            </div>
+          </aside>
+        </>
+      )}
+    </>
+  )
+}

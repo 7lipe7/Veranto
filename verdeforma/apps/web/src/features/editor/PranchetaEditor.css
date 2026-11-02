@@ -1,0 +1,28 @@
+.editor-prancheta {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.editor-prancheta--movendo {
+  cursor: grabbing;
+}
+
+.editor-prancheta__quadro {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.editor-prancheta__escala {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}

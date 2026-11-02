@@ -1,0 +1,55 @@
+.editor-catalogo {
+  position: absolute;
+  z-index: 30;
+  inset: 0 0 0 auto;
+  display: flex;
+  width: 320px;
+  flex-direction: column;
+  border-left: 1px solid #e5e4e7;
+  background: #fff;
+  box-shadow: -2px 0 8px rgb(0 0 0 / 10%);
+}
+
+.editor-catalogo--mobile {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100%;
+  animation: editor-catalogo-deslizar 0.3s ease;
+}
+
+.editor-catalogo__cabecalho {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #e5e4e7;
+  background: #f4f7f2;
+  color: #08060d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor-catalogo__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #374151;
+  cursor: pointer;
+}
+
+.editor-catalogo > .painel-catalogo {
+  flex: 1;
+  min-height: 0;
+}
+
+@keyframes editor-catalogo-deslizar {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
