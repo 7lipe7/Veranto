@@ -38,7 +38,7 @@ export const useCatalogStore = create<CatalogState>()(
           .select('*')
           .order('name')
 
-        if (error) throw error
+        if (error) { console.error("Insert error:", error); throw new Error("Erro ao salvar planta: " + error.message) }
         set({ plants: data ?? [], loading: false, error: null })
       } catch (err) {
         set({
@@ -58,7 +58,7 @@ export const useCatalogStore = create<CatalogState>()(
           const { error: uploadError } = await supabase.storage
             .from('plant-images')
             .upload(fileName, imageFile)
-          if (uploadError) throw uploadError
+          if (uploadError) { console.error('Upload error:', uploadError); throw new Error('Erro ao fazer upload: ' + uploadError.message) }
           imagePath = fileName
         }
 
@@ -68,7 +68,7 @@ export const useCatalogStore = create<CatalogState>()(
           .select()
           .single()
 
-        if (error) throw error
+        if (error) { console.error("Insert error:", error); throw new Error("Erro ao salvar planta: " + error.message) }
 
         set((state) => ({
           plants: [...state.plants, data],
@@ -94,7 +94,7 @@ export const useCatalogStore = create<CatalogState>()(
           const { error: uploadError } = await supabase.storage
             .from('plant-images')
             .upload(fileName, imageFile)
-          if (uploadError) throw uploadError
+          if (uploadError) { console.error('Upload error:', uploadError); throw new Error('Erro ao fazer upload: ' + uploadError.message) }
           imagePath = fileName
         }
 
@@ -103,7 +103,7 @@ export const useCatalogStore = create<CatalogState>()(
           .update({ ...plant, ...(imagePath !== undefined ? { image_path: imagePath } : {}) })
           .eq('id', id)
 
-        if (error) throw error
+        if (error) { console.error("Insert error:", error); throw new Error("Erro ao salvar planta: " + error.message) }
 
         set((state) => ({
           plants: state.plants.map((p) => (p.id === id ? { ...p, ...plant, ...(imagePath !== undefined ? { image_path: imagePath } : {}) } : p)),
@@ -122,7 +122,7 @@ export const useCatalogStore = create<CatalogState>()(
       set({ loading: true, error: null })
       try {
         const { error } = await supabase.from('plants').delete().eq('id', id)
-        if (error) throw error
+        if (error) { console.error("Insert error:", error); throw new Error("Erro ao salvar planta: " + error.message) }
         set((state) => ({
           plants: state.plants.filter((p) => p.id !== id),
           loading: false,

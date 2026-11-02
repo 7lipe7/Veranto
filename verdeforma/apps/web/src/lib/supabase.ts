@@ -15,3 +15,14 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
   },
 })
+
+export function obterUrlImagemPlanta(imagePath: string | null): string | null {
+  if (!imagePath) return null
+  // Se já for uma URL completa, retornar como está
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath
+  }
+  // Construir URL do Supabase Storage (bucket público plant-images)
+  const { data } = supabase.storage.from('plant-images').getPublicUrl(imagePath)
+  return data.publicUrl
+}

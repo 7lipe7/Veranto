@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCatalogStore } from '@/store/catalogStore'
 import { Search, Menu, LayoutDashboard, Plus } from 'lucide-react'
 import type { Plant } from '@/types'
+import { obterUrlImagemPlanta } from '@/lib/supabase'
 import './CatalogPanel.css'
 
 const NOMES_CATEGORIAS: Record<string, string> = {
@@ -119,7 +120,7 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
             >
               <div className="painel-catalogo__miniatura">
                 {planta.image_path ? (
-                  <img src={planta.image_path} alt={planta.name} />
+                  <img src={obterUrlImagemPlanta(planta.image_path) ?? undefined} alt={planta.name} />
                 ) : (
                   <span>{ICONES_CATEGORIAS[planta.category] || '🌿'}</span>
                 )}

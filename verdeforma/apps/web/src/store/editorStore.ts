@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
+import type { LocalProject } from '@/lib/idb'
 import type { CanvasElement, DocumentJson } from '@/types'
 
 interface EditorHistory {
@@ -14,12 +15,7 @@ interface EditorState {
   canvasHeight: number
   backgroundImage: string | null
   history: EditorHistory
-  setProject: (project: {
-    canvas_width: number
-    canvas_height: number
-    original_image_path: string | null
-    document_json: any
-  }) => void
+  setProject: (project: LocalProject) => void
   addElement: (el: CanvasElement) => void
   updateElement: (id: string, patch: Partial<CanvasElement>) => void
   commitElement: (id: string, patch: Partial<CanvasElement>) => void
@@ -44,12 +40,11 @@ export const useEditorStore = create<EditorState>()(
     history: { past: [], future: [] },
 
     setProject: (project) => {
-      const raw = project.document_json as { elements?: CanvasElement[] } | undefined
       set({
-        elements: raw?.elements ?? [],
-        canvasWidth: project.canvas_width ?? 1200,
-        canvasHeight: project.canvas_height ?? 800,
-        backgroundImage: project.original_image_path ?? null,
+        elements: project.documentJson?.elements ?? [],
+        canvasWidth: project.canvasWidth ?? 1200,
+        canvasHeight: project.canvasHeight ?? 800,
+        backgroundImage: project.originalImagePath ?? null,
         selectedId: null,
         history: { past: [], future: [] },
       })

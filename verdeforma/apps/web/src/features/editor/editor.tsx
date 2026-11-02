@@ -64,7 +64,7 @@ export function Editor() {
   useEffect(() => {
     if (!projeto) return
 
-    definirProjeto(projeto as any)
+    definirProjeto(projeto)
     setTamanhoCanvas({
       largura: projeto.canvasWidth ?? 1200,
       altura: projeto.canvasHeight ?? 800,
@@ -194,7 +194,7 @@ export function Editor() {
           ref={referenciaCanvas}
           largura={larguraCanvas}
           altura={alturaCanvas}
-          imagemFundo={urlImagemFundo || imagemFundo}
+          imagemFundo={urlImagemFundo ?? (imagemFundo?.startsWith('local://photos/') ? null : imagemFundo)}
           elementos={elementos}
           plantas={plantas}
           idSelecionado={idSelecionado}

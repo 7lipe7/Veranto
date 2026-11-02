@@ -3,6 +3,7 @@ import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva
 import type { KonvaEventObject } from 'konva/lib/Node'
 import type { CanvasElement, Plant } from '@/types'
 import './PranchetaEditor.css'
+import { obterUrlImagemPlanta } from '@/lib/supabase'
 
 export interface PranchetaEditorRef {
   exportar: (nomeArquivo: string) => void
@@ -40,6 +41,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   const referenciaVisor = useRef<HTMLDivElement>(null)
   const cacheImagens = useRef<Record<string, HTMLImageElement>>({})
   const inicioMovimento = useRef<InicioMovimento | null>(null)
+  const [, atualizarImagens] = useState(0)
   const [tamanhoVisor, setTamanhoVisor] = useState({ largura: 0, altura: 0 })
   const [deslocamento, setDeslocamento] = useState({ x: 0, y: 0 })
   const [movendo, setMovendo] = useState(false)
@@ -51,26 +53,54 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     referenciaEtapa.current?.batchDraw()
   }, [])
 
-  const obterImagem = useCallback((origem: string) => {
+  const obterImagem = useCallback((origem: string): HTMLImageElement | null => {
+    if (origem.startsWith('local://photos/')) return null
+
     let imagem = cacheImagens.current[origem]
     if (!imagem) {
       imagem = new window.Image()
-      imagem.onload = redesenharEtapa
-      imagem.onerror = () => console.error(`Erro ao carregar imagem do editor: ${origem}`)
+      imagem.crossOrigin = 'anonymous'
+      imagem.onload = () => {
+        atualizarImagens((revisao) => revisao + 1)
+        redesenharEtapa()
+      }
+      imagem.onerror = () => {
+        const imagemSemCors = new window.Image()
+        imagemSemCors.onload = () => {
+          atualizarImagens((revisao) => revisao + 1)
+          redesenharEtapa()
+        }
+        imagemSemCors.onerror = () => {
+          atualizarImagens((revisao) => revisao + 1)
+          console.error(`Erro ao carregar imagem do editor: ${origem}`)
+        }
+        cacheImagens.current[origem] = imagemSemCors
+        imagemSemCors.src = origem
+      }
       imagem.src = origem
       cacheImagens.current[origem] = imagem
     }
-    return imagem
+    return imagem.complete && imagem.naturalWidth > 0 ? imagem : null
   }, [redesenharEtapa])
+
+  const imagemFundoCarregada = imagemFundo ? obterImagem(imagemFundo) : null
 
   useImperativeHandle(ref, () => ({
     exportar: (nomeArquivo) => {
       const etapa = referenciaEtapa.current
       if (!etapa) return
-      const link = document.createElement('a')
-      link.download = `${nomeArquivo}.png`
-      link.href = etapa.toDataURL({ pixelRatio: 2 })
-      link.click()
+      try {
+        const link = document.createElement('a')
+        link.download = `${nomeArquivo}.png`
+        link.href = etapa.toDataURL({ pixelRatio: 2 })
+        link.click()
+      } catch (erro) {
+        if (erro instanceof DOMException && erro.name === 'SecurityError') {
+          window.alert('Não foi possível exportar: uma imagem usada na prancheta não permite acesso via CORS. Configure o servidor da imagem para permitir o acesso ou remova essa imagem.')
+          return
+        }
+        throw erro
+      }
     },
   }), [])
 
@@ -176,13 +206,15 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
           >
             <Layer>
               {imagemFundo && <Rect name="fundo-prancheta" x={0} y={0} width={largura} height={altura} fill="#fff" />}
-              {imagemFundo && (
-                <Image name="fundo-prancheta" image={obterImagem(imagemFundo)} x={0} y={0} width={largura} height={altura} draggable={false} />
+              {imagemFundoCarregada && (
+                <Image name="fundo-prancheta" image={imagemFundoCarregada} x={0} y={0} width={largura} height={altura} draggable={false} />
               )}
             </Layer>
             <Layer>
               {elementos.map((elemento) => {
                 const planta = elemento.plantId ? plantas.find((item) => item.id === elemento.plantId) : undefined
+                const urlImagemPlanta = obterUrlImagemPlanta(planta?.image_path ?? null)
+                const imagemPlanta = urlImagemPlanta ? obterImagem(urlImagemPlanta) : null
                 return (
                   <Group
                     key={elemento.id}
@@ -199,8 +231,8 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                     {elemento.plantId ? (
                       <>
                         <Rect width={elemento.width} height={elemento.height} fill="#fff" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.9} />
-                        {planta?.image_path ? (
-                          <Image image={obterImagem(planta.image_path)} x={4} y={4} width={elemento.width - 8} height={elemento.height - 8} draggable={false} />
+                        {imagemPlanta ? (
+                          <Image image={imagemPlanta} x={4} y={4} width={elemento.width - 8} height={elemento.height - 8} draggable={false} />
                         ) : (
                           <Text text="•" x={elemento.width / 2 - 6} y={elemento.height / 2 - 10} fontSize={18} fill="#15803d" align="center" verticalAlign="middle" />
                         )}
