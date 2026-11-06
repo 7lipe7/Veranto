@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import './Login.css'
 
 export function Login() {
   const [email, setEmail] = useState('')
@@ -22,102 +23,49 @@ export function Login() {
   }
 
   return (
-    <div style={{ padding: '40px 20px', maxWidth: 400, margin: '0 auto' }}>
-      <h1>VerdeForma</h1>
-      <p>Entre na sua conta para continuar.</p>
+    <div className="login__container">
+      <h1 className="login__logo">Veranto</h1>
+      <p className="login__subtitle">Entre na sua conta para continuar.</p>
 
       {error && (
-        <div
-          style={{
-            color: 'red',
-            marginBottom: 16,
-            padding: 8,
-            background: '#ffe5e5',
-            borderRadius: 4,
-            fontSize: 14,
-          }}
-        >
-          {error}
-        </div>
+        <div className="login__error">{error}</div>
       )}
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 12 }}>
-          <label
-            style={{ display: 'block', marginBottom: 4, fontWeight: 600, fontSize: 14 }}
-          >
-            E-mail
-          </label>
+      <form className="login__form" onSubmit={handleSubmit}>
+        <div className="login__field">
+          <label className="login__label">E-mail</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 10,
-              borderRadius: 6,
-              border: '1px solid #ccc',
-              boxSizing: 'border-box',
-              fontSize: 14,
-            }}
+            className="login__input"
+            placeholder="seu@email.com"
           />
         </div>
-        <div style={{ marginBottom: 16 }}>
-          <label
-            style={{ display: 'block', marginBottom: 4, fontWeight: 600, fontSize: 14 }}
-          >
-            Senha
-          </label>
+        <div className="login__field">
+          <label className="login__label">Senha</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 10,
-              borderRadius: 6,
-              border: '1px solid #ccc',
-              boxSizing: 'border-box',
-              fontSize: 14,
-            }}
+            className="login__input"
+            placeholder="••••••••"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          style={{
-            width: '100%',
-            padding: 12,
-            background: '#aa3bff',
-            color: '#fff',
-            border: 'none',
-            borderRadius: 6,
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.7 : 1,
-            fontSize: 14,
-          }}
+          className="login__button"
         >
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
 
-      <p
-        style={{
-          marginTop: 16,
-          fontSize: 14,
-          textAlign: 'center',
-        }}
-      >
+      <p className="login__footer">
         Não tem conta?{' '}
-        <a
-          href="/register"
-          style={{ color: '#aa3bff', textDecoration: 'none' }}
-        >
-          Criar conta
-        </a>
+        <a href="/register">Criar conta</a>
       </p>
     </div>
   )

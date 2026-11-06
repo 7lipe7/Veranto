@@ -6,7 +6,7 @@
   overflow: hidden;
   box-sizing: border-box;
   background: #f4f7f2;
-  color: #111827;
+  color: #08060d;
   color-scheme: light;
 }
 
@@ -18,7 +18,7 @@
   flex: 1;
   flex-direction: column;
   overflow: hidden;
-  background: #e5e4e7;
+  background: #f4f7f2;
 }
 
 .editor-carregamento {

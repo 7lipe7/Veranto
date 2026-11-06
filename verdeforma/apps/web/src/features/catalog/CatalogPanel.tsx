@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCatalogStore } from '@/store/catalogStore'
-import { Search, Menu, LayoutDashboard, Plus } from 'lucide-react'
+import { Search, Menu, LayoutDashboard, Plus, Trash2, Camera } from 'lucide-react'
 import type { Plant } from '@/types'
 import { obterUrlImagemPlanta } from '@/lib/supabase'
 import './CatalogPanel.css'
@@ -57,6 +57,30 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
 
   const plantasFiltradas = obterFiltradas()
   const categorias = Array.from(new Set(plantas.map((planta) => planta.category)))
+
+  const excluirPlantaConfirmada = async (id: string) => {
+    if (window.confirm('Tem certeza que deseja excluir esta planta?') === false) return
+    try {
+      await useCatalogStore.getState().deletePlant(id)
+    } catch (err) {
+      console.error('Erro ao excluir planta:', err)
+      alert('Erro ao excluir planta: ' + (err instanceof Error ? err.message : 'Ocorreu um erro'))
+    }
+  }
+
+  const handleAdicionarFoto = async (plantaId: string, event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    try {
+      const store = useCatalogStore.getState()
+      await store.updatePlant(plantaId, {}, file)
+    } catch (err) {
+      console.error('Erro ao adicionar foto:', err)
+      alert('Erro ao adicionar foto: ' + (err instanceof Error ? err.message : 'Ocorreu um erro'))
+    } finally {
+      event.target.value = ''
+    }
+  }
 
   if (carregando) return <div className="painel-catalogo__mensagem">Carregando catálogo…</div>
 

@@ -19,14 +19,16 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/projects/new" element={<ProtectedRoute><NewProject /></ProtectedRoute>} />
-        <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
-      </Routes>
+      <div style={{ width: '100%', height: '100%', minHeight: '100dvh', backgroundColor: '#fff' }}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/projects/new" element={<ProtectedRoute><NewProject /></ProtectedRoute>} />
+          <Route path="/editor/:projectId" element={<ProtectedRoute><Editor /></ProtectedRoute>} />
+        </Routes>
+      </div>
     </BrowserRouter>
   )
 }

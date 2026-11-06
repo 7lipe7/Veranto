@@ -21,7 +21,7 @@ export function ControlesTela({
 }: PropriedadesControlesTela) {
   return (
     <header className="controles-tela">
-      <span className="controles-tela__marca">VerdeForma • Editor</span>
+      <span className="controles-tela__marca">Veranto • Editor</span>
       <div className="controles-tela__acoes">
         <label className="controles-tela__campo">
           <span>Largura</span>

@@ -44,6 +44,7 @@ export function Editor() {
   const projeto = projetos.find((item) => item.id === projetoId)
   const referenciaCanvas = useRef<PranchetaEditorRef>(null)
   const referenciaUrlFundo = useRef<string | null>(null)
+  const projetoIdRef = useRef<string | null>(null)
   const [catalogoAberto, setCatalogoAberto] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [cadastrandoPlanta, setCadastrandoPlanta] = useState(false)
@@ -53,7 +54,7 @@ export function Editor() {
 
   useEffect(() => {
     if (!projeto) void carregarProjetos()
-  }, [projeto, carregarProjetos])
+  }, [projetoId, carregarProjetos])
 
   useEffect(() => {
     if (elementos.some((elemento) => elemento.plantId) && plantas.length === 0) {
@@ -63,6 +64,10 @@ export function Editor() {
 
   useEffect(() => {
     if (!projeto) return
+
+    // Só reinicializa o editor se o projeto mudou de ID
+    if (projetoIdRef.current === projeto.id) return
+    projetoIdRef.current = projeto.id
 
     definirProjeto(projeto)
     setTamanhoCanvas({
@@ -91,11 +96,9 @@ export function Editor() {
     return () => {
       if (referenciaUrlFundo.current) {
         URL.revokeObjectURL(referenciaUrlFundo.current)
-        referenciaUrlFundo.current = null
       }
-      setUrlImagemFundo(null)
     }
-  }, [projeto, projetoId, definirProjeto])
+  }, [projeto, definirProjeto])
 
   const adicionarElementoVazio = useCallback(() => {
     const elemento: CanvasElement = {

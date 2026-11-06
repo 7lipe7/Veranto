@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import './Register.css'
 
 export function Register() {
   const [name, setName] = useState('')
@@ -23,113 +24,59 @@ export function Register() {
   }
 
   return (
-    <div style={{ padding: '40px 20px', maxWidth: 400, margin: '0 auto' }}>
-      <h1>Criar conta</h1>
-      <p>Preencha os dados para começar a usar o VerdeForma.</p>
+    <div className="register__container">
+      <h1 className="register__logo">Criar conta</h1>
+      <p className="register__subtitle">Preencha os dados para começar a usar o Veranto.</p>
 
       {error && (
-        <div
-          style={{
-            color: 'red',
-            marginBottom: 16,
-            padding: 8,
-            background: '#ffe5e5',
-            borderRadius: 4,
-            fontSize: 14,
-          }}
-        >
-          {error}
-        </div>
+        <div className="register__error">{error}</div>
       )}
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 12 }}>
-          <label
-            style={{ display: 'block', marginBottom: 4, fontWeight: 600, fontSize: 14 }}
-          >
-            Nome completo
-          </label>
+      <form className="register__form" onSubmit={handleSubmit}>
+        <div className="register__field">
+          <label className="register__label">Nome completo</label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 10,
-              borderRadius: 6,
-              border: '1px solid #ccc',
-              boxSizing: 'border-box',
-              fontSize: 14,
-            }}
+            className="register__input"
+            placeholder="Seu nome"
           />
         </div>
-        <div style={{ marginBottom: 12 }}>
-          <label
-            style={{ display: 'block', marginBottom: 4, fontWeight: 600, fontSize: 14 }}
-          >
-            E-mail
-          </label>
+        <div className="register__field">
+          <label className="register__label">E-mail</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 10,
-              borderRadius: 6,
-              border: '1px solid #ccc',
-              boxSizing: 'border-box',
-              fontSize: 14,
-            }}
+            className="register__input"
+            placeholder="seu@email.com"
           />
         </div>
-        <div style={{ marginBottom: 16 }}>
-          <label
-            style={{ display: 'block', marginBottom: 4, fontWeight: 600, fontSize: 14 }}
-          >
-            Senha
-          </label>
+        <div className="register__field">
+          <label className="register__label">Senha</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 10,
-              borderRadius: 6,
-              border: '1px solid #ccc',
-              boxSizing: 'border-box',
-              fontSize: 14,
-            }}
+            className="register__input"
+            placeholder="••••••••"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          style={{
-            width: '100%',
-            padding: 12,
-            background: '#aa3bff',
-            color: '#fff',
-            border: 'none',
-            borderRadius: 6,
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.7 : 1,
-            fontSize: 14,
-          }}
+          className="register__button"
         >
           {loading ? 'Criando...' : 'Criar conta'}
         </button>
       </form>
 
-      <p style={{ marginTop: 16, fontSize: 14, textAlign: 'center' }}>
+      <p className="register__footer">
         Já tem conta?{' '}
-        <a href="/login" style={{ color: '#aa3bff', textDecoration: 'none' }}>
-          Entrar
-        </a>
+        <a href="/login">Entrar</a>
       </p>
     </div>
   )

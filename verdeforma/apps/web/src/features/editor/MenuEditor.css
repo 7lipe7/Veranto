@@ -61,9 +61,9 @@
 }
 
 .editor-menu__icone--ativo {
-  border-color: #7c22c4;
-  background: #f3e8ff;
-  color: #7c22c4;
+  border-color: #31572C;
+  background: #f0f7ec;
+  color: #31572C;
 }
 
 .editor-menu__botao {
@@ -74,8 +74,8 @@
 }
 
 .editor-menu__botao--primario {
-  border: 1px solid #7c22c4;
-  background: #7c22c4;
+  border: 1px solid #31572C;
+  background: #31572C;
   color: #fff;
 }
 
@@ -113,6 +113,14 @@
 .editor-menu__botao--salvar {
   padding: 6px 10px;
   font-size: 13px;
+  background: #FF9900;
+  border-color: #FF9900;
+  color: #fff;
+}
+
+.editor-menu__botao--salvar:hover {
+  background: #e58a00;
+  border-color: #e58a00;
 }
 
 .editor-menu__lista {
@@ -135,8 +143,8 @@
 }
 
 .editor-menu__elemento--selecionado {
-  border-color: #aa3bff;
-  background: #f3e8ff;
+  border-color: #31572C;
+  background: #f0f7ec;
 }
 
 .editor-menu__miniatura {

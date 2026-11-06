@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCatalogStore } from '@/store/catalogStore'
 import { ArrowLeft, Camera } from 'lucide-react'
 import type { PlantCategory } from '@/types'
+import './CadastroPlanta.css'
 
 const CATEGORIAS: PlantCategory[] = [
   'arvores', 'palmeiras', 'arbustos', 'ornamentais',
@@ -91,48 +92,46 @@ export function CadastroPlanta({ aoConcluir }: Props = {}) {
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16, minHeight: '100vh', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <button onClick={lidarComVoltar} style={{ padding: 8, background: 'transparent', border: 'none', cursor: 'pointer', color: '#6b6375' }}>
+    <div className="cadastro-planta__container">
+      <div className="cadastro-planta__cabecalho">
+        <button onClick={lidarComVoltar} className="cadastro-planta__voltar">
           <ArrowLeft width={20} height={20} />
         </button>
-        <span style={{ fontSize: 20, fontWeight: 700 }}>Nova planta</span>
+        <span className="cadastro-planta__titulo">Nova planta</span>
       </div>
 
       {erro && (
-        <div style={{ color: '#dc2626', background: '#fef2f2', padding: 10, borderRadius: 8, border: '1px solid #fecaca', fontSize: 14 }}>
-          {erro}
-        </div>
+        <div className="cadastro-planta__erro">{erro}</div>
       )}
 
-      <form onSubmit={lidarComSalvar} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Nome popular</label>
+      <form className="cadastro-planta__form" onSubmit={lidarComSalvar}>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Nome popular</label>
           <input
             required
             value={nome}
             onChange={(e) => setNome(e.target.value)}
+            className="cadastro-planta__input"
             placeholder="Ex: Ipê-amarelo"
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', boxSizing: 'border-box', fontSize: 14 }}
           />
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Nome científico (opcional)</label>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Nome científico (opcional)</label>
           <input
             value={cientifico}
             onChange={(e) => setCientifico(e.target.value)}
+            className="cadastro-planta__input"
             placeholder="Ex: Handroanthus albus"
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', boxSizing: 'border-box', fontSize: 14 }}
           />
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Categoria</label>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Categoria</label>
           <select
             value={categoria}
             onChange={(e) => setCategoria(e.target.value as PlantCategory)}
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', boxSizing: 'border-box', fontSize: 14 }}
+            className="cadastro-planta__select"
           >
             {CATEGORIAS.map((cat) => (
               <option key={cat} value={cat}>{LABEL_CATEGORIA[cat]}</option>
@@ -140,77 +139,61 @@ export function CadastroPlanta({ aoConcluir }: Props = {}) {
           </select>
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Necessidade de iluminação (opcional)</label>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Necessidade de iluminação (opcional)</label>
           <input
             value={luz}
             onChange={(e) => setLuz(e.target.value)}
+            className="cadastro-planta__input"
             placeholder="Ex: sol pleno, meia-sombra"
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', boxSizing: 'border-box', fontSize: 14 }}
           />
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Descrição (opcional)</label>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Descrição (opcional)</label>
           <textarea
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
+            className="cadastro-planta__textarea"
             placeholder="Descreva a planta…"
             rows={3}
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', boxSizing: 'border-box', fontSize: 14 }}
           />
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: 8, fontWeight: 600, fontSize: 14 }}>Imagem da planta</label>
-          <div style={{ border: '2px dashed #e5e4e7', borderRadius: 12, padding: 20, textAlign: 'center', background: '#f4f3ec' }}>
+        <div className="cadastro-planta__campo">
+          <label className="cadastro-planta__label">Imagem da planta</label>
+          <div className="cadastro-planta__upload">
             <input
               type="file"
               accept="image/*"
               capture="environment"
               id="input-imagem"
               onChange={lidarComArquivo}
-              style={{ marginBottom: 10 }}
             />
-            <label htmlFor="input-imagem" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+            <label htmlFor="input-imagem" className="cadastro-planta__upload-label">
               <Camera width={24} height={24} />
-              <span style={{ fontSize: 13, color: '#aa3bff', fontWeight: 600 }}>
-                {imagemFile ? 'Trocar imagem' : 'Tirar foto ou escolher arquivo'}
-              </span>
+              <span>{imagemFile ? 'Trocar imagem' : 'Tirar foto ou escolher arquivo'}</span>
             </label>
             {preview && (
-              <div style={{ marginTop: 12, textAlign: 'center' }}>
-                <img src={preview} alt="Prévia" style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 8 }} />
-                <button onClick={removerImagem} style={{ marginTop: 8, background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: 12 }}>
-                  Remover imagem
-                </button>
+              <div className="cadastro-planta__preview">
+                <img src={preview} alt="Prévia" />
+                <button onClick={removerImagem} className="cadastro-planta__remover">Remover imagem</button>
               </div>
             )}
-            <p style={{ margin: 0, fontSize: 12, color: '#9ca3af', marginTop: 8 }}>PNG ou JPG</p>
+            <p className="cadastro-planta__suporta">PNG ou JPG</p>
           </div>
         </div>
 
         <button
           type="submit"
           disabled={loading || !nome.trim()}
-          style={{
-            width: '100%',
-            padding: 12,
-            background: !nome.trim() ? '#e5e4e7' : '#aa3bff',
-            color: !nome.trim() ? '#9ca3af' : '#fff',
-            border: 'none',
-            borderRadius: 8,
-            fontWeight: 600,
-            cursor: (loading || !nome.trim()) ? 'not-allowed' : 'pointer',
-            fontSize: 15,
-            opacity: loading ? 0.7 : 1,
-          }}
+          className={`cadastro-planta__botao-salvar ${!nome.trim() ? 'cadastro-planta__botao-salvar--invalido' : 'cadastro-planta__botao-salvar--valido'} ${loading ? 'cadastro-planta__botao-salvar--carregando' : ''}`}
         >
           {loading ? 'Salvando…' : 'Salvar planta'}
         </button>
       </form>
 
-      <p style={{ marginTop: 12, fontSize: 13, color: '#9ca3af', textAlign: 'center' }}>
+      <p className="cadastro-planta__nota">
         A imagem será enviada para o catálogo e poderá ser usada no editor.
       </p>
     </div>
