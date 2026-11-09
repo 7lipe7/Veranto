@@ -264,7 +264,7 @@
   grid-template-rows: auto auto;
   min-height: 88px;
   margin-bottom: 6px;
-  padding: 5 px;
+  padding: 5px;
 }
 
 .editor-menu__elementos-mobile .editor-menu__miniatura {
@@ -287,7 +287,6 @@
 
 .editor-menu__elementos-mobile .editor-menu__acoes-elemento > .editor-menu__icone {
 
-  width: 0 auto;
   height: 44px;
   flex: 1;
   gap: 6px;
