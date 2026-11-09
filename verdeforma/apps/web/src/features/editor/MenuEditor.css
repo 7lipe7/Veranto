@@ -15,7 +15,7 @@
 .editor-menu__barra--mobile {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  left: 12px;
+  left: 85%;
   width: auto;
   height: auto;
   flex-basis: auto;
