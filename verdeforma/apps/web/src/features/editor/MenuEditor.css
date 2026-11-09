@@ -140,8 +140,8 @@
 
 .editor-menu__elemento {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: start;
+  gap: 5px;
   padding: 7px;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -264,7 +264,7 @@
   grid-template-rows: auto auto;
   min-height: 88px;
   margin-bottom: 6px;
-  padding: 6px;
+  padding: 5 px;
 }
 
 .editor-menu__elementos-mobile .editor-menu__miniatura {
@@ -282,22 +282,26 @@
   grid-column: 2;
   grid-row: 2;
   gap: 8px;
+  margin-right: 10px;
 }
 
 .editor-menu__elementos-mobile .editor-menu__acoes-elemento > .editor-menu__icone {
-  width: auto;
+
+  width: 0 auto;
   height: 44px;
   flex: 1;
   gap: 6px;
-  padding: 8px;
+  padding: 4px;
   font-size: 12px;
   white-space: nowrap;
+   margin-right: 1px;
 }
 
 .editor-menu__elementos-mobile .editor-menu__acao-editar {
   border-color: #31572C;
   background: #f0f7ec;
   color: #31572C;
+  
 }
 
 .editor-menu__elementos-mobile .editor-menu__acoes-elemento .editor-menu__icone--bloqueio {
