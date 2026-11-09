@@ -1,4 +1,4 @@
-import { ArrowLeft, Copy, Download, Image as IconeImagem, Plus, Redo, Trash2, Undo } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Image as IconeImagem, Pencil, Plus, Redo, Trash2, Undo } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
 
@@ -54,12 +54,36 @@ export function MenuEditor({
     >
       <div className="editor-menu__miniatura" aria-hidden="true">🌿</div>
       <div className="editor-menu__nome-elemento">Elemento {elemento.id.slice(0, 4)}</div>
-      <button className="editor-menu__icone" onClick={(evento) => { evento.stopPropagation(); aoDuplicar(elemento.id) }} title="Duplicar" aria-label="Duplicar elemento">
-        <Copy size={14} />
-      </button>
-      <button className="editor-menu__icone editor-menu__icone--excluir" onClick={(evento) => { evento.stopPropagation(); aoExcluir(elemento.id) }} title="Excluir" aria-label="Excluir elemento">
-        <Trash2 size={14} />
-      </button>
+      <div className="editor-menu__acoes-elemento">
+        {emDispositivoMovel ? (
+          <button
+            className="editor-menu__icone editor-menu__acao-editar"
+            onClick={(evento) => {
+              evento.stopPropagation()
+              aoSelecionar(elemento.id)
+              aoFecharMenu()
+            }}
+            title="Editar elemento"
+            aria-label="Editar elemento"
+          >
+            <Pencil size={16} />
+            <span>Editar</span>
+          </button>
+        ) : (
+          <button className="editor-menu__icone" onClick={(evento) => { evento.stopPropagation(); aoDuplicar(elemento.id) }} title="Duplicar" aria-label="Duplicar elemento">
+            <Copy size={14} />
+          </button>
+        )}
+        <button
+          className="editor-menu__icone editor-menu__icone--excluir"
+          onClick={(evento) => { evento.stopPropagation(); aoExcluir(elemento.id) }}
+          title="Excluir elemento"
+          aria-label="Excluir elemento"
+        >
+          <Trash2 size={16} />
+          {emDispositivoMovel && <span>Excluir</span>}
+        </button>
+      </div>
     </div>
   )
 

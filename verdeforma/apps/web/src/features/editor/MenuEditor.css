@@ -13,10 +13,17 @@
 }
 
 .editor-menu__barra--mobile {
-  width: 52px;
-  flex-basis: 52px;
-  padding: 6px;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  width: auto;
+  height: auto;
+  flex-basis: auto;
+  padding: 0;
   border: 0;
+  overflow: visible;
+  background: transparent;
+  z-index: 30;
 }
 
 .editor-menu__cabecalho,
@@ -252,7 +259,55 @@
 }
 
 .editor-menu__elementos-mobile .editor-menu__elemento {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  min-height: 88px;
   margin-bottom: 6px;
+  padding: 6px;
+}
+
+.editor-menu__elementos-mobile .editor-menu__miniatura {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.editor-menu__elementos-mobile .editor-menu__nome-elemento {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.editor-menu__acoes-elemento {
+  display: flex;
+  grid-column: 2;
+  grid-row: 2;
+  gap: 8px;
+}
+
+.editor-menu__elementos-mobile .editor-menu__acoes-elemento > .editor-menu__icone {
+  width: auto;
+  height: 44px;
+  flex: 1;
+  gap: 6px;
+  padding: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.editor-menu__elementos-mobile .editor-menu__acao-editar {
+  border-color: #31572C;
+  background: #f0f7ec;
+  color: #31572C;
+}
+
+.editor-menu__elementos-mobile .editor-menu__elemento > .editor-menu__acoes-elemento .editor-menu__icone--excluir {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.editor-menu__elementos-mobile .editor-menu__acoes-elemento svg {
+  flex: 0 0 auto;
 }
 
 .editor-menu__acoes-gaveta {
@@ -267,4 +322,9 @@
 @keyframes editor-menu-deslizar {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
+}
+
+.editor-menu__barra--mobile .editor-menu__abrir {
+  width: auto;
+  margin: 0;
 }

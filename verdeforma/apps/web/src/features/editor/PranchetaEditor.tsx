@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva'
+import type { Group as GrupoKonva } from 'konva/lib/Group'
+import type { Transformer as TransformerKonva } from 'konva/lib/shapes/Transformer'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import type { CanvasElement, Plant } from '@/types'
 import './PranchetaEditor.css'
@@ -16,6 +18,7 @@ interface PropriedadesEditorCanvas {
   elementos: CanvasElement[]
   plantas: Plant[]
   idSelecionado: string | null
+  emDispositivoMovel: boolean
   aoConfirmarElemento: (id: string, alteracoes: Partial<CanvasElement>) => void
   aoSelecionarElemento: (id: string | null) => void
 }
@@ -34,10 +37,13 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   elementos,
   plantas,
   idSelecionado,
+  emDispositivoMovel,
   aoConfirmarElemento,
   aoSelecionarElemento,
 }, ref) {
   const referenciaEtapa = useRef<any>(null)
+  const referenciaTransformador = useRef<TransformerKonva>(null)
+  const referenciasGrupos = useRef(new Map<string, GrupoKonva>())
   const referenciaVisor = useRef<HTMLDivElement>(null)
   const cacheImagens = useRef<Record<string, HTMLImageElement>>({})
   const inicioMovimento = useRef<InicioMovimento | null>(null)
@@ -183,6 +189,12 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     if (elemento) elemento.style.cursor = movendo ? 'grabbing' : 'grab'
   }, [movendo])
 
+  useEffect(() => {
+    const grupo = idSelecionado ? referenciasGrupos.current.get(idSelecionado) : undefined
+    referenciaTransformador.current?.nodes(grupo ? [grupo] : [])
+    referenciaTransformador.current?.getLayer()?.batchDraw()
+  }, [elementos, idSelecionado])
+
   return (
     <div ref={referenciaVisor} className={`editor-prancheta${movendo ? ' editor-prancheta--movendo' : ''}`}>
       <div
@@ -203,6 +215,16 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
               const toque = evento.evt.touches[0]
               if (toque) iniciarMovimento(evento.target, toque.clientX, toque.clientY)
             }}
+            onClick={(evento) => {
+              if (evento.target === evento.target.getStage() || evento.target.name() === 'fundo-prancheta') {
+                aoSelecionarElemento(null)
+              }
+            }}
+            onTap={(evento) => {
+              if (evento.target === evento.target.getStage() || evento.target.name() === 'fundo-prancheta') {
+                aoSelecionarElemento(null)
+              }
+            }}
           >
             <Layer>
               {imagemFundo && <Rect name="fundo-prancheta" x={0} y={0} width={largura} height={altura} fill="#fff" />}
@@ -218,14 +240,34 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                 return (
                   <Group
                     key={elemento.id}
+                    ref={(grupo) => {
+                      if (grupo) referenciasGrupos.current.set(elemento.id, grupo)
+                      else referenciasGrupos.current.delete(elemento.id)
+                    }}
                     x={elemento.x}
                     y={elemento.y}
                     rotation={elemento.rotation}
                     draggable={idSelecionado === elemento.id}
+                    onClick={() => aoSelecionarElemento(elemento.id)}
+                    onTap={() => aoSelecionarElemento(elemento.id)}
                     onDragEnd={(evento) => {
                       const no = evento.target
                       aoConfirmarElemento(elemento.id, { x: no.x(), y: no.y() })
                       aoSelecionarElemento(elemento.id)
+                    }}
+                    onTransformEnd={(evento) => {
+                      const no = evento.target
+                      const escalaX = no.scaleX()
+                      const escalaY = no.scaleY()
+                      no.scaleX(1)
+                      no.scaleY(1)
+                      aoConfirmarElemento(elemento.id, {
+                        x: no.x(),
+                        y: no.y(),
+                        width: Math.max(20, elemento.width * escalaX),
+                        height: Math.max(20, elemento.height * escalaY),
+                        rotation: no.rotation(),
+                      })
                     }}
                   >
                     {elemento.plantId ? (
@@ -240,10 +282,14 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                     ) : (
                       <Rect width={elemento.width} height={elemento.height} fill="#dcfce7" stroke="#4ade80" strokeWidth={2} cornerRadius={6} opacity={idSelecionado === elemento.id ? 1 : 0.85} />
                     )}
-                    {idSelecionado === elemento.id && <Transformer />}
                   </Group>
                 )
               })}
+              <Transformer
+                ref={referenciaTransformador}
+                anchorSize={emDispositivoMovel ? Math.max(4, 8 / escala) : 10}
+                padding={emDispositivoMovel ? 9 / escala : 0}
+              />
             </Layer>
           </Stage>
         </div>

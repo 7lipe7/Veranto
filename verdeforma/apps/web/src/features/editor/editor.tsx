@@ -201,6 +201,7 @@ export function Editor() {
           elementos={elementos}
           plantas={plantas}
           idSelecionado={idSelecionado}
+          emDispositivoMovel={emDispositivoMovel}
           aoConfirmarElemento={confirmarElemento}
           aoSelecionarElemento={selecionarElemento}
         />
