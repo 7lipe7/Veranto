@@ -13,7 +13,7 @@ import {
   type LocalProject,
   type SyncQueueItem,
 } from '@/lib/idb'
-import type { DocumentJson, CanvasElement } from '@/types'
+import type { BackgroundImageTransform, DocumentJson, CanvasElement } from '@/types'
 
 interface ProjectFilters {
   search: string
@@ -40,7 +40,7 @@ interface ProjectsState {
   updateProjectName: (id: string, name: string) => Promise<void>
   duplicateProject: (id: string) => Promise<void>
   deleteProject: (id: string) => Promise<void>
-  saveDocument: (id: string, elements: CanvasElement[], width: number, height: number) => Promise<void>
+  saveDocument: (id: string, elements: CanvasElement[], width: number, height: number, backgroundImage?: BackgroundImageTransform) => Promise<void>
   enqueueSync: (item: Omit<SyncQueueItem, 'id' | 'createdAt' | 'attempts'>) => Promise<void>
   syncPending: () => Promise<void>
   getVisible: () => LocalProject[]
@@ -171,11 +171,15 @@ export const useProjectsStore = create<ProjectsState>()(
       })
     },
 
-    saveDocument: async (id, elements, width, height) => {
+    saveDocument: async (id, elements, width, height, backgroundImage) => {
       const state = get()
       const project = state.projects.find((p) => p.id === id)
       if (!project) return
-      const documentJson: DocumentJson = { version: 1, elements }
+      const documentJson: DocumentJson = {
+        version: 1,
+        elements,
+        backgroundImage: backgroundImage ?? project.documentJson.backgroundImage,
+      }
       const updated: LocalProject = {
         ...project,
         canvasWidth: width,

@@ -48,12 +48,23 @@ export interface CanvasElement {
 export interface DocumentJson {
   version: number;
   elements: CanvasElement[];
+  backgroundImage?: BackgroundImageTransform;
+}
+
+export interface BackgroundImageTransform {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  locked: boolean;
 }
 
 export interface ProjectDocument {
   elements: CanvasElement[];
   canvas_width: number;
   canvas_height: number;
+  backgroundImage?: BackgroundImageTransform;
 }
 
 export interface Project {

@@ -3,7 +3,7 @@ import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva
 import type { Group as GrupoKonva } from 'konva/lib/Group'
 import type { Transformer as TransformerKonva } from 'konva/lib/shapes/Transformer'
 import type { KonvaEventObject } from 'konva/lib/Node'
-import type { CanvasElement, Plant } from '@/types'
+import type { BackgroundImageTransform, CanvasElement, Plant } from '@/types'
 import './PranchetaEditor.css'
 import { obterUrlImagemPlanta } from '@/lib/supabase'
 
@@ -19,7 +19,9 @@ interface PropriedadesEditorCanvas {
   plantas: Plant[]
   idSelecionado: string | null
   emDispositivoMovel: boolean
+  transformacaoImagemFundo: BackgroundImageTransform
   aoConfirmarElemento: (id: string, alteracoes: Partial<CanvasElement>) => void
+  aoConfirmarImagemFundo: (alteracoes: Partial<BackgroundImageTransform>) => void
   aoSelecionarElemento: (id: string | null) => void
 }
 
@@ -38,7 +40,9 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   plantas,
   idSelecionado,
   emDispositivoMovel,
+  transformacaoImagemFundo,
   aoConfirmarElemento,
+  aoConfirmarImagemFundo,
   aoSelecionarElemento,
 }, ref) {
   const referenciaEtapa = useRef<any>(null)
@@ -126,7 +130,11 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     ponteiroY: number,
   ) => {
     const etapa = alvo.getStage()
-    if (alvo !== etapa && alvo.name() !== 'fundo-prancheta') return
+    const grupoFundo = alvo.findAncestor('.imagem-fundo-projeto', true)
+    const dentroDoTransformador = alvo.getAncestors().some((ancestral) => ancestral.getClassName() === 'Transformer')
+    if (dentroDoTransformador) return
+    if (grupoFundo && transformacaoImagemFundo.locked) return
+    if (!grupoFundo && alvo !== etapa && alvo.name() !== 'fundo-prancheta') return
     inicioMovimento.current = {
       ponteiroX,
       ponteiroY,
@@ -134,7 +142,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
       deslocamentoY: deslocamento.y,
     }
     setMovendo(true)
-  }, [deslocamento])
+  }, [deslocamento, transformacaoImagemFundo.locked])
 
   useEffect(() => {
     if (!movendo) return
@@ -190,10 +198,19 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   }, [movendo])
 
   useEffect(() => {
-    const grupo = idSelecionado ? referenciasGrupos.current.get(idSelecionado) : undefined
+    const imagemFundoSelecionada = idSelecionado === 'fundo-projeto'
+    const elemento = elementos.find((item) => item.id === idSelecionado)
+    const grupo = imagemFundoSelecionada
+      ? (transformacaoImagemFundo.locked ? undefined : referenciasGrupos.current.get('fundo-projeto'))
+      : elemento && !elemento.locked ? referenciasGrupos.current.get(elemento.id) : undefined
     referenciaTransformador.current?.nodes(grupo ? [grupo] : [])
     referenciaTransformador.current?.getLayer()?.batchDraw()
-  }, [elementos, idSelecionado])
+  }, [elementos, idSelecionado, imagemFundoCarregada, transformacaoImagemFundo.locked])
+
+  const elementoSelecionado = elementos.find((item) => item.id === idSelecionado)
+  const transformacaoBloqueada = idSelecionado === 'fundo-projeto'
+    ? transformacaoImagemFundo.locked
+    : Boolean(elementoSelecionado?.locked)
 
   return (
     <div ref={referenciaVisor} className={`editor-prancheta${movendo ? ' editor-prancheta--movendo' : ''}`}>
@@ -229,7 +246,52 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
             <Layer>
               {imagemFundo && <Rect name="fundo-prancheta" x={0} y={0} width={largura} height={altura} fill="#fff" />}
               {imagemFundoCarregada && (
-                <Image name="fundo-prancheta" image={imagemFundoCarregada} x={0} y={0} width={largura} height={altura} draggable={false} />
+                <Group
+                  name="imagem-fundo-projeto"
+                  ref={(grupo) => {
+                    if (grupo) referenciasGrupos.current.set('fundo-projeto', grupo)
+                    else referenciasGrupos.current.delete('fundo-projeto')
+                  }}
+                  x={transformacaoImagemFundo.x}
+                  y={transformacaoImagemFundo.y}
+                  rotation={transformacaoImagemFundo.rotation}
+                  draggable={false}
+                  onClick={() => { if (!transformacaoImagemFundo.locked) aoSelecionarElemento('fundo-projeto') }}
+                  onTap={() => { if (!transformacaoImagemFundo.locked) aoSelecionarElemento('fundo-projeto') }}
+                  onTransformEnd={(evento) => {
+                    const no = evento.target
+                    if (transformacaoImagemFundo.locked) {
+                      no.setAttrs({
+                        x: transformacaoImagemFundo.x,
+                        y: transformacaoImagemFundo.y,
+                        width: transformacaoImagemFundo.width,
+                        height: transformacaoImagemFundo.height,
+                        rotation: transformacaoImagemFundo.rotation,
+                        scaleX: 1,
+                        scaleY: 1,
+                      })
+                      return
+                    }
+                    const escalaX = no.scaleX()
+                    const escalaY = no.scaleY()
+                    no.scaleX(1)
+                    no.scaleY(1)
+                    aoConfirmarImagemFundo({
+                      x: no.x(),
+                      y: no.y(),
+                      width: Math.max(20, transformacaoImagemFundo.width * escalaX),
+                      height: Math.max(20, transformacaoImagemFundo.height * escalaY),
+                      rotation: no.rotation(),
+                    })
+                  }}
+                >
+                  <Image
+                    image={imagemFundoCarregada}
+                    width={transformacaoImagemFundo.width}
+                    height={transformacaoImagemFundo.height}
+                    draggable={false}
+                  />
+                </Group>
               )}
             </Layer>
             <Layer>
@@ -247,15 +309,16 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                     x={elemento.x}
                     y={elemento.y}
                     rotation={elemento.rotation}
-                    draggable={idSelecionado === elemento.id}
-                    onClick={() => aoSelecionarElemento(elemento.id)}
-                    onTap={() => aoSelecionarElemento(elemento.id)}
+                    draggable={!elemento.locked && idSelecionado === elemento.id}
+                    onClick={() => { if (!elemento.locked) aoSelecionarElemento(elemento.id) }}
+                    onTap={() => { if (!elemento.locked) aoSelecionarElemento(elemento.id) }}
                     onDragEnd={(evento) => {
                       const no = evento.target
                       aoConfirmarElemento(elemento.id, { x: no.x(), y: no.y() })
                       aoSelecionarElemento(elemento.id)
                     }}
                     onTransformEnd={(evento) => {
+                      if (elemento.locked) return
                       const no = evento.target
                       const escalaX = no.scaleX()
                       const escalaY = no.scaleY()
@@ -289,6 +352,8 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                 ref={referenciaTransformador}
                 anchorSize={emDispositivoMovel ? Math.max(4, 8 / escala) : 10}
                 padding={emDispositivoMovel ? 9 / escala : 0}
+                resizeEnabled={!transformacaoBloqueada}
+                rotateEnabled={!transformacaoBloqueada}
               />
             </Layer>
           </Stage>

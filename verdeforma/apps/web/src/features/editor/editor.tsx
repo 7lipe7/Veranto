@@ -29,9 +29,11 @@ export function Editor() {
     canvasWidth: larguraCanvas,
     canvasHeight: alturaCanvas,
     backgroundImage: imagemFundo,
+    backgroundImageTransform: transformacaoImagemFundo,
     setProject: definirProjeto,
     addElement: adicionarElemento,
     commitElement: confirmarElemento,
+    commitBackgroundImageTransform: confirmarTransformacaoImagemFundo,
     deleteElement: excluirElemento,
     duplicateElement: duplicarElemento,
     selectElement: selecionarElemento,
@@ -92,13 +94,17 @@ export function Editor() {
     } else {
       setUrlImagemFundo(projeto.originalImagePath ?? null)
     }
+  }, [projeto, definirProjeto])
 
+  useEffect(() => {
+    const idProjeto = projetoId
     return () => {
-      if (referenciaUrlFundo.current) {
+      if (projetoIdRef.current === idProjeto && referenciaUrlFundo.current) {
         URL.revokeObjectURL(referenciaUrlFundo.current)
+        referenciaUrlFundo.current = null
       }
     }
-  }, [projeto, definirProjeto])
+  }, [projetoId])
 
   const adicionarElementoVazio = useCallback(() => {
     const elemento: CanvasElement = {
@@ -131,6 +137,19 @@ export function Editor() {
     setCatalogoAberto(false)
   }, [adicionarElemento, alturaCanvas, elementos.length, larguraCanvas])
 
+  const alternarBloqueioElemento = useCallback((id: string) => {
+    const elemento = elementos.find((item) => item.id === id)
+    if (!elemento) return
+    confirmarElemento(id, { locked: !elemento.locked })
+    if (!elemento.locked && idSelecionado === id) selecionarElemento(null)
+  }, [confirmarElemento, elementos, idSelecionado, selecionarElemento])
+
+  const alternarBloqueioImagemFundo = useCallback(() => {
+    const travada = !transformacaoImagemFundo.locked
+    confirmarTransformacaoImagemFundo({ locked: travada })
+    selecionarElemento(travada ? null : 'fundo-projeto')
+  }, [confirmarTransformacaoImagemFundo, selecionarElemento, transformacaoImagemFundo.locked])
+
   const exportarImagem = useCallback(() => {
     if (projeto) referenciaCanvas.current?.exportar(projeto.name)
   }, [projeto])
@@ -161,6 +180,8 @@ export function Editor() {
       <MenuEditor
         nomeProjeto={projeto.name}
         elementos={elementos}
+        temImagemFundo={Boolean(projeto.originalImagePath)}
+        fundoBloqueado={transformacaoImagemFundo.locked}
         idSelecionado={idSelecionado}
         emDispositivoMovel={emDispositivoMovel}
         aberto={menuAberto}
@@ -173,13 +194,15 @@ export function Editor() {
         aoDesfazer={desfazer}
         aoRefazer={refazer}
         aoSalvar={() => {
-          void salvarDocumento(projeto.id, elementos, larguraCanvas, alturaCanvas)
+          void salvarDocumento(projeto.id, elementos, larguraCanvas, alturaCanvas, transformacaoImagemFundo)
           setMenuAberto(false)
         }}
         aoExportar={exportarImagem}
         aoSelecionar={selecionarElemento}
         aoDuplicar={duplicarElemento}
         aoExcluir={excluirElemento}
+        aoAlternarBloqueio={alternarBloqueioElemento}
+        aoAlternarBloqueioFundo={alternarBloqueioImagemFundo}
       />
       <main className="editor__principal">
         {!emDispositivoMovel && (
@@ -202,7 +225,9 @@ export function Editor() {
           plantas={plantas}
           idSelecionado={idSelecionado}
           emDispositivoMovel={emDispositivoMovel}
+          transformacaoImagemFundo={transformacaoImagemFundo}
           aoConfirmarElemento={confirmarElemento}
+          aoConfirmarImagemFundo={(patch) => confirmarTransformacaoImagemFundo(patch)}
           aoSelecionarElemento={selecionarElemento}
         />
       </main>

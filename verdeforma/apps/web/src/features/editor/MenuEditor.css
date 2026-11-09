@@ -300,6 +300,18 @@
   color: #31572C;
 }
 
+.editor-menu__elementos-mobile .editor-menu__acoes-elemento .editor-menu__icone--bloqueio {
+  border-color: #d1d5db;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.editor-menu__elementos-mobile .editor-menu__acoes-elemento .editor-menu__icone--bloqueado {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
 .editor-menu__elementos-mobile .editor-menu__elemento > .editor-menu__acoes-elemento .editor-menu__icone--excluir {
   border: 1px solid #fecaca;
   background: #fef2f2;

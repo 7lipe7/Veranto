@@ -1,10 +1,12 @@
-import { ArrowLeft, Copy, Download, Image as IconeImagem, Pencil, Plus, Redo, Trash2, Undo } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Trash2, Undo, Unlock } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
 
 interface PropriedadesMenuEditor {
   nomeProjeto: string
   elementos: CanvasElement[]
+  temImagemFundo: boolean
+  fundoBloqueado: boolean
   idSelecionado: string | null
   emDispositivoMovel: boolean
   aberto: boolean
@@ -21,11 +23,15 @@ interface PropriedadesMenuEditor {
   aoSelecionar: (id: string) => void
   aoDuplicar: (id: string) => void
   aoExcluir: (id: string) => void
+  aoAlternarBloqueio: (id: string) => void
+  aoAlternarBloqueioFundo: () => void
 }
 
 export function MenuEditor({
   nomeProjeto,
   elementos,
+  temImagemFundo,
+  fundoBloqueado,
   idSelecionado,
   emDispositivoMovel,
   aberto,
@@ -42,6 +48,8 @@ export function MenuEditor({
   aoSelecionar,
   aoDuplicar,
   aoExcluir,
+  aoAlternarBloqueio,
+  aoAlternarBloqueioFundo,
 }: PropriedadesMenuEditor) {
   const renderizarElemento = (elemento: CanvasElement) => (
     <div
@@ -74,6 +82,18 @@ export function MenuEditor({
             <Copy size={14} />
           </button>
         )}
+        {elemento.plantId && (
+          <button
+            className={`editor-menu__icone editor-menu__icone--bloqueio${elemento.locked ? ' editor-menu__icone--bloqueado' : ''}`}
+            onClick={(evento) => { evento.stopPropagation(); aoAlternarBloqueio(elemento.id) }}
+            title={elemento.locked ? 'Destravar imagem' : 'Travar imagem'}
+            aria-label={elemento.locked ? 'Destravar imagem' : 'Travar imagem'}
+            aria-pressed={elemento.locked}
+          >
+            {elemento.locked ? <Unlock size={16} /> : <Lock size={16} />}
+            {emDispositivoMovel && <span>{elemento.locked ? 'Destravar' : 'Travar'}</span>}
+          </button>
+        )}
         <button
           className="editor-menu__icone editor-menu__icone--excluir"
           onClick={(evento) => { evento.stopPropagation(); aoExcluir(elemento.id) }}
@@ -82,6 +102,25 @@ export function MenuEditor({
         >
           <Trash2 size={16} />
           {emDispositivoMovel && <span>Excluir</span>}
+        </button>
+      </div>
+    </div>
+  )
+
+  const renderizarControleFundo = () => temImagemFundo && (
+    <div className="editor-menu__elemento editor-menu__fundo-projeto">
+      <div className="editor-menu__miniatura" aria-hidden="true"><IconeImagem size={16} /></div>
+      <div className="editor-menu__nome-elemento">Imagem de fundo</div>
+      <div className="editor-menu__acoes-elemento">
+        <button
+          className={`editor-menu__icone editor-menu__icone--bloqueio${fundoBloqueado ? ' editor-menu__icone--bloqueado' : ''}`}
+          onClick={aoAlternarBloqueioFundo}
+          title={fundoBloqueado ? 'Destravar fundo' : 'Travar fundo'}
+          aria-label={fundoBloqueado ? 'Destravar fundo' : 'Travar fundo'}
+          aria-pressed={fundoBloqueado}
+        >
+          {fundoBloqueado ? <Unlock size={16} /> : <Lock size={16} />}
+          {emDispositivoMovel && <span>{fundoBloqueado ? 'Destravar' : 'Travar'}</span>}
         </button>
       </div>
     </div>
@@ -121,6 +160,7 @@ export function MenuEditor({
               <button className="editor-menu__botao editor-menu__botao--primario editor-menu__botao--salvar" onClick={aoSalvar}>Salvar</button>
             </div>
             <div className="editor-menu__lista">
+              {renderizarControleFundo()}
               {elementos.map(renderizarElemento)}
               {elementos.length === 0 && <div className="editor-menu__vazio">Nenhum elemento adicionado</div>}
             </div>
@@ -156,6 +196,7 @@ export function MenuEditor({
               </div>
               <section className="editor-menu__elementos-mobile">
                 <strong>Elementos ({elementos.length})</strong>
+                {renderizarControleFundo()}
                 {elementos.map(renderizarElemento)}
               </section>
               <div className="editor-menu__acoes-gaveta">

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { LocalProject } from '@/lib/idb'
-import type { CanvasElement, DocumentJson } from '@/types'
+import type { BackgroundImageTransform, CanvasElement, DocumentJson } from '@/types'
 
 interface EditorHistory {
   past: DocumentJson[]
@@ -14,11 +14,13 @@ interface EditorState {
   canvasWidth: number
   canvasHeight: number
   backgroundImage: string | null
+  backgroundImageTransform: BackgroundImageTransform
   history: EditorHistory
   setProject: (project: LocalProject) => void
   addElement: (el: CanvasElement) => void
   updateElement: (id: string, patch: Partial<CanvasElement>) => void
   commitElement: (id: string, patch: Partial<CanvasElement>) => void
+  commitBackgroundImageTransform: (patch: Partial<BackgroundImageTransform>) => void
   deleteElement: (id: string) => void
   duplicateElement: (id: string) => void
   selectElement: (id: string | null) => void
@@ -29,6 +31,10 @@ interface EditorState {
   clear: () => void
 }
 
+function criarDocumento(elements: CanvasElement[], backgroundImage: BackgroundImageTransform): DocumentJson {
+  return { version: 1, elements, backgroundImage }
+}
+
 
 export const useEditorStore = create<EditorState>()(
   devtools((set, get) => ({
@@ -37,6 +43,7 @@ export const useEditorStore = create<EditorState>()(
     canvasWidth: 1200,
     canvasHeight: 800,
     backgroundImage: null,
+    backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
     history: { past: [], future: [] },
 
     setProject: (project) => {
@@ -45,6 +52,14 @@ export const useEditorStore = create<EditorState>()(
         canvasWidth: project.canvasWidth ?? 1200,
         canvasHeight: project.canvasHeight ?? 800,
         backgroundImage: project.originalImagePath ?? null,
+        backgroundImageTransform: project.documentJson.backgroundImage ?? {
+          x: 0,
+          y: 0,
+          width: project.canvasWidth ?? 1200,
+          height: project.canvasHeight ?? 800,
+          rotation: 0,
+          locked: true,
+        },
         selectedId: null,
         history: { past: [], future: [] },
       })
@@ -52,7 +67,7 @@ export const useEditorStore = create<EditorState>()(
 
     addElement: (el) => {
       const state = get()
-      const doc: DocumentJson = { version: 1, elements: state.elements }
+      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
       set({
         elements: [...state.elements, el],
         selectedId: el.id,
@@ -68,16 +83,25 @@ export const useEditorStore = create<EditorState>()(
 
     commitElement: (id, patch) => {
       const state = get()
-      const doc: DocumentJson = { version: 1, elements: state.elements }
+      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
       set({
         elements: state.elements.map((el) => (el.id === id ? { ...el, ...patch } : el)),
         history: { past: [...state.history.past.slice(-49), doc], future: [] },
       })
     },
 
+    commitBackgroundImageTransform: (patch) => {
+      const state = get()
+      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      set({
+        backgroundImageTransform: { ...state.backgroundImageTransform, ...patch },
+        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+      })
+    },
+
     deleteElement: (id) => {
       const state = get()
-      const doc: DocumentJson = { version: 1, elements: state.elements }
+      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
       set({
         elements: state.elements.filter((el) => el.id !== id),
         selectedId: state.selectedId === id ? null : state.selectedId,
@@ -89,7 +113,7 @@ export const useEditorStore = create<EditorState>()(
       const state = get()
       const el = state.elements.find((e) => e.id === id)
       if (!el) return
-      const doc: DocumentJson = { version: 1, elements: state.elements }
+      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
       const copy: CanvasElement = { ...el, id: crypto.randomUUID(), x: el.x + 20, y: el.y + 20 }
       set({
         elements: [...state.elements, copy],
@@ -102,16 +126,23 @@ export const useEditorStore = create<EditorState>()(
 
     setBackground: (src) => set({ backgroundImage: src }),
 
-    resizeCanvas: (w, h) => set({ canvasWidth: w, canvasHeight: h }),
+    resizeCanvas: (w, h) => set((state) => ({
+      canvasWidth: w,
+      canvasHeight: h,
+      backgroundImageTransform: state.backgroundImageTransform.locked
+        ? { ...state.backgroundImageTransform, x: 0, y: 0, width: w, height: h }
+        : state.backgroundImageTransform,
+    })),
 
     undo: () => {
       const state = get()
       const { past, future } = state.history
       if (past.length === 0) return
-      const current: DocumentJson = { version: 1, elements: state.elements }
+      const current = criarDocumento(state.elements, state.backgroundImageTransform)
       const previous = past[past.length - 1]
       set({
         elements: previous.elements,
+        backgroundImageTransform: previous.backgroundImage ?? state.backgroundImageTransform,
         selectedId: null,
         history: { past: past.slice(0, -1), future: [current, ...future] },
       })
@@ -121,15 +152,22 @@ export const useEditorStore = create<EditorState>()(
       const state = get()
       const { past, future } = state.history
       if (future.length === 0) return
-      const current: DocumentJson = { version: 1, elements: state.elements }
+      const current = criarDocumento(state.elements, state.backgroundImageTransform)
       const next = future[0]
       set({
         elements: next.elements,
+        backgroundImageTransform: next.backgroundImage ?? state.backgroundImageTransform,
         selectedId: null,
         history: { past: [...past, current], future: future.slice(1) },
       })
     },
 
-    clear: () => set({ elements: [], selectedId: null, backgroundImage: null, history: { past: [], future: [] } }),
+    clear: () => set({
+      elements: [],
+      selectedId: null,
+      backgroundImage: null,
+      backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
+      history: { past: [], future: [] },
+    }),
   }))
 )
