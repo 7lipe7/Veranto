@@ -47,7 +47,7 @@ interface ProjectsState {
 }
 
 function currentOwnerId() {
-  return useAuthStore.getState().user?.id ?? 'local'
+  return useAuthStore.getState().user?.id ?? null
 }
 
 export const useProjectsStore = create<ProjectsState>()(
@@ -82,17 +82,77 @@ export const useProjectsStore = create<ProjectsState>()(
     loadProjects: async () => {
       set({ loading: true })
       try {
-        const projects = await getAllProjects()
-        set({ projects, loading: false })
+        const ownerId = currentOwnerId()
+        let remoteProjects: LocalProject[] = []
+
+        // 1. Tenta carregar do Supabase se o usuário estiver autenticado
+        if (ownerId) {
+          try {
+            const { data, error } = await supabase
+              .from('projects')
+              .select('*')
+              .eq('owner_id', ownerId)
+              .order('updated_at', { ascending: false })
+
+            if (error) {
+              console.error('Supabase load error:', error)
+            } else if (data) {
+              remoteProjects = data.map((p: any) => ({
+                id: p.id,
+                ownerId: p.owner_id,
+                name: p.name,
+                originalImagePath: p.original_image_path ?? null,
+                canvasWidth: p.canvas_width ?? 1200,
+                canvasHeight: p.canvas_height ?? 800,
+                documentJson: p.document_json ?? { version: 1, elements: [] },
+                documentVersion: p.document_version ?? 1,
+                createdAt: p.created_at,
+                updatedAt: p.updated_at,
+                syncStatus: 'synced' as const,
+                remoteVersion: p.document_version ?? null,
+              }))
+            }
+          } catch (err) {
+            console.error('Supabase connection error:', err)
+          }
+        }
+
+        // 2. Carrega do IndexedDB (local)
+        const localProjects = await getAllProjects()
+
+        // 3. Mescla: prioriza remoto se houver, senão usa local
+        const merged: LocalProject[] = []
+        const remoteIds = new Set(remoteProjects.map((p) => p.id))
+
+        // Adiciona projetos remotos
+        merged.push(...remoteProjects)
+
+        // Adiciona projetos locais que não estão no remoto
+        for (const local of localProjects) {
+          if (!remoteIds.has(local.id)) {
+            merged.push(local)
+          }
+        }
+
+        // Ordena por updatedAt
+        merged.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+
+        set({ projects: merged, loading: false })
+        console.log('Projetos carregados:', merged.length, '(remotos:', remoteProjects.length, ', locais:', localProjects.length, ')')
       } catch (err) {
         set({
           loading: false,
           sync: { ...get().sync, error: err instanceof Error ? err.message : 'Erro ao carregar projetos' },
         })
+        console.error('Erro ao carregar projetos:', err)
       }
     },
 
     createProject: async (name, file) => {
+      const ownerId = currentOwnerId()
+      if (!ownerId) {
+        throw new Error('Usuário não autenticado. Faça login para criar e sincronizar projetos.')
+      }
       const id = crypto.randomUUID()
       const now = new Date().toISOString()
       const documentJson: DocumentJson = { version: 1, elements: [] }
@@ -105,7 +165,7 @@ export const useProjectsStore = create<ProjectsState>()(
 
       const project: LocalProject = {
         id,
-        ownerId: currentOwnerId(),
+        ownerId,
         name,
         originalImagePath,
         canvasWidth: 1200,
@@ -125,6 +185,7 @@ export const useProjectsStore = create<ProjectsState>()(
         projects: [project, ...state.projects],
         current: project,
       }))
+      console.log('Projeto criado localmente:', id, name)
       return id
     },
 
@@ -212,16 +273,24 @@ export const useProjectsStore = create<ProjectsState>()(
     },
 
     syncPending: async () => {
+      const ownerId = currentOwnerId()
+      if (!ownerId) {
+        set({ sync: { synced: false, pending: false, error: 'Usuário não autenticado. Faça login para sincronizar.' } })
+        return
+      }
+
       set({ sync: { synced: false, pending: true, error: null } })
       try {
         const queue = await getSyncQueue()
+        console.log('Itens na fila de sync:', queue.length)
+
         for (const item of queue) {
           try {
             if (item.type === 'create') {
               const payload = item.payload as { name: string; originalImagePath: string | null }
               const { error } = await supabase
                 .from('projects')
-                .insert([{ id: item.projectId, owner_id: currentOwnerId(), name: payload.name, original_image_path: payload.originalImagePath }])
+                .insert([{ id: item.projectId, owner_id: ownerId, name: payload.name, original_image_path: payload.originalImagePath }])
               if (error) throw error
             } else if (item.type === 'update') {
               const payload = item.payload as {
@@ -248,6 +317,10 @@ export const useProjectsStore = create<ProjectsState>()(
             console.error('Sync item failed', item.type, err)
           }
         }
+
+        // Após sync, recarrega projetos do Supabase para atualizar estados
+        void get().loadProjects()
+
         const remaining = await getSyncQueue()
         set({
           sync: {
@@ -256,10 +329,12 @@ export const useProjectsStore = create<ProjectsState>()(
             error: remaining.length > 0 ? 'Alguns itens ainda estão pendentes' : null,
           },
         })
+        console.log('Sync concluído. Restante:', remaining.length)
       } catch (err) {
         set({
           sync: { synced: false, pending: false, error: err instanceof Error ? err.message : 'Falha na sincronização' },
         })
+        console.error('Erro no sync:', err)
       }
     },
   }))
