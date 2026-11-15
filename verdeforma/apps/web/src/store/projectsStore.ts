@@ -10,6 +10,7 @@ import {
   getSyncQueue,
   removeSyncQueue,
   putPhoto,
+  getPhoto,
   type LocalProject,
   type SyncQueueItem,
 } from '@/lib/idb'
@@ -48,6 +49,24 @@ interface ProjectsState {
 
 function currentOwnerId() {
   return useAuthStore.getState().user?.id ?? null
+}
+
+// Faz upload da foto do projeto para o Supabase Storage e retorna a URL pública
+async function uploadPhotoToSupabase(projectId: string, file: File): Promise<string | null> {
+  try {
+    const fileName = `${projectId}/${file.name}`
+    const { error } = await supabase.storage
+      .from('project-photos')
+      .upload(fileName, file, { upsert: true })
+
+    if (error) throw error
+
+    const { data } = supabase.storage.from('project-photos').getPublicUrl(fileName)
+    return data.publicUrl
+  } catch (err) {
+    console.error('Erro ao fazer upload da foto para o Supabase:', err)
+    return null
+  }
 }
 
 export const useProjectsStore = create<ProjectsState>()(
@@ -159,8 +178,15 @@ export const useProjectsStore = create<ProjectsState>()(
 
       let originalImagePath: string | null = null
       if (file) {
+        // Salva localmente no IndexedDB (funciona offline)
         await putPhoto(id, file, file.type)
         originalImagePath = `local://photos/${id}`
+
+        // Tenta fazer upload para o Supabase Storage (se estiver online)
+        const supabaseUrl = await uploadPhotoToSupabase(id, file)
+        if (supabaseUrl) {
+          originalImagePath = supabaseUrl
+        }
       }
 
       const project: LocalProject = {
@@ -281,6 +307,34 @@ export const useProjectsStore = create<ProjectsState>()(
 
       set({ sync: { synced: false, pending: true, error: null } })
       try {
+        // 1. Faz upload de fotos pendentes (projetos com caminho local://photos/)
+        const projects = await getAllProjects()
+        for (const project of projects) {
+          if (project.originalImagePath?.startsWith('local://photos/')) {
+            const foto = await getPhoto(project.id)
+            if (foto) {
+              const file = new File([foto.blob], `${project.id}.jpg`, { type: foto.contentType })
+              const supabaseUrl = await uploadPhotoToSupabase(project.id, file)
+              if (supabaseUrl) {
+                // Atualiza o projeto local com a URL do Supabase
+                const updated: LocalProject = {
+                  ...project,
+                  originalImagePath: supabaseUrl,
+                  updatedAt: new Date().toISOString(),
+                }
+                await putProject(updated)
+                // Enqueue update para sincronizar o novo caminho no Supabase
+                await addSyncQueue({
+                  type: 'update',
+                  projectId: project.id,
+                  payload: { originalImagePath: supabaseUrl },
+                })
+              }
+            }
+          }
+        }
+
+        // 2. Processa a fila de sync
         const queue = await getSyncQueue()
         console.log('Itens na fila de sync:', queue.length)
 
