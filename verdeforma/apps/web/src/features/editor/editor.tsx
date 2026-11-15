@@ -227,7 +227,7 @@ export function Editor() {
           ref={referenciaCanvas}
           largura={larguraCanvas}
           altura={alturaCanvas}
-          imagemFundo={urlImagemFundo ?? (imagemFundo?.startsWith('local://photos/') ? null : imagemFundo)}
+          imagemFundo={urlImagemFundo ?? imagemFundo}
           elementos={elementos}
           plantas={plantas}
           idSelecionado={idSelecionado}

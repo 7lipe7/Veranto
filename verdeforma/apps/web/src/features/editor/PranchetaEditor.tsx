@@ -64,8 +64,6 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   }, [])
 
   const obterImagem = useCallback((origem: string): HTMLImageElement | null => {
-    if (origem.startsWith('local://photos/')) return null
-
     let imagem = cacheImagens.current[origem]
     if (!imagem) {
       imagem = new window.Image()
