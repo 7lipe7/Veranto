@@ -40,7 +40,7 @@ interface ProjectsState {
   updateProjectName: (id: string, name: string) => Promise<void>
   duplicateProject: (id: string) => Promise<void>
   deleteProject: (id: string) => Promise<void>
-  saveDocument: (id: string, elements: CanvasElement[], width: number, height: number, backgroundImage?: BackgroundImageTransform) => Promise<void>
+  saveDocument: (id: string, elements: CanvasElement[], width: number, height: number, backgroundImage?: BackgroundImageTransform, originalImagePath?: string | null) => Promise<void>
   enqueueSync: (item: Omit<SyncQueueItem, 'id' | 'createdAt' | 'attempts'>) => Promise<void>
   syncPending: () => Promise<void>
   getVisible: () => LocalProject[]
@@ -171,7 +171,7 @@ export const useProjectsStore = create<ProjectsState>()(
       })
     },
 
-    saveDocument: async (id, elements, width, height, backgroundImage) => {
+    saveDocument: async (id: string, elements: CanvasElement[], width: number, height: number, backgroundImage?: BackgroundImageTransform, originalImagePath?: string | null) => {
       const state = get()
       const project = state.projects.find((p) => p.id === id)
       if (!project) return
@@ -185,6 +185,7 @@ export const useProjectsStore = create<ProjectsState>()(
         canvasWidth: width,
         canvasHeight: height,
         documentJson,
+        originalImagePath: originalImagePath ?? project.originalImagePath,
         documentVersion: project.documentVersion + 1,
         updatedAt: new Date().toISOString(),
         syncStatus: 'pending',
@@ -193,7 +194,12 @@ export const useProjectsStore = create<ProjectsState>()(
       await addSyncQueue({
         type: 'update',
         projectId: id,
-        payload: { documentJson, canvasWidth: width, canvasHeight: height },
+        payload: {
+          documentJson,
+          canvasWidth: width,
+          canvasHeight: height,
+          originalImagePath: originalImagePath ?? project.originalImagePath,
+        },
       })
       set({
         projects: state.projects.map((p) => (p.id === id ? updated : p)),
@@ -223,12 +229,14 @@ export const useProjectsStore = create<ProjectsState>()(
                 documentJson?: DocumentJson
                 canvasWidth?: number
                 canvasHeight?: number
+                originalImagePath?: string | null
               }
               const updates: Record<string, unknown> = { updated_at: new Date().toISOString() }
               if (payload.name !== undefined) updates.name = payload.name
               if (payload.documentJson !== undefined) updates.document_json = payload.documentJson
               if (payload.canvasWidth !== undefined) updates.canvas_width = payload.canvasWidth
               if (payload.canvasHeight !== undefined) updates.canvas_height = payload.canvasHeight
+              if (payload.originalImagePath !== undefined) updates.original_image_path = payload.originalImagePath
               const { error } = await supabase.from('projects').update(updates).eq('id', item.projectId)
               if (error) throw error
             } else if (item.type === 'delete') {

@@ -194,7 +194,14 @@ export function Editor() {
         aoDesfazer={desfazer}
         aoRefazer={refazer}
         aoSalvar={() => {
-          void salvarDocumento(projeto.id, elementos, larguraCanvas, alturaCanvas, transformacaoImagemFundo)
+          void salvarDocumento(
+            projeto.id,
+            elementos,
+            larguraCanvas,
+            alturaCanvas,
+            transformacaoImagemFundo,
+            projeto?.originalImagePath ?? null
+          )
           setMenuAberto(false)
         }}
         aoExportar={exportarImagem}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCatalogStore } from '@/store/catalogStore'
-import { Search, Menu, LayoutDashboard, Plus, Trash2, Camera } from 'lucide-react'
+import { Search, Menu, LayoutDashboard, Plus, Trash2 } from 'lucide-react'
 import type { Plant } from '@/types'
 import { obterUrlImagemPlanta } from '@/lib/supabase'
 import './CatalogPanel.css'
@@ -55,10 +55,7 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
     carregarPlantas()
   }, [carregarPlantas])
 
-  const plantasFiltradas = obterFiltradas()
-  const categorias = Array.from(new Set(plantas.map((planta) => planta.category)))
-
-  const excluirPlantaConfirmada = async (id: string) => {
+  const excluirPlanta = async (id: string) => {
     if (window.confirm('Tem certeza que deseja excluir esta planta?') === false) return
     try {
       await useCatalogStore.getState().deletePlant(id)
@@ -68,19 +65,8 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
     }
   }
 
-  const handleAdicionarFoto = async (plantaId: string, event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    try {
-      const store = useCatalogStore.getState()
-      await store.updatePlant(plantaId, {}, file)
-    } catch (err) {
-      console.error('Erro ao adicionar foto:', err)
-      alert('Erro ao adicionar foto: ' + (err instanceof Error ? err.message : 'Ocorreu um erro'))
-    } finally {
-      event.target.value = ''
-    }
-  }
+  const plantasFiltradas = obterFiltradas()
+  const categorias = Array.from(new Set(plantas.map((planta) => planta.category)))
 
   if (carregando) return <div className="painel-catalogo__mensagem">Carregando catálogo…</div>
 
@@ -150,6 +136,16 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
                 )}
               </div>
               <span className="painel-catalogo__nome-planta">{planta.name}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                excluirPlanta(planta.id)
+              }}
+              className="painel-catalogo__remover"
+              title="Remover planta"
+            >
+              <Trash2 size={12} />
+            </button>
             </button>
           ))
         )}
