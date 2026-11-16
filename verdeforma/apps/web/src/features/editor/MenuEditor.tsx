@@ -1,4 +1,4 @@
-import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Trash2, Undo, Unlock } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Trash2, Undo, Unlock, Zap } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
 
@@ -16,6 +16,7 @@ interface PropriedadesMenuEditor {
   aoFecharMenu: () => void
   aoAdicionar: () => void
   aoAlternarCatalogo: () => void
+  aoGerarImagemIA: () => void
   aoDesfazer: () => void
   aoRefazer: () => void
   aoSalvar: () => void
@@ -41,6 +42,7 @@ export function MenuEditor({
   aoFecharMenu,
   aoAdicionar,
   aoAlternarCatalogo,
+  aoGerarImagemIA,
   aoDesfazer,
   aoRefazer,
   aoSalvar,
@@ -150,6 +152,14 @@ export function MenuEditor({
               >
                 <IconeImagem size={16} />
               </button>
+              <button
+                className={`editor-menu__icone`}
+                onClick={aoGerarImagemIA}
+                aria-label="Gerar imagem com IA"
+                title="Gerar imagem com IA"
+              >
+                <Zap size={16} />
+              </button>
             </div>
             <div className="editor-menu__historico">
               <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoDesfazer}><Undo size={14} /> Desfazer</button>
@@ -189,6 +199,9 @@ export function MenuEditor({
               </button>
               <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__botao--largura-total" onClick={() => { aoFecharMenu(); aoAlternarCatalogo() }}>
                 <IconeImagem size={16} /> Catálogo de plantas
+              </button>
+              <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__botao--largura-total" onClick={() => { aoFecharMenu(); aoGerarImagemIA() }}>
+                <Zap size={16} /> Gerar imagem com IA
               </button>
               <div className="editor-menu__historico editor-menu__historico--mobile">
                 <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoDesfazer}><Undo size={14} /> Desfazer</button>

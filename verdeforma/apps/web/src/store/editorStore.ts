@@ -1,7 +1,13 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { LocalProject } from '@/lib/idb'
-import type { BackgroundImageTransform, CanvasElement, DocumentJson } from '@/types'
+import type {
+  BackgroundImageTransform,
+  CanvasElement,
+  DocumentJson,
+  EstadoGeracaoIA,
+  ImagemGeradaIA,
+} from '@/types'
 
 interface EditorHistory {
   past: DocumentJson[]
@@ -15,6 +21,8 @@ interface EditorState {
   canvasHeight: number
   backgroundImage: string | null
   backgroundImageTransform: BackgroundImageTransform
+  imagemGeradaIA: ImagemGeradaIA | null
+  estadoGeracaoIA: EstadoGeracaoIA
   history: EditorHistory
   setProject: (project: LocalProject) => void
   addElement: (el: CanvasElement) => void
@@ -25,6 +33,9 @@ interface EditorState {
   duplicateElement: (id: string) => void
   selectElement: (id: string | null) => void
   setBackground: (src: string | null) => void
+  setImagemGeradaIA: (imagem: ImagemGeradaIA | null) => void
+  limparImagemGeradaIA: () => void
+  setEstadoGeracaoIA: (patch: Partial<EstadoGeracaoIA>) => void
   resizeCanvas: (w: number, h: number) => void
   undo: () => void
   redo: () => void
@@ -43,6 +54,13 @@ export const useEditorStore = create<EditorState>()(
     canvasWidth: 1200,
     canvasHeight: 800,
     backgroundImage: null,
+    imagemGeradaIA: null,
+    estadoGeracaoIA: {
+      estaGerando: false,
+      progresso: 0,
+      erro: null,
+      ultimaImagem: null,
+    },
     backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
     history: { past: [], future: [] },
 
@@ -126,6 +144,15 @@ export const useEditorStore = create<EditorState>()(
 
     setBackground: (src) => set({ backgroundImage: src }),
 
+    setImagemGeradaIA: (imagem) => set({ imagemGeradaIA: imagem }),
+
+    limparImagemGeradaIA: () => set({ imagemGeradaIA: null }),
+
+    setEstadoGeracaoIA: (patch) =>
+      set((state) => ({
+        estadoGeracaoIA: { ...state.estadoGeracaoIA, ...patch },
+      })),
+
     resizeCanvas: (w, h) => set((state) => ({
       canvasWidth: w,
       canvasHeight: h,
@@ -166,6 +193,13 @@ export const useEditorStore = create<EditorState>()(
       elements: [],
       selectedId: null,
       backgroundImage: null,
+      imagemGeradaIA: null,
+      estadoGeracaoIA: {
+        estaGerando: false,
+        progresso: 0,
+        erro: null,
+        ultimaImagem: null,
+      },
       backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
       history: { past: [], future: [] },
     }),

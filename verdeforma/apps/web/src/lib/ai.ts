@@ -1,26 +1,12 @@
 import type { ImagemGeradaIA } from '@/types'
-
-const CLOUDFLARE_API_TOKEN = import.meta.env.VITE_CLOUDFLARE_API_TOKEN
-const CLOUDFLARE_ACCOUNT_ID = import.meta.env.VITE_CLOUDFLARE_ACCOUNT_ID
-
-if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
-  throw new Error(
-    'Variáveis de ambiente do Cloudflare Workers AI não configuradas. ' +
-    'Defina VITE_CLOUDFLARE_ACCOUNT_ID e VITE_CLOUDFLARE_API_TOKEN no .env',
-  )
-}
-
-const MODELO_FLUX = '@cf/black-forest-labs/flux-1-schnell'
-
-const URL_FLUX = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run/${MODELO_FLUX}`
+import { supabase } from '@/lib/supabase'
 
 export interface GerarImagemAiParams {
   /** Descrição textual da imagem a gerar (1 a 2048 caracteres) */
   prompt: string
-  /** Número de passos de difusão (máximo 8, padrão 4) */
-  steps?: number
-  /** Semente aleatória para reprodutibilidade */
-  seed?: number
+  imagemBase64: string
+  canvasWidth: number
+  canvasHeight: number
 }
 
 export interface GerarImagemAiResultado {
@@ -38,28 +24,84 @@ export async function gerarImagemAi(
   params: GerarImagemAiParams,
 ): Promise<GerarImagemAiResultado> {
   try {
-    const resposta = await fetch(URL_FLUX, {
+    const { data, error } = await supabase.auth.getSession()
+    if (error) throw error
+
+    const accessToken = data.session?.access_token
+    if (!accessToken) {
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro: 'Faça login novamente para gerar imagens.',
+      }
+    }
+
+    const resposta = await fetch('/api/ai/image', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         prompt: params.prompt,
-        steps: params.steps ?? 4,
-        seed: params.seed ?? Math.floor(Math.random() * 1_000_000),
+        imagemBase64: params.imagemBase64,
+        canvasWidth: params.canvasWidth,
+        canvasHeight: params.canvasHeight,
       }),
     })
 
-    const dados = await resposta.json()
-
-    if (!resposta.ok) {
-      const mensagem =
-        dados.errors?.[0]?.message ?? dados.message ?? 'Erro ao gerar imagem com IA'
-      return { sucesso: false, imagemBase64: '', erro: mensagem }
+    const textoResposta = await resposta.text()
+    if (!textoResposta.trim()) {
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro:
+          resposta.status === 502
+            ? 'O proxy do Vite não conseguiu conectar à API em localhost:3001. Inicie o servidor da API e confira se ele subiu sem erros.'
+            : `A API respondeu sem conteúdo (HTTP ${resposta.status}). Verifique se o servidor da API está em execução.`,
+      }
     }
 
-    const imagemBase64 = dados.result?.image ?? ''
+    let dados: unknown
+    try {
+      dados = JSON.parse(textoResposta)
+    } catch {
+      const tipoConteudo = resposta.headers.get('content-type') ?? 'desconhecido'
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro: `A API retornou uma resposta inválida (HTTP ${resposta.status}, tipo ${tipoConteudo}).`,
+      }
+    }
+
+    const erro =
+      typeof dados === 'object' &&
+      dados !== null &&
+      'erro' in dados &&
+      typeof dados.erro === 'string'
+        ? dados.erro
+        : typeof dados === 'object' &&
+            dados !== null &&
+            'error' in dados &&
+            typeof dados.error === 'string'
+          ? dados.error
+          : undefined
+    if (!resposta.ok) {
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro: erro ?? 'Erro ao gerar imagem com IA',
+      }
+    }
+
+    const imagemBase64 =
+      typeof dados === 'object' &&
+      dados !== null &&
+      'imagemBase64' in dados &&
+      typeof dados.imagemBase64 === 'string'
+        ? dados.imagemBase64
+        : ''
     if (!imagemBase64) {
       return {
         sucesso: false,

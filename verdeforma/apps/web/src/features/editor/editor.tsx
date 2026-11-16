@@ -11,6 +11,7 @@ import { PranchetaEditor, type PranchetaEditorRef } from './PranchetaEditor'
 import { CatalogoEditor } from './CatalogoEditor'
 import { CadastroPlanta } from '@/features/catalog/CadastroPlanta'
 import { MenuEditor } from './MenuEditor'
+import { GeradorImagemIA } from './GeradorImagemIA'
 import './Editor.css'
 
 export function Editor() {
@@ -34,6 +35,8 @@ export function Editor() {
     addElement: adicionarElemento,
     commitElement: confirmarElemento,
     commitBackgroundImageTransform: confirmarTransformacaoImagemFundo,
+    setImagemGeradaIA,
+    limparImagemGeradaIA,
     deleteElement: excluirElemento,
     duplicateElement: duplicarElemento,
     selectElement: selecionarElemento,
@@ -50,6 +53,7 @@ export function Editor() {
   const [catalogoAberto, setCatalogoAberto] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [cadastrandoPlanta, setCadastrandoPlanta] = useState(false)
+  const [geradorIAAberto, setGeradorIAAberto] = useState(false)
   const [tamanhoCanvas, setTamanhoCanvas] = useState({ largura: larguraCanvas, altura: alturaCanvas })
   const [urlImagemFundo, setUrlImagemFundo] = useState<string | null>(null)
   const emDispositivoMovel = window.innerWidth < 768
@@ -154,6 +158,20 @@ export function Editor() {
     if (projeto) referenciaCanvas.current?.exportar(projeto.name)
   }, [projeto])
 
+  const aoGerarImagemIA = useCallback(() => setGeradorIAAberto(true), [])
+
+  const obterImagemReferenciaIA = useCallback(
+    () => referenciaCanvas.current?.capturarImagem() ?? null,
+    [],
+  )
+
+  const aoAplicarImagemIA = useCallback((url: string) => {
+    setUrlImagemFundo(url)
+    setImagemGeradaIA(null)
+    limparImagemGeradaIA()
+    setGeradorIAAberto(false)
+  }, [setImagemGeradaIA, limparImagemGeradaIA])
+
   if (!projeto) {
     return (
       <div className="editor-carregamento">
@@ -191,6 +209,7 @@ export function Editor() {
         aoFecharMenu={() => setMenuAberto(false)}
         aoAdicionar={adicionarElementoVazio}
         aoAlternarCatalogo={() => setCatalogoAberto((aberto) => !aberto)}
+        aoGerarImagemIA={aoGerarImagemIA}
         aoDesfazer={desfazer}
         aoRefazer={refazer}
         aoSalvar={() => {
@@ -244,6 +263,12 @@ export function Editor() {
         aoFechar={() => setCatalogoAberto(false)}
         aoAdicionarPlanta={adicionarPlanta}
         aoCadastrarPlanta={() => setCadastrandoPlanta(true)}
+      />
+      <GeradorImagemIA
+        aberto={geradorIAAberto}
+        aoFechar={() => setGeradorIAAberto(false)}
+        aoAplicarImagem={aoAplicarImagemIA}
+        obterImagemReferencia={obterImagemReferenciaIA}
       />
       {cadastrandoPlanta && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 100, backdropFilter: 'blur(4px)' }} onClick={() => setCadastrandoPlanta(false)}>

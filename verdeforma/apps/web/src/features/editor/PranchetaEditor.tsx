@@ -9,6 +9,11 @@ import { obterUrlImagemPlanta } from '@/lib/supabase'
 
 export interface PranchetaEditorRef {
   exportar: (nomeArquivo: string) => void
+  capturarImagem: () => {
+    imagemBase64: string
+    canvasWidth: number
+    canvasHeight: number
+  }
 }
 
 interface PropriedadesEditorCanvas {
@@ -108,6 +113,39 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
           return
         }
         throw erro
+      }
+    },
+    capturarImagem: () => {
+      const etapa = referenciaEtapa.current
+      if (!etapa) throw new Error('A prancheta ainda não está pronta.')
+
+      const transformador = referenciaTransformador.current
+      const transformadorVisivel = transformador?.visible() ?? false
+      transformador?.hide()
+
+      try {
+        const pixelRatio = Math.min(1, 511 / etapa.width(), 511 / etapa.height())
+        const imagemDataUrl = etapa.toDataURL({
+          pixelRatio,
+          mimeType: 'image/jpeg',
+          quality: 0.85,
+        })
+        const separador = imagemDataUrl.indexOf(',')
+        if (separador < 0) throw new Error('Não foi possível preparar a imagem de referência.')
+
+        return {
+          imagemBase64: imagemDataUrl.slice(separador + 1),
+          canvasWidth: etapa.width(),
+          canvasHeight: etapa.height(),
+        }
+      } catch (erro) {
+        if (erro instanceof DOMException && erro.name === 'SecurityError') {
+          throw new Error('Uma imagem do projeto bloqueou a leitura do canvas por CORS.')
+        }
+        throw erro
+      } finally {
+        if (transformador) transformador.visible(transformadorVisivel)
+        etapa.batchDraw()
       }
     },
   }), [])

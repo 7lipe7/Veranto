@@ -1,15 +1,165 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import { authMiddleware } from './middleware/auth.js'
 
 const PORT = process.env.PORT ?? 3001
+const MODELO_FLUX = '@cf/black-forest-labs/flux-2-klein-4b'
 
 const app = express()
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '7mb' }))
+
+function mensagemDaCloudflare(dados: unknown): string | undefined {
+  if (typeof dados !== 'object' || dados === null) return undefined
+
+  if ('errors' in dados && Array.isArray(dados.errors)) {
+    const primeiroErro = dados.errors[0]
+    if (
+      typeof primeiroErro === 'object' &&
+      primeiroErro !== null &&
+      'message' in primeiroErro &&
+      typeof primeiroErro.message === 'string'
+    ) {
+      return primeiroErro.message
+    }
+  }
+
+  return 'message' in dados && typeof dados.message === 'string'
+    ? dados.message
+    : undefined
+}
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
+})
+
+app.post('/api/ai/image', authMiddleware, async (req, res) => {
+  const corpo: unknown = req.body
+  if (
+    typeof corpo !== 'object' ||
+    corpo === null ||
+    !('prompt' in corpo) ||
+    !('imagemBase64' in corpo) ||
+    !('canvasWidth' in corpo) ||
+    !('canvasHeight' in corpo)
+  ) {
+    res.status(400).json({ erro: 'Informe a descrição e a imagem do projeto.' })
+    return
+  }
+
+  const prompt = corpo.prompt
+  const imagemReferenciaBase64 = corpo.imagemBase64
+  const canvasWidth = corpo.canvasWidth
+  const canvasHeight = corpo.canvasHeight
+
+  if (typeof prompt !== 'string' || prompt.trim().length === 0 || prompt.length > 2048) {
+    res.status(400).json({ erro: 'A descrição deve ter entre 1 e 2048 caracteres.' })
+    return
+  }
+  if (
+    typeof imagemReferenciaBase64 !== 'string' ||
+    imagemReferenciaBase64.length > 5_000_000 ||
+    imagemReferenciaBase64.length % 4 !== 0 ||
+    !/^[A-Za-z0-9+/]+={0,2}$/.test(imagemReferenciaBase64)
+  ) {
+    res.status(400).json({ erro: 'A imagem de referência é inválida ou muito grande.' })
+    return
+  }
+  if (
+    typeof canvasWidth !== 'number' ||
+    !Number.isFinite(canvasWidth) ||
+    canvasWidth < 1 ||
+    canvasWidth > 20_000 ||
+    typeof canvasHeight !== 'number' ||
+    !Number.isFinite(canvasHeight) ||
+    canvasHeight < 1 ||
+    canvasHeight > 20_000
+  ) {
+    res.status(400).json({ erro: 'As dimensões do projeto são inválidas.' })
+    return
+  }
+
+  const imagemBytes = Buffer.from(imagemReferenciaBase64, 'base64')
+  if (
+    imagemBytes.length < 3 ||
+    imagemBytes[0] !== 0xff ||
+    imagemBytes[1] !== 0xd8 ||
+    imagemBytes[2] !== 0xff
+  ) {
+    res.status(400).json({ erro: 'A imagem de referência precisa estar no formato JPEG.' })
+    return
+  }
+
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN
+  if (!accountId || !apiToken) {
+    res.status(500).json({ erro: 'A integração com geração de imagens não está configurada no servidor.' })
+    return
+  }
+
+  const escalaSaida = 1024 / Math.max(canvasWidth, canvasHeight)
+  const ajustarDimensao = (valor: number) =>
+    Math.min(1920, Math.max(256, Math.round((valor * escalaSaida) / 16) * 16))
+  const formulario = new FormData()
+  formulario.set('prompt', prompt.trim())
+  formulario.set('width', String(ajustarDimensao(canvasWidth)))
+  formulario.set('height', String(ajustarDimensao(canvasHeight)))
+  formulario.set(
+    'input_image_0',
+    new Blob([new Uint8Array(imagemBytes)], { type: 'image/jpeg' }),
+    'projeto.jpg',
+  )
+
+  let respostaCloudflare: Response
+  try {
+    respostaCloudflare = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+        },
+        body: formulario,
+      },
+    )
+  } catch {
+    res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
+    return
+  }
+
+  let dados: unknown
+  try {
+    dados = await respostaCloudflare.json()
+  } catch {
+    res.status(502).json({ erro: 'O serviço de geração de imagens retornou uma resposta inválida.' })
+    return
+  }
+
+  if (!respostaCloudflare.ok) {
+    res.status(502).json({
+      erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
+    })
+    return
+  }
+
+  const imagemBase64 =
+    typeof dados === 'object' &&
+    dados !== null &&
+    'result' in dados &&
+    typeof dados.result === 'object' &&
+    dados.result !== null &&
+    'image' in dados.result &&
+    typeof dados.result.image === 'string'
+      ? dados.result.image
+      : ''
+
+  if (!imagemBase64) {
+    res.status(502).json({ erro: 'A API de IA não retornou uma imagem.' })
+    return
+  }
+
+  res.json({ imagemBase64 })
 })
 
 app.listen(PORT, () => {
