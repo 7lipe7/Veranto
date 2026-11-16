@@ -370,14 +370,17 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                     }}
                   >
                     {elemento.plantId ? (
-                      <>
-                        <Rect width={elemento.width} height={elemento.height} fill="#fff" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.9} />
-                        {imagemPlanta ? (
+                      <>{imagemPlanta ? (
+                        <>
+                          <Rect width={elemento.width} height={elemento.height} fill="transparent" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.6} />
                           <Image image={imagemPlanta} x={4} y={4} width={elemento.width - 8} height={elemento.height - 8} draggable={false} />
-                        ) : (
+                        </>
+                      ) : (
+                        <>
+                          <Rect width={elemento.width} height={elemento.height} fill="#fff" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.9} />
                           <Text text="•" x={elemento.width / 2 - 6} y={elemento.height / 2 - 10} fontSize={18} fill="#15803d" align="center" verticalAlign="middle" />
-                        )}
-                      </>
+                        </>
+                      )}</>
                     ) : (
                       <Rect width={elemento.width} height={elemento.height} fill="#dcfce7" stroke="#4ade80" strokeWidth={2} cornerRadius={6} opacity={idSelecionado === elemento.id ? 1 : 0.85} />
                     )}
