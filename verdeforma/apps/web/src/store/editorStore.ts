@@ -10,8 +10,15 @@ import type {
 } from '@/types'
 
 interface EditorHistory {
-  past: DocumentJson[]
-  future: DocumentJson[]
+  past: EditorSnapshot[]
+  future: EditorSnapshot[]
+}
+
+interface EditorSnapshot {
+  document: DocumentJson
+  backgroundImage: string | null
+  canvasWidth: number
+  canvasHeight: number
 }
 
 interface EditorState {
@@ -44,6 +51,18 @@ interface EditorState {
 
 function criarDocumento(elements: CanvasElement[], backgroundImage: BackgroundImageTransform): DocumentJson {
   return { version: 1, elements, backgroundImage }
+}
+
+function criarSnapshot(state: Pick<
+  EditorState,
+  'elements' | 'backgroundImageTransform' | 'backgroundImage' | 'canvasWidth' | 'canvasHeight'
+>): EditorSnapshot {
+  return {
+    document: criarDocumento(state.elements, state.backgroundImageTransform),
+    backgroundImage: state.backgroundImage,
+    canvasWidth: state.canvasWidth,
+    canvasHeight: state.canvasHeight,
+  }
 }
 
 
@@ -85,11 +104,11 @@ export const useEditorStore = create<EditorState>()(
 
     addElement: (el) => {
       const state = get()
-      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      const snapshot = criarSnapshot(state)
       set({
         elements: [...state.elements, el],
         selectedId: el.id,
-        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
       })
     },
 
@@ -101,29 +120,29 @@ export const useEditorStore = create<EditorState>()(
 
     commitElement: (id, patch) => {
       const state = get()
-      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      const snapshot = criarSnapshot(state)
       set({
         elements: state.elements.map((el) => (el.id === id ? { ...el, ...patch } : el)),
-        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
       })
     },
 
     commitBackgroundImageTransform: (patch) => {
       const state = get()
-      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      const snapshot = criarSnapshot(state)
       set({
         backgroundImageTransform: { ...state.backgroundImageTransform, ...patch },
-        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
       })
     },
 
     deleteElement: (id) => {
       const state = get()
-      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      const snapshot = criarSnapshot(state)
       set({
         elements: state.elements.filter((el) => el.id !== id),
         selectedId: state.selectedId === id ? null : state.selectedId,
-        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
       })
     },
 
@@ -131,18 +150,26 @@ export const useEditorStore = create<EditorState>()(
       const state = get()
       const el = state.elements.find((e) => e.id === id)
       if (!el) return
-      const doc = criarDocumento(state.elements, state.backgroundImageTransform)
+      const snapshot = criarSnapshot(state)
       const copy: CanvasElement = { ...el, id: crypto.randomUUID(), x: el.x + 20, y: el.y + 20 }
       set({
         elements: [...state.elements, copy],
         selectedId: copy.id,
-        history: { past: [...state.history.past.slice(-49), doc], future: [] },
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
       })
     },
 
     selectElement: (id) => set({ selectedId: id }),
 
-    setBackground: (src) => set({ backgroundImage: src }),
+    setBackground: (src) => {
+      const state = get()
+      if (state.backgroundImage === src) return
+      const snapshot = criarSnapshot(state)
+      set({
+        backgroundImage: src,
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
+      })
+    },
 
     setImagemGeradaIA: (imagem) => set({ imagemGeradaIA: imagem }),
 
@@ -153,23 +180,32 @@ export const useEditorStore = create<EditorState>()(
         estadoGeracaoIA: { ...state.estadoGeracaoIA, ...patch },
       })),
 
-    resizeCanvas: (w, h) => set((state) => ({
-      canvasWidth: w,
-      canvasHeight: h,
-      backgroundImageTransform: state.backgroundImageTransform.locked
-        ? { ...state.backgroundImageTransform, x: 0, y: 0, width: w, height: h }
-        : state.backgroundImageTransform,
-    })),
+    resizeCanvas: (w, h) => {
+      const state = get()
+      if (state.canvasWidth === w && state.canvasHeight === h) return
+      const snapshot = criarSnapshot(state)
+      set({
+        canvasWidth: w,
+        canvasHeight: h,
+        backgroundImageTransform: state.backgroundImageTransform.locked
+          ? { ...state.backgroundImageTransform, x: 0, y: 0, width: w, height: h }
+          : state.backgroundImageTransform,
+        history: { past: [...state.history.past.slice(-49), snapshot], future: [] },
+      })
+    },
 
     undo: () => {
       const state = get()
       const { past, future } = state.history
       if (past.length === 0) return
-      const current = criarDocumento(state.elements, state.backgroundImageTransform)
+      const current = criarSnapshot(state)
       const previous = past[past.length - 1]
       set({
-        elements: previous.elements,
-        backgroundImageTransform: previous.backgroundImage ?? state.backgroundImageTransform,
+        elements: previous.document.elements,
+        backgroundImage: previous.backgroundImage,
+        canvasWidth: previous.canvasWidth,
+        canvasHeight: previous.canvasHeight,
+        backgroundImageTransform: previous.document.backgroundImage ?? state.backgroundImageTransform,
         selectedId: null,
         history: { past: past.slice(0, -1), future: [current, ...future] },
       })
@@ -179,11 +215,14 @@ export const useEditorStore = create<EditorState>()(
       const state = get()
       const { past, future } = state.history
       if (future.length === 0) return
-      const current = criarDocumento(state.elements, state.backgroundImageTransform)
+      const current = criarSnapshot(state)
       const next = future[0]
       set({
-        elements: next.elements,
-        backgroundImageTransform: next.backgroundImage ?? state.backgroundImageTransform,
+        elements: next.document.elements,
+        backgroundImage: next.backgroundImage,
+        canvasWidth: next.canvasWidth,
+        canvasHeight: next.canvasHeight,
+        backgroundImageTransform: next.document.backgroundImage ?? state.backgroundImageTransform,
         selectedId: null,
         history: { past: [...past, current], future: future.slice(1) },
       })

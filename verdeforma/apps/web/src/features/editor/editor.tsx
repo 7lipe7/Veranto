@@ -31,12 +31,11 @@ export function Editor() {
     canvasHeight: alturaCanvas,
     backgroundImage: imagemFundo,
     backgroundImageTransform: transformacaoImagemFundo,
+    setBackground: definirImagemFundo,
     setProject: definirProjeto,
     addElement: adicionarElemento,
     commitElement: confirmarElemento,
     commitBackgroundImageTransform: confirmarTransformacaoImagemFundo,
-    setImagemGeradaIA,
-    limparImagemGeradaIA,
     deleteElement: excluirElemento,
     duplicateElement: duplicarElemento,
     selectElement: selecionarElemento,
@@ -48,14 +47,13 @@ export function Editor() {
 
   const projeto = projetos.find((item) => item.id === projetoId)
   const referenciaCanvas = useRef<PranchetaEditorRef>(null)
-  const referenciaUrlFundo = useRef<string | null>(null)
   const projetoIdRef = useRef<string | null>(null)
   const [catalogoAberto, setCatalogoAberto] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [cadastrandoPlanta, setCadastrandoPlanta] = useState(false)
   const [geradorIAAberto, setGeradorIAAberto] = useState(false)
   const [tamanhoCanvas, setTamanhoCanvas] = useState({ largura: larguraCanvas, altura: alturaCanvas })
-  const [urlImagemFundo, setUrlImagemFundo] = useState<string | null>(null)
+  const [imagemFundoLocal, setImagemFundoLocal] = useState<{ caminho: string; url: string } | null>(null)
   const emDispositivoMovel = window.innerWidth < 768
 
   useEffect(() => {
@@ -80,35 +78,32 @@ export function Editor() {
       largura: projeto.canvasWidth ?? 1200,
       altura: projeto.canvasHeight ?? 800,
     })
-
-    if (projeto.originalImagePath?.startsWith('local://photos/')) {
-      void (async () => {
-        try {
-          const foto = await getPhoto(projeto.id)
-          if (foto) {
-            if (referenciaUrlFundo.current) URL.revokeObjectURL(referenciaUrlFundo.current)
-            const urlTemporaria = URL.createObjectURL(foto.blob)
-            referenciaUrlFundo.current = urlTemporaria
-            setUrlImagemFundo(urlTemporaria)
-          }
-        } catch (erro) {
-          console.error('Erro ao carregar foto de fundo:', erro)
-        }
-      })()
-    } else {
-      setUrlImagemFundo(projeto.originalImagePath ?? null)
-    }
   }, [projeto, definirProjeto])
 
   useEffect(() => {
-    const idProjeto = projetoId
+    if (!imagemFundo?.startsWith('local://photos/')) return
+
+    let cancelado = false
+    let urlTemporaria: string | null = null
+    const chaveFoto = imagemFundo.slice('local://photos/'.length)
+
+    void getPhoto(chaveFoto)
+      .then((foto) => {
+        if (!foto) throw new Error('A imagem local do projeto não foi encontrada.')
+        if (cancelado) return
+
+        urlTemporaria = URL.createObjectURL(foto.blob)
+        setImagemFundoLocal({ caminho: imagemFundo, url: urlTemporaria })
+      })
+      .catch((erro: unknown) => {
+        if (!cancelado) console.error('Erro ao carregar foto de fundo:', erro)
+      })
+
     return () => {
-      if (projetoIdRef.current === idProjeto && referenciaUrlFundo.current) {
-        URL.revokeObjectURL(referenciaUrlFundo.current)
-        referenciaUrlFundo.current = null
-      }
+      cancelado = true
+      if (urlTemporaria) URL.revokeObjectURL(urlTemporaria)
     }
-  }, [projetoId])
+  }, [imagemFundo])
 
   const adicionarElementoVazio = useCallback(() => {
     const elemento: CanvasElement = {
@@ -166,11 +161,30 @@ export function Editor() {
   )
 
   const aoAplicarImagemIA = useCallback((url: string) => {
-    setUrlImagemFundo(url)
-    setImagemGeradaIA(null)
-    limparImagemGeradaIA()
+    definirImagemFundo(url)
     setGeradorIAAberto(false)
-  }, [setImagemGeradaIA, limparImagemGeradaIA])
+  }, [definirImagemFundo])
+
+  const aoSalvarProjeto = useCallback(async () => {
+    if (!projeto) return
+
+    try {
+      const estadoAtual = useEditorStore.getState()
+      await salvarDocumento(
+        projeto.id,
+        estadoAtual.elements,
+        estadoAtual.canvasWidth,
+        estadoAtual.canvasHeight,
+        estadoAtual.backgroundImageTransform,
+        estadoAtual.backgroundImage,
+      )
+      setMenuAberto(false)
+    } catch (erro) {
+      window.alert(
+        `Erro ao salvar projeto: ${erro instanceof Error ? erro.message : String(erro)}`,
+      )
+    }
+  }, [projeto, salvarDocumento])
 
   if (!projeto) {
     return (
@@ -198,7 +212,7 @@ export function Editor() {
       <MenuEditor
         nomeProjeto={projeto.name}
         elementos={elementos}
-        temImagemFundo={Boolean(projeto.originalImagePath)}
+        temImagemFundo={Boolean(imagemFundo)}
         fundoBloqueado={transformacaoImagemFundo.locked}
         idSelecionado={idSelecionado}
         emDispositivoMovel={emDispositivoMovel}
@@ -212,17 +226,7 @@ export function Editor() {
         aoGerarImagemIA={aoGerarImagemIA}
         aoDesfazer={desfazer}
         aoRefazer={refazer}
-        aoSalvar={() => {
-          void salvarDocumento(
-            projeto.id,
-            elementos,
-            larguraCanvas,
-            alturaCanvas,
-            transformacaoImagemFundo,
-            projeto?.originalImagePath ?? null
-          )
-          setMenuAberto(false)
-        }}
+        aoSalvar={() => void aoSalvarProjeto()}
         aoExportar={exportarImagem}
         aoSelecionar={selecionarElemento}
         aoDuplicar={duplicarElemento}
@@ -246,7 +250,11 @@ export function Editor() {
           ref={referenciaCanvas}
           largura={larguraCanvas}
           altura={alturaCanvas}
-          imagemFundo={urlImagemFundo ?? imagemFundo}
+          imagemFundo={
+            imagemFundo?.startsWith('local://photos/')
+              ? imagemFundoLocal?.caminho === imagemFundo ? imagemFundoLocal.url : null
+              : imagemFundo
+          }
           elementos={elementos}
           plantas={plantas}
           idSelecionado={idSelecionado}

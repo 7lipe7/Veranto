@@ -69,6 +69,26 @@ async function uploadPhotoToSupabase(projectId: string, file: File): Promise<str
   }
 }
 
+async function persistirImagemGerada(projectId: string, dataUrl: string): Promise<string> {
+  const correspondencia =
+    /^data:(image\/(?:jpeg|png|webp))(?:;charset=[^;,]+)?;base64,([A-Za-z0-9+/]+={0,2})$/.exec(dataUrl)
+  if (!correspondencia) {
+    throw new Error('A imagem gerada possui um formato inválido.')
+  }
+
+  const [, contentType, base64] = correspondencia
+  const extensao = contentType === 'image/jpeg' ? 'jpg' : contentType.split('/')[1]
+  const nomeArquivo = `imagem-gerada.${extensao}`
+  const chaveFoto = `${projectId}/${nomeArquivo}`
+  const bytes = Uint8Array.from(atob(base64), (caractere) => caractere.charCodeAt(0))
+  const blob = new Blob([bytes], { type: contentType })
+
+  await putPhoto(chaveFoto, blob, contentType)
+  const arquivo = new File([blob], nomeArquivo, { type: contentType })
+  const urlSupabase = await uploadPhotoToSupabase(projectId, arquivo)
+  return urlSupabase ?? `local://photos/${chaveFoto}`
+}
+
 export const useProjectsStore = create<ProjectsState>()(
   devtools((set, get) => ({
     projects: [],
@@ -138,17 +158,27 @@ export const useProjectsStore = create<ProjectsState>()(
 
         // 2. Carrega do IndexedDB (local)
         const localProjects = await getAllProjects()
+        const syncQueue = await getSyncQueue()
 
-        // 3. Mescla: prioriza remoto se houver, senão usa local
+        // 3. Preserva cópias locais enquanto houver alterações na fila de sync.
         const merged: LocalProject[] = []
         const remoteIds = new Set(remoteProjects.map((p) => p.id))
+        const localById = new Map(localProjects.map((project) => [project.id, project]))
+        const pendingIds = new Set(
+          syncQueue.filter((item) => item.type !== 'delete').map((item) => item.projectId),
+        )
+        const deletedIds = new Set(
+          syncQueue.filter((item) => item.type === 'delete').map((item) => item.projectId),
+        )
 
-        // Adiciona projetos remotos
-        merged.push(...remoteProjects)
+        for (const remoto of remoteProjects) {
+          if (deletedIds.has(remoto.id)) continue
+          const local = localById.get(remoto.id)
+          merged.push(local && pendingIds.has(remoto.id) ? local : remoto)
+        }
 
-        // Adiciona projetos locais que não estão no remoto
         for (const local of localProjects) {
-          if (!remoteIds.has(local.id)) {
+          if (!remoteIds.has(local.id) && !deletedIds.has(local.id)) {
             merged.push(local)
           }
         }
@@ -261,7 +291,14 @@ export const useProjectsStore = create<ProjectsState>()(
     saveDocument: async (id: string, elements: CanvasElement[], width: number, height: number, backgroundImage?: BackgroundImageTransform, originalImagePath?: string | null) => {
       const state = get()
       const project = state.projects.find((p) => p.id === id)
-      if (!project) return
+      if (!project) throw new Error('Projeto não encontrado para salvar.')
+
+      let caminhoImagemOriginal =
+        originalImagePath === undefined ? project.originalImagePath : originalImagePath
+      if (caminhoImagemOriginal?.startsWith('data:image/')) {
+        caminhoImagemOriginal = await persistirImagemGerada(id, caminhoImagemOriginal)
+      }
+
       const documentJson: DocumentJson = {
         version: 1,
         elements,
@@ -272,7 +309,7 @@ export const useProjectsStore = create<ProjectsState>()(
         canvasWidth: width,
         canvasHeight: height,
         documentJson,
-        originalImagePath: originalImagePath ?? project.originalImagePath,
+        originalImagePath: caminhoImagemOriginal,
         documentVersion: project.documentVersion + 1,
         updatedAt: new Date().toISOString(),
         syncStatus: 'pending',
@@ -285,13 +322,14 @@ export const useProjectsStore = create<ProjectsState>()(
           documentJson,
           canvasWidth: width,
           canvasHeight: height,
-          originalImagePath: originalImagePath ?? project.originalImagePath,
+          originalImagePath: caminhoImagemOriginal,
         },
       })
       set({
         projects: state.projects.map((p) => (p.id === id ? updated : p)),
         current: state.current?.id === id ? updated : state.current,
       })
+      void get().syncPending()
     },
 
     enqueueSync: async (item) => {
@@ -300,6 +338,7 @@ export const useProjectsStore = create<ProjectsState>()(
 
     syncPending: async () => {
       const ownerId = currentOwnerId()
+      if (get().sync.pending) return
       if (!ownerId) {
         set({ sync: { synced: false, pending: false, error: 'Usuário não autenticado. Faça login para sincronizar.' } })
         return
@@ -311,9 +350,13 @@ export const useProjectsStore = create<ProjectsState>()(
         const projects = await getAllProjects()
         for (const project of projects) {
           if (project.originalImagePath?.startsWith('local://photos/')) {
-            const foto = await getPhoto(project.id)
+            const chaveFoto = project.originalImagePath.slice('local://photos/'.length)
+            const foto = await getPhoto(chaveFoto)
             if (foto) {
-              const file = new File([foto.blob], `${project.id}.jpg`, { type: foto.contentType })
+              const nomeArquivo = chaveFoto.startsWith(`${project.id}/`)
+                ? chaveFoto.slice(project.id.length + 1)
+                : `${project.id}.jpg`
+              const file = new File([foto.blob], nomeArquivo, { type: foto.contentType })
               const supabaseUrl = await uploadPhotoToSupabase(project.id, file)
               if (supabaseUrl) {
                 // Atualiza o projeto local com a URL do Supabase
