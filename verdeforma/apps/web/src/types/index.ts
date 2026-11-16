@@ -85,3 +85,17 @@ export interface SyncStatus {
   pending: boolean;
   error: string | null;
 }
+
+export interface ImagemGeradaIA {
+  id: string;
+  prompt: string;
+  url: string;
+  criadoEm: string;
+}
+
+export interface EstadoGeracaoIA {
+  estaGerando: boolean;
+  progresso: number;
+  erro: string | null;
+  ultimaImagem: ImagemGeradaIA | null;
+}
