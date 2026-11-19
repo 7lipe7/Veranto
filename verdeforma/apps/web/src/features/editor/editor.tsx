@@ -4,6 +4,7 @@ import { Image as IconeImagem } from 'lucide-react'
 import { useProjectsStore } from '@/store/projectsStore'
 import { useEditorStore } from '@/store/editorStore'
 import { useCatalogStore } from '@/store/catalogStore'
+import { supabase } from '@/lib/supabase'
 import type { CanvasElement, Plant } from '@/types'
 import { getPhoto } from '@/lib/idb'
 import { ControlesTela } from './ControlesTela'
@@ -31,6 +32,7 @@ export function Editor() {
     canvasHeight: alturaCanvas,
     backgroundImage: imagemFundo,
     backgroundImageTransform: transformacaoImagemFundo,
+    imagensSemFundo,
     setBackground: definirImagemFundo,
     setProject: definirProjeto,
     addElement: adicionarElemento,
@@ -42,6 +44,7 @@ export function Editor() {
     undo: desfazer,
     redo: refazer,
     resizeCanvas: redimensionarCanvas,
+    removerFundoDoElemento,
   } = useEditorStore()
   const { plants: plantas, loadPlants: carregarPlantas } = useCatalogStore()
 
@@ -58,7 +61,7 @@ export function Editor() {
 
   useEffect(() => {
     if (!projeto) void carregarProjetos()
-  }, [projetoId, carregarProjetos])
+  }, [projetoId, projeto, carregarProjetos])
 
   useEffect(() => {
     if (elementos.some((elemento) => elemento.plantId) && plantas.length === 0) {
@@ -153,6 +156,39 @@ export function Editor() {
     if (projeto) referenciaCanvas.current?.exportar(projeto.name)
   }, [projeto])
 
+  const aoRemoverFundo = useCallback(async () => {
+    if (!idSelecionado) return
+
+    const elemento = elementos.find((el) => el.id === idSelecionado)
+    if (!elemento?.plantId) return
+
+    const planta = plantas.find((p) => p.id === elemento.plantId)
+    if (!planta?.image_path) return
+
+    let imagemUrl: string | null = null
+    if (planta.image_path.startsWith('http://') || planta.image_path.startsWith('https://')) {
+      imagemUrl = planta.image_path
+    } else {
+      const { data } = supabase.storage.from('plant-images').getPublicUrl(planta.image_path)
+      imagemUrl = data.publicUrl
+    }
+
+    try {
+      const resposta = await fetch(imagemUrl!)
+      const blob = await resposta.blob()
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const leitor = new FileReader()
+        leitor.onloadend = () => resolve(leitor.result as string)
+        leitor.onerror = reject
+        leitor.readAsDataURL(blob)
+      })
+
+      await removerFundoDoElemento(idSelecionado, base64)
+    } catch (erro) {
+      alert(`Erro ao remover fundo: ${erro instanceof Error ? erro.message : String(erro)}`)
+    }
+  }, [idSelecionado, elementos, plantas, removerFundoDoElemento])
+
   const aoGerarImagemIA = useCallback(() => setGeradorIAAberto(true), [])
 
   const obterImagemReferenciaIA = useCallback(
@@ -233,6 +269,7 @@ export function Editor() {
         aoExcluir={excluirElemento}
         aoAlternarBloqueio={alternarBloqueioElemento}
         aoAlternarBloqueioFundo={alternarBloqueioImagemFundo}
+        aoRemoverFundo={aoRemoverFundo}
       />
       <main className="editor__principal">
         {!emDispositivoMovel && (
@@ -257,6 +294,7 @@ export function Editor() {
           }
           elementos={elementos}
           plantas={plantas}
+          imagensSemFundo={imagensSemFundo}
           idSelecionado={idSelecionado}
           emDispositivoMovel={emDispositivoMovel}
           transformacaoImagemFundo={transformacaoImagemFundo}

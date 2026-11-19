@@ -102,6 +102,32 @@
   align-self: flex-end;
 }
 
+.gerador-ia__opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e4e7;
+  border-radius: 8px;
+}
+
+.gerador-ia__label-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.gerador-ia__label-opcao input {
+  margin-top: 2px;
+  accent-color: #15803d;
+}
+
 .gerador-ia__acoes {
   display: flex;
   gap: 10px;

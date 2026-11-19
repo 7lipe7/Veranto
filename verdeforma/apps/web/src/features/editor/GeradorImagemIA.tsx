@@ -50,6 +50,7 @@ export function GeradorImagemIA({
   const [preview, setPreview] = useState<string | null>(null)
   const [imagemGerada, setImagemGerada] = useState<ImagemGeradaIA | null>(null)
   const [gerando, setGerando] = useState(false)
+  const [usarIntegracaoFotografica, setUsarIntegracaoFotografica] = useState(true)
 
   const gerarImagem = useCallback(async () => {
     if (!prompt.trim() || gerando) return
@@ -65,6 +66,7 @@ export function GeradorImagemIA({
       const resultado = await gerarImagemAi({
         prompt: prompt.trim(),
         ...referencia,
+        usarIntegracaoFotografica,
       })
 
       if (!resultado.sucesso) {
@@ -84,7 +86,7 @@ export function GeradorImagemIA({
     } finally {
       setGerando(false)
     }
-  }, [gerando, obterImagemReferencia, prompt])
+  }, [gerando, obterImagemReferencia, prompt, usarIntegracaoFotografica])
 
   const aplicarComoFundo = () => {
     if (!imagemGerada) return
@@ -118,6 +120,17 @@ export function GeradorImagemIA({
               maxLength={2048}
             />
             <span className="gerador-ia__contador">{prompt.length}/2048</span>
+          </div>
+
+          <div className="gerador-ia__opcao">
+            <label className="gerador-ia__label-opcao">
+              <input
+                type="checkbox"
+                checked={usarIntegracaoFotografica}
+                onChange={(e) => setUsarIntegracaoFotografica(e.target.checked)}
+              />
+              Integração fotográfica (fidelidade absoluta — preserva elementos PNG)
+            </label>
           </div>
 
           <div className="gerador-ia__acoes">

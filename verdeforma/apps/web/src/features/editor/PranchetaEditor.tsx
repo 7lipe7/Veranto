@@ -22,6 +22,7 @@ interface PropriedadesEditorCanvas {
   imagemFundo: string | null
   elementos: CanvasElement[]
   plantas: Plant[]
+  imagensSemFundo: Record<string, string>
   idSelecionado: string | null
   emDispositivoMovel: boolean
   transformacaoImagemFundo: BackgroundImageTransform
@@ -43,6 +44,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   imagemFundo,
   elementos,
   plantas,
+  imagensSemFundo,
   idSelecionado,
   emDispositivoMovel,
   transformacaoImagemFundo,
@@ -127,8 +129,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
         const pixelRatio = Math.min(1, 511 / etapa.width(), 511 / etapa.height())
         const imagemDataUrl = etapa.toDataURL({
           pixelRatio,
-          mimeType: 'image/jpeg',
-          quality: 0.85,
+          mimeType: 'image/png',
         })
         const separador = imagemDataUrl.indexOf(',')
         if (separador < 0) throw new Error('Não foi possível preparar a imagem de referência.')
@@ -334,7 +335,8 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
               {elementos.map((elemento) => {
                 const planta = elemento.plantId ? plantas.find((item) => item.id === elemento.plantId) : undefined
                 const urlImagemPlanta = obterUrlImagemPlanta(planta?.image_path ?? null)
-                const imagemPlanta = urlImagemPlanta ? obterImagem(urlImagemPlanta) : null
+                const imagemSemFundoBase64 = imagensSemFundo[elemento.id]
+                const imagemPlanta = imagemSemFundoBase64 ? obterImagem(imagemSemFundoBase64) : (urlImagemPlanta ? obterImagem(urlImagemPlanta) : null)
                 return (
                   <Group
                     key={elemento.id}
@@ -370,19 +372,36 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                     }}
                   >
                     {elemento.plantId ? (
-                      <>{imagemPlanta ? (
-                        <>
-                          <Rect width={elemento.width} height={elemento.height} fill="transparent" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.6} />
-                          <Image image={imagemPlanta} x={4} y={4} width={elemento.width - 8} height={elemento.height - 8} draggable={false} />
-                        </>
+                      imagemPlanta ? (
+                        <Image
+                          image={imagemPlanta}
+                          x={4}
+                          y={4}
+                          width={elemento.width - 8}
+                          height={elemento.height - 8}
+                          draggable={false}
+                        />
                       ) : (
-                        <>
-                          <Rect width={elemento.width} height={elemento.height} fill="#fff" stroke="#e5e4e7" strokeWidth={1} cornerRadius={8} opacity={idSelecionado === elemento.id ? 1 : 0.9} />
-                          <Text text="•" x={elemento.width / 2 - 6} y={elemento.height / 2 - 10} fontSize={18} fill="#15803d" align="center" verticalAlign="middle" />
-                        </>
-                      )}</>
+                        <Text
+                          text="•"
+                          x={elemento.width / 2 - 6}
+                          y={elemento.height / 2 - 10}
+                          fontSize={18}
+                          fill="#15803d"
+                          align="center"
+                          verticalAlign="middle"
+                        />
+                      )
                     ) : (
-                      <Rect width={elemento.width} height={elemento.height} fill="#dcfce7" stroke="#4ade80" strokeWidth={2} cornerRadius={6} opacity={idSelecionado === elemento.id ? 1 : 0.85} />
+                      <Rect
+                        width={elemento.width}
+                        height={elemento.height}
+                        fill="#dcfce7"
+                        stroke="#4ade80"
+                        strokeWidth={1}
+                        cornerRadius={6}
+                        opacity={idSelecionado === elemento.id ? 1 : 0.6}
+                      />
                     )}
                   </Group>
                 )

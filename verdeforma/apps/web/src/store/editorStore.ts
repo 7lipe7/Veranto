@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { LocalProject } from '@/lib/idb'
+import { removerFundoImagem } from '@/lib/ai'
 import type {
   BackgroundImageTransform,
   CanvasElement,
@@ -21,6 +22,12 @@ interface EditorSnapshot {
   canvasHeight: number
 }
 
+interface EstadoRemocaoFundo {
+  estaProcessando: boolean
+  elementoId: string | null
+  erro: string | null
+}
+
 interface EditorState {
   elements: CanvasElement[]
   selectedId: string | null
@@ -30,6 +37,8 @@ interface EditorState {
   backgroundImageTransform: BackgroundImageTransform
   imagemGeradaIA: ImagemGeradaIA | null
   estadoGeracaoIA: EstadoGeracaoIA
+  imagensSemFundo: Record<string, string>
+  estadoRemocaoFundo: EstadoRemocaoFundo
   history: EditorHistory
   setProject: (project: LocalProject) => void
   addElement: (el: CanvasElement) => void
@@ -79,6 +88,12 @@ export const useEditorStore = create<EditorState>()(
       progresso: 0,
       erro: null,
       ultimaImagem: null,
+    },
+    imagensSemFundo: {},
+    estadoRemocaoFundo: {
+      estaProcessando: false,
+      elementoId: null,
+      erro: null,
     },
     backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
     history: { past: [], future: [] },
@@ -180,6 +195,61 @@ export const useEditorStore = create<EditorState>()(
         estadoGeracaoIA: { ...state.estadoGeracaoIA, ...patch },
       })),
 
+    removerFundoDoElemento: async (_elementoId: string, imagemBase64: string) => {
+      set({
+        estadoRemocaoFundo: {
+          estaProcessando: true,
+          elementoId: _elementoId,
+          erro: null,
+        },
+      })
+
+      try {
+        const resultado = await removerFundoImagem({ imagemBase64 })
+
+        if (!resultado.sucesso) {
+          set({
+            estadoRemocaoFundo: {
+              estaProcessando: false,
+              elementoId: _elementoId,
+              erro: resultado.erro,
+            },
+          })
+          return
+        }
+
+        set((currentState) => ({
+          imagensSemFundo: {
+            ...currentState.imagensSemFundo,
+            [_elementoId]: resultado.imagemBase64,
+          },
+          estadoRemocaoFundo: {
+            estaProcessando: false,
+            elementoId: null,
+            erro: null,
+          },
+        }))
+      } catch (erro) {
+        set({
+          estadoRemocaoFundo: {
+            estaProcessando: false,
+            elementoId: _elementoId,
+            erro: erro instanceof Error ? erro.message : 'Erro ao remover fundo',
+          },
+        })
+      }
+    },
+
+    limparRemocaoFundo: () =>
+      set({
+        imagensSemFundo: {},
+        estadoRemocaoFundo: {
+          estaProcessando: false,
+          elementoId: null,
+          erro: null,
+        },
+      }),
+
     resizeCanvas: (w, h) => {
       const state = get()
       if (state.canvasWidth === w && state.canvasHeight === h) return
@@ -238,6 +308,12 @@ export const useEditorStore = create<EditorState>()(
         progresso: 0,
         erro: null,
         ultimaImagem: null,
+      },
+      imagensSemFundo: {},
+      estadoRemocaoFundo: {
+        estaProcessando: false,
+        elementoId: null,
+        erro: null,
       },
       backgroundImageTransform: { x: 0, y: 0, width: 1200, height: 800, rotation: 0, locked: true },
       history: { past: [], future: [] },

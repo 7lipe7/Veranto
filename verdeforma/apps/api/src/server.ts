@@ -81,13 +81,22 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
   }
 
   const imagemBytes = Buffer.from(imagemReferenciaBase64, 'base64')
-  if (
-    imagemBytes.length < 3 ||
-    imagemBytes[0] !== 0xff ||
-    imagemBytes[1] !== 0xd8 ||
-    imagemBytes[2] !== 0xff
-  ) {
-    res.status(400).json({ erro: 'A imagem de referência precisa estar no formato JPEG.' })
+  const ehJpeg =
+    imagemBytes.length >= 3 &&
+    imagemBytes[0] === 0xff &&
+    imagemBytes[1] === 0xd8 &&
+    imagemBytes[2] === 0xff
+  const ehPng =
+    imagemBytes.length >= 8 &&
+    imagemBytes[0] === 0x89 &&
+    imagemBytes[1] === 0x50 &&
+    imagemBytes[2] === 0x4e &&
+    imagemBytes[3] === 0x47
+
+  if (!ehJpeg && !ehPng) {
+    res.status(400).json({
+      erro: 'A imagem de referência precisa estar no formato JPEG ou PNG.',
+    })
     return
   }
 
@@ -105,10 +114,12 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
   formulario.set('prompt', prompt.trim())
   formulario.set('width', String(ajustarDimensao(canvasWidth)))
   formulario.set('height', String(ajustarDimensao(canvasHeight)))
+  const contentType = ehJpeg ? 'image/jpeg' : 'image/png'
+  const nomeArquivo = ehJpeg ? 'projeto.jpg' : 'projeto.png'
   formulario.set(
     'input_image_0',
-    new Blob([new Uint8Array(imagemBytes)], { type: 'image/jpeg' }),
-    'projeto.jpg',
+    new Blob([new Uint8Array(imagemBytes)], { type: contentType }),
+    nomeArquivo,
   )
 
   let respostaCloudflare: Response

@@ -1,4 +1,4 @@
-import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Trash2, Undo, Unlock, Zap } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Scissors, Trash2, Undo, Unlock, Zap } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
 
@@ -26,6 +26,7 @@ interface PropriedadesMenuEditor {
   aoExcluir: (id: string) => void
   aoAlternarBloqueio: (id: string) => void
   aoAlternarBloqueioFundo: () => void
+  aoRemoverFundo: () => void
 }
 
 export function MenuEditor({
@@ -52,6 +53,7 @@ export function MenuEditor({
   aoExcluir,
   aoAlternarBloqueio,
   aoAlternarBloqueioFundo,
+  aoRemoverFundo,
 }: PropriedadesMenuEditor) {
   const renderizarElemento = (elemento: CanvasElement) => (
     <div
@@ -105,6 +107,16 @@ export function MenuEditor({
           <Trash2 size={16} />
           {emDispositivoMovel && <span>Excluir</span>}
         </button>
+        {elemento.plantId && !emDispositivoMovel && (
+          <button
+            className="editor-menu__icone editor-menu__icone--remover-fundo"
+            onClick={(evento) => { evento.stopPropagation(); aoRemoverFundo() }}
+            title="Remover fundo da imagem"
+            aria-label="Remover fundo da imagem"
+          >
+            <Scissors size={16} />
+          </button>
+        )}
       </div>
     </div>
   )

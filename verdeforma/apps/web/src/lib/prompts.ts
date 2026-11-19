@@ -14,34 +14,17 @@
  * - Proibição absoluta de adicionar raízes, pedras, flores, folhas, galhos,
  *   arbustos, grama, caminhos, vasos, móveis, estruturas ou qualquer texto.
  */
-export const PROMPT_INTEGRACAO_FOTOGRAFICA_PNG = `Integração fotográfica dos elementos PNG — Fidelidade absoluta:
+export const PROMPT_INTEGRACAO_FOTOGRAFICA_PNG = `*Tratamento de fundos brancos e bordas dos elementos:**
 
-Os elementos PNG fornecidos devem ser incorporados à imagem como se já estivessem presentes no ambiente no momento em que a fotografia foi tirada.
+- Remova completamente qualquer fundo branco, cinza ou de outra cor que pertença ao arquivo PNG e não ao objeto representado.
+- Não preserve retângulos, quadrados, áreas claras ou fundos sólidos ao redor dos elementos.
+- Identifique o limite real do objeto, preservando sua silhueta natural.
+- Elimine halos brancos, contornos claros e pixels residuais nas bordas.
+- Faça a transição entre o objeto e o cenário de forma natural, sem linhas brancas ou margens artificiais.
+- Preserve todas as cores e detalhes originais do objeto.
+- Não confunda partes naturalmente brancas do objeto, como flores, folhas ou pedras, com o fundo que deve ser removido.
 
-Não crie novos objetos. Não invente detalhes. Não complemente o paisagismo com elementos que não estejam presentes nas referências.
-
-Integração dos elementos:
-- Preserve a identidade, as cores, o formato e as características originais de cada elemento.
-- Elimine a aparência de recorte digital e sobreposição.
-- Harmonize iluminação, exposição, temperatura de cor, contraste e nitidez com a fotografia original.
-- Crie somente sombras de contato necessárias para integrar os objetos existentes.
-- Ajuste a perspectiva e a escala sem alterar a composição.
-- Elimine fundos residuais, quadrados, retângulos, halos e contornos artificiais dos PNGs.
-- Preserve a aparência natural dos elementos sem acrescentar detalhes inexistentes.
-
-Proibição absoluta de novos elementos:
-- NÃO adicionar raízes que não estejam visíveis nas referências.
-- NÃO adicionar pedras, flores, folhas, galhos ou arbustos.
-- NÃO criar novas plantas ou árvores.
-- NÃO adicionar grama, caminhos, vasos, móveis ou estruturas extras.
-- NÃO inventar texturas que representem novos objetos.
-- NÃO preencher espaços vazios com elementos decorativos.
-- NÃO modificar ou complementar os objetos originais.
-
-Resultado esperado:
-Uma fotografia fotorrealista do projeto original, utilizando exclusivamente os elementos presentes na imagem de referência e nos PNGs fornecidos. A IA deve modificar somente a representação visual dos elementos existentes, tornando-os naturalmente integrados à fotografia.
-
-REGRA PRIORITÁRIA: FIDELIDADE AO CONTEÚDO ORIGINAL. É proibido adicionar qualquer elemento novo, mesmo que isso aparentemente melhore a estética do paisagismo.`
+**Regra:** somente o objeto deve permanecer. O fundo original do recorte não deve aparecer na fotografia final.`
 
 /**
  * Monta o prompt final combinando a descrição do usuário com o prompt de sistema
