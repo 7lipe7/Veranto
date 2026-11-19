@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProjectsStore } from '@/store/projectsStore'
 import { ArrowLeft } from 'lucide-react'
+import { CameraCapture } from './CameraCapture'
 
 export function NewProject() {
   const navigate = useNavigate()
@@ -11,12 +12,6 @@ export function NewProject() {
   const [preview, setPreview] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  const handleFile = (e: any) => {
-    const f = e.target.files?.[0] ?? null
-    setFile(f)
-    setPreview(f ? URL.createObjectURL(f) : null)
-  }
 
   const handleSubmit = async (e: any) => {
     e.preventDefault()
@@ -57,18 +52,13 @@ export function NewProject() {
         </div>
         <div>
           <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 14 }}>Fotografia de referência (opcional)</label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFile}
-            style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #e5e4e7', background: '#f4f3ec', fontSize: 14 }}
-          />
+          <CameraCapture onImageSelected={f => { setFile(f); setPreview(f ? URL.createObjectURL(f) : null) }} />
           {preview && (
-            <div style={{ marginTop: 10, width: '100%', height: 200, borderRadius: 8, overflow: 'hidden', border: '1px solid #e5e4e7', background: '#e5e4e7' }}>
+            <div style={{ marginTop: 10, width: '100%', height: 200, borderRadius: 10, overflow: 'hidden', border: '1px solid #e5e4e7', background: '#e5e4e7' }}>
               <img src={preview} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
             </div>
           )}
-          <p style={{ marginTop: 6, fontSize: 13, color: '#6b6375' }}>PNG ou JPG. Pode começar sem foto e adicionar depois.</p>
+          <p style={{ marginTop: 6, fontSize: 13, color: '#6b6375' }}>No celular, tire foto direto pela câmera ou escolha da galeria. Pode começar sem foto e adicionar depois.</p>
         </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
           <button

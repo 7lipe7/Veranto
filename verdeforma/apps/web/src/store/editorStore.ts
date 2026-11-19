@@ -49,6 +49,7 @@ interface EditorState {
   duplicateElement: (id: string) => void
   selectElement: (id: string | null) => void
   setBackground: (src: string | null) => void
+  removerFundoDoElemento: (elementoId: string, imagemBase64: string) => Promise<void>
   setImagemGeradaIA: (imagem: ImagemGeradaIA | null) => void
   limparImagemGeradaIA: () => void
   setEstadoGeracaoIA: (patch: Partial<EstadoGeracaoIA>) => void
@@ -212,7 +213,7 @@ export const useEditorStore = create<EditorState>()(
             estadoRemocaoFundo: {
               estaProcessando: false,
               elementoId: _elementoId,
-              erro: resultado.erro,
+              erro: resultado.erro ?? null,
             },
           })
           return
