@@ -22,8 +22,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: `['icons/favicon.ico', 'icons/iconeLogo.png']`,
       manifest: {
-        name: 'Veranto — paisagismo visual',
-        short_name: 'Veranto',
+        name: 'VerdeForma — paisagismo visual',
+        short_name: 'VerdeForma',
         description:
           'Planeje jardins, quintais e fachadas com fotografias reais e um editor visual de plantas.',
         lang: 'pt-BR',

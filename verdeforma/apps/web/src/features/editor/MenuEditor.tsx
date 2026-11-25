@@ -28,6 +28,8 @@ interface PropriedadesMenuEditor {
   aoAlternarBloqueio: (id: string) => void
   aoAlternarBloqueioFundo: () => void
   aoRemoverFundo: () => void
+  aoTrazerFrente: () => void
+  aoEnviarAtras: () => void
 }
 
 export function MenuEditor({
@@ -55,6 +57,8 @@ export function MenuEditor({
   aoAlternarBloqueio,
   aoAlternarBloqueioFundo,
   aoRemoverFundo,
+  aoTrazerFrente,
+  aoEnviarAtras,
 }: PropriedadesMenuEditor) {
   const renderizarElemento = (elemento: CanvasElement) => (
     <div

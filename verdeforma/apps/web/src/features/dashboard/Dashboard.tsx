@@ -34,7 +34,7 @@ export function Dashboard() {
         <div className="dashboard__container">
             <header className="dashboard__header">
                 <div className="dashboard__brand">
-                    <span className="dashboard__logo">Veranto</span>
+                    <span className="dashboard__logo">VerdeForma</span>
                     {user && (
                         <span className="dashboard__user-email">{user.email}</span>
                     )}
