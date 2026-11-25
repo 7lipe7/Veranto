@@ -139,6 +139,34 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
     return
   }
 
+  // Se a Cloudflare não retornou OK, tenta extrair mensagem de erro
+  if (!respostaCloudflare.ok) {
+    let dados: unknown = null
+    const contentType = respostaCloudflare.headers.get('content-type') ?? ''
+    if (contentType.includes('application/json')) {
+      try {
+        dados = await respostaCloudflare.json()
+      } catch {
+        dados = null
+      }
+    }
+    res.status(502).json({
+      erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
+    })
+    return
+  }
+
+  // Se retornou 200 mas não é JSON (ex: HTML, desafio de segurança, rate limit), informa claramente
+  const cloudflareContentType = respostaCloudflare.headers.get('content-type') ?? ''
+  if (!cloudflareContentType.includes('application/json')) {
+    const texto = await respostaCloudflare.text().catch(() => '')
+    console.error('Cloudflare retornou conteúdo não-JSON:', texto.slice(0, 500))
+    res.status(502).json({
+      erro: 'A API de IA retornou uma resposta inesperada (não é JSON). Verifique as credenciais da Cloudflare.',
+    })
+    return
+  }
+
   let dados: unknown
   try {
     dados = await respostaCloudflare.json()
@@ -147,22 +175,15 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
     return
   }
 
-  if (!respostaCloudflare.ok) {
-    res.status(502).json({
-      erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
-    })
-    return
-  }
-
+  const dadosComoObjeto = dados as { result?: { image?: string } | null } | null
   const imagemBase64 =
     typeof dados === 'object' &&
     dados !== null &&
-    'result' in dados &&
-    typeof dados.result === 'object' &&
-    dados.result !== null &&
-    'image' in dados.result &&
-    typeof dados.result.image === 'string'
-      ? dados.result.image
+    dadosComoObjeto !== null &&
+    typeof dadosComoObjeto.result === 'object' &&
+    dadosComoObjeto.result !== null &&
+    typeof dadosComoObjeto.result.image === 'string'
+      ? dadosComoObjeto.result.image
       : ''
 
   if (!imagemBase64) {

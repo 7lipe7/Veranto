@@ -61,7 +61,7 @@ export function CameraCapture({
             minHeight: 48,
           }}
         >
-          📷 Tirar foto com a câmera
+           Tirar foto com a câmera
         </button>
       )}
       <input

@@ -174,11 +174,30 @@ export const useProjectsStore = create<ProjectsState>()(
         for (const remoto of remoteProjects) {
           if (deletedIds.has(remoto.id)) continue
           const local = localById.get(remoto.id)
-          merged.push(local && pendingIds.has(remoto.id) ? local : remoto)
+          const useLocal = local && pendingIds.has(remoto.id)
+          // Se tem versão local com imagem e versão remota SEM imagem, preserve a local
+          let projetoParaUsar = useLocal ? local : remoto
+          if (local && local.originalImagePath && !remoto.originalImagePath) {
+            projetoParaUsar = { ...local, updatedAt: remoto.updatedAt ?? local.updatedAt }
+            console.log('[ProjectsStore.loadProjects] Preservando imagem local (remota não tem):', local.id)
+          }
+          console.log('[ProjectsStore.loadProjects] Merge remoto:', {
+            id: remoto.id,
+            remotoHasImage: !!remoto.originalImagePath,
+            localHasImage: local?.originalImagePath ? true : false,
+            useLocal,
+            finalHasImage: !!projetoParaUsar.originalImagePath,
+          })
+          merged.push(projetoParaUsar)
         }
 
         for (const local of localProjects) {
           if (!remoteIds.has(local.id) && !deletedIds.has(local.id)) {
+            console.log('[ProjectsStore.loadProjects] Adicionando local-only:', {
+              id: local.id,
+              name: local.name,
+              hasImage: !!local.originalImagePath,
+            })
             merged.push(local)
           }
         }
@@ -198,6 +217,7 @@ export const useProjectsStore = create<ProjectsState>()(
     },
 
     createProject: async (name, file) => {
+      console.log('[ProjectsStore.createProject] Iniciando:', { name, file: file ? `${file.name} (${file.size} bytes)` : null })
       const ownerId = currentOwnerId()
       if (!ownerId) {
         throw new Error('Usuário não autenticado. Faça login para criar e sincronizar projetos.')
@@ -211,11 +231,13 @@ export const useProjectsStore = create<ProjectsState>()(
         // Salva localmente no IndexedDB (funciona offline)
         await putPhoto(id, file, file.type)
         originalImagePath = `local://photos/${id}`
+        console.log('[ProjectsStore.createProject] Foto salva no IndexedDB:', { id, originalImagePath })
 
         // Tenta fazer upload para o Supabase Storage (se estiver online)
         const supabaseUrl = await uploadPhotoToSupabase(id, file)
         if (supabaseUrl) {
           originalImagePath = supabaseUrl
+          console.log('[ProjectsStore.createProject] Foto enviada para Supabase:', supabaseUrl)
         }
       }
 
@@ -234,14 +256,17 @@ export const useProjectsStore = create<ProjectsState>()(
         remoteVersion: null,
       }
 
+      console.log('[ProjectsStore.createProject] Projeto criado:', { id, name, originalImagePath, syncStatus: 'pending' })
+
       await putProject(project)
       await addSyncQueue({ type: 'create', projectId: id, payload: { name, originalImagePath } })
 
-      set((state) => ({
+      const state = get()
+      set({
         projects: [project, ...state.projects],
         current: project,
-      }))
-      console.log('Projeto criado localmente:', id, name)
+      })
+      console.log('[ProjectsStore.createProject] Projeto adicionado ao store. Total:', state.projects.length + 1)
       return id
     },
 

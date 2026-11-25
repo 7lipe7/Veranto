@@ -1,30 +1,52 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useProjectsStore } from '@/store/projectsStore'
 import type { LocalProject } from '@/lib/idb'
 import { getPhoto } from '@/lib/idb'
 import { Image as ImageIcon } from 'lucide-react'
 
 export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen: (id: string) => void }) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const revokeRef = useRef<string | null>(null)
+  const [preview, setPreview] = useState<{ projectId: string; imagePath: string | null; url: string } | null>(null)
+  const previewUrl =
+    preview?.projectId === project.id && preview.imagePath === project.originalImagePath
+      ? preview.url
+      : null
   const { updateProjectName, duplicateProject, deleteProject } = useProjectsStore()
 
   useEffect(() => {
-    if (revokeRef.current) {
-      URL.revokeObjectURL(revokeRef.current)
-      revokeRef.current = null
-    }
-    if (project.originalImagePath?.startsWith('local://photos/')) {
-      getPhoto(project.id).then((photo) => {
-        if (photo) {
-          const url = URL.createObjectURL(photo.blob)
-          revokeRef.current = url
-          setPreviewUrl(url)
+    let cancelled = false
+    let objectUrl: string | null = null
+    const imagePath = project.originalImagePath
+
+    async function loadPreview() {
+      if (imagePath?.startsWith('http://') || imagePath?.startsWith('https://')) {
+        setPreview({ projectId: project.id, imagePath, url: imagePath })
+        return
+      }
+
+      const photoKey = imagePath?.startsWith('local://photos/')
+        ? imagePath.slice('local://photos/'.length)
+        : project.id
+
+      try {
+        let photo = await getPhoto(photoKey)
+        if (!photo && photoKey !== project.id) {
+          photo = await getPhoto(project.id)
         }
-      })
+
+        if (!cancelled && photo) {
+          objectUrl = URL.createObjectURL(photo.blob)
+          setPreview({ projectId: project.id, imagePath, url: objectUrl })
+        }
+      } catch (error) {
+        console.error('Erro ao carregar prévia do projeto:', error)
+      }
     }
+
+    void loadPreview()
+
     return () => {
-      if (revokeRef.current) URL.revokeObjectURL(revokeRef.current)
+      cancelled = true
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [project.id, project.originalImagePath])
 
@@ -47,7 +69,7 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     >
       <div style={{ position: 'relative', width: '100%', height: 150, borderRadius: 8, overflow: 'hidden', background: '#e5e4e7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {previewUrl ? (
-          <img src={previewUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="preview" />
+          <img src={previewUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt={`Prévia de ${project.name}`} />
         ) : (
           <ImageIcon width={42} height={42} style={{ opacity: 0.3 }} />
         )}
