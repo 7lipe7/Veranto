@@ -1,6 +1,7 @@
-import { ArrowLeft, Copy, Download, Image as IconeImagem, Lock, Pencil, Plus, Redo, Scissors, Trash2, Undo, Unlock, Zap } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Home, Image as IconeImagem, Lock, Pencil, Plus, Redo, Scissors, Trash2, Undo, Unlock, Zap } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
+import { Dashboard } from '@/features/dashboard/Dashboard';
 
 interface PropriedadesMenuEditor {
   nomeProjeto: string
@@ -152,6 +153,7 @@ export function MenuEditor({
               <span className="editor-menu__titulo-projeto">{nomeProjeto}</span>
             </div>
             <div className="editor-menu__acoes-principais">
+           
               <button className="editor-menu__botao editor-menu__botao--primario" onClick={aoAdicionar}>
                 <Plus size={16} /> Adicionar elemento
               </button>
@@ -205,6 +207,7 @@ export function MenuEditor({
               <button className="editor-menu__icone" onClick={aoFecharMenu} aria-label="Fechar menu">✕</button>
               <span>{nomeProjeto}</span>
             </div>
+              
             <div className="editor-menu__conteudo-gaveta">
               <button className="editor-menu__botao editor-menu__botao--primario editor-menu__botao--largura-total" onClick={aoAdicionar}>
                 <Plus size={16} /> Adicionar elemento
@@ -214,6 +217,9 @@ export function MenuEditor({
               </button>
               <button className="editor-menu__botao editor-menu__botao--secundario editor-menu__botao--largura-total" onClick={() => { aoFecharMenu(); aoGerarImagemIA() }}>
                 <Zap size={16} /> Gerar imagem com IA
+              </button>
+                <button className="editor-menu__botao editor-menu__botao--voltar" onClick={aoVoltar}>
+                < Home size={16} /> voltar ao deshboard
               </button>
               <div className="editor-menu__historico editor-menu__historico--mobile">
                 <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoDesfazer}><Undo size={14} /> Desfazer</button>

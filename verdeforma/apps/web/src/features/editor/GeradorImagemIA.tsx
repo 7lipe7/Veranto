@@ -53,7 +53,9 @@ export function GeradorImagemIA({
   const [usarIntegracaoFotografica, setUsarIntegracaoFotografica] = useState(true)
 
   const gerarImagem = useCallback(async () => {
-    if (!prompt.trim() || gerando) return
+    // Quando integração fotográfica está ativa, o prompt de sistema já fornece o conteúdo.
+    // Só bloqueia se não houver prompt do usuário E não houver integração fotográfica.
+    if (!prompt.trim() && !usarIntegracaoFotografica || gerando) return
 
     setPreview(null)
     setImagemGerada(null)
@@ -137,7 +139,7 @@ export function GeradorImagemIA({
             <button
               className="gerador-ia__botao gerador-ia__botao--gerar"
               onClick={gerarImagem}
-              disabled={!prompt.trim() || gerando}
+              disabled={(!prompt.trim() && !usarIntegracaoFotografica) || gerando}
             >
               {gerando ? 'Gerando imagem…' : 'Gerar imagem'}
             </button>

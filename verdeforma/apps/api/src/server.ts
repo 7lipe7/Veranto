@@ -52,11 +52,18 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
   const imagemReferenciaBase64 = corpo.imagemBase64
   const canvasWidth = corpo.canvasWidth
   const canvasHeight = corpo.canvasHeight
+  const usarIntegracaoFotografica =
+    typeof corpo === 'object' && corpo !== null && 'usarIntegracaoFotografica' in corpo
+      ? (corpo as { usarIntegracaoFotografica?: unknown }).usarIntegracaoFotografica === true
+      : false
 
-  if (typeof prompt !== 'string' || prompt.trim().length === 0 || prompt.length > 2048) {
+  // Quando integração fotográfica está ativa, o prompt de sistema já fornece o conteúdo.
+  // Só exige prompt do usuário quando a integração não está ativa.
+  if (!usarIntegracaoFotografica && (typeof prompt !== 'string' || prompt.trim().length === 0 || prompt.length > 2048)) {
     res.status(400).json({ erro: 'A descrição deve ter entre 1 e 2048 caracteres.' })
     return
   }
+
   if (
     typeof imagemReferenciaBase64 !== 'string' ||
     imagemReferenciaBase64.length > 5_000_000 ||
@@ -111,7 +118,7 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
   const ajustarDimensao = (valor: number) =>
     Math.min(1920, Math.max(256, Math.round((valor * escalaSaida) / 16) * 16))
   const formulario = new FormData()
-  formulario.set('prompt', prompt.trim())
+  formulario.set('prompt', typeof prompt === 'string' ? prompt.trim() : '')
   formulario.set('width', String(ajustarDimensao(canvasWidth)))
   formulario.set('height', String(ajustarDimensao(canvasHeight)))
   const contentType = ehJpeg ? 'image/jpeg' : 'image/png'

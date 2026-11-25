@@ -116,6 +116,10 @@
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
+.editor-menu__botao--voltar{
+  background-color: #ffb3008c;
+  border: 1.2px solid #33333357;
+}
 
 .editor-menu__botao--salvar {
   padding: 6px 10px;

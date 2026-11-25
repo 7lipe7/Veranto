@@ -70,6 +70,7 @@ export async function gerarImagemAi(
         imagemBase64: params.imagemBase64,
         canvasWidth: params.canvasWidth,
         canvasHeight: params.canvasHeight,
+        usarIntegracaoFotografica: params.usarIntegracaoFotografica ?? false,
       }),
     })
 
