@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
-import { User, LogOut, Mail, ShieldCheck, Card } from 'lucide-react'
+import { User, LogOut, Mail, ShieldCheck } from 'lucide-react'
 import './Profile.css'
 
 export function Profile() {
