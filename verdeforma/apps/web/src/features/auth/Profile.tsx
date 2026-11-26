@@ -106,7 +106,7 @@ export function Profile() {
 
       <div className="profile__acoes">
         <button className="profile__botao profile__botao--editar" onClick={() => setEditMode(true)}>
-          <Card size={18} /> Editar perfil
+          <User size={18} /> Editar perfil
         </button>
       </div>
 
