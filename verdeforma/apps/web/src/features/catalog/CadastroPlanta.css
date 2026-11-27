@@ -7,7 +7,7 @@
   gap: 16px;
   min-height: 100vh;
   overflow-y: auto;
-  WebkitOverflowScrolling: touch;
+  -webkit-overflow-scrolling: touch;
 }
 
 .cadastro-planta__cabecalho {
@@ -33,7 +33,7 @@
   color: #dc2626;
   background: #fef2f2;
   padding: 10px;
-  borderRadius: 8px;
+  border-Radius: 8px;
   border: 1px solid #fecaca;
   font-size: 14px;
 }
@@ -52,9 +52,9 @@
 
 .cadastro-planta__label {
   display: block;
-  marginBottom: 6;
-  fontWeight: 600;
-  fontSize: 14px;
+  margin-Bottom: 6;
+  font-Weight: 600;
+  font-Size: 14px;
 }
 
 .cadastro-planta__input,
@@ -62,72 +62,72 @@
 .cadastro-planta__textarea {
   width: 100%;
   padding: 10px;
-  borderRadius: 8px;
+  border-Radius: 8px;
   border: 1px solid #e5e4e7;
-  boxSizing: border-box;
-  fontSize: 14px;
+  box-Sizing: border-box;
+  font-Size: 14px;
 }
 
 .cadastro-planta__upload {
   border: 2px dashed #e5e4e7;
-  borderRadius: 12px;
+  border-Radius: 12px;
   padding: 20px;
-  textAlign: center;
+  text-Align: center;
   background: #f4f3ec;
 }
 
 .cadastro-planta__upload input[type="file"] {
-  marginBottom: 10px;
+  margin-Bottom: 10px;
 }
 
 .cadastro-planta__upload-label {
   display: inline-flex;
-  alignItems: center;
+  align-Items: center;
   gap: 8px;
   cursor: pointer;
 }
 
 .cadastro-planta__upload-label span {
-  fontSize: 13px;
-  color: #aa3bff;
-  fontWeight: 600;
+  font-Size: 13px;
+  color: #000000;
+  font-Weight: 600;
 }
 
 .cadastro-planta__preview {
-  marginTop: 12px;
-  textAlign: center;
+  margin-Top: 12px;
+  text-Align: center;
 }
 
 .cadastro-planta__preview img {
   width: 100%;
-  maxHeight: 240px;
-  objectFit: cover;
-  borderRadius: 8px;
+  max-Height: 240px;
+  object-Fit: cover;
+  border-Radius: 8px;
 }
 
 .cadastro-planta__remover {
-  marginTop: 8px;
+  margin-Top: 8px;
   background: transparent;
   border: none;
   color: #dc2626;
   cursor: pointer;
-  fontSize: 12px;
+  font-Size: 12px;
 }
 
 .cadastro-planta__suporta {
   margin: 0;
-  fontSize: 12px;
+  font-Size: 12px;
   color: #9ca3af;
-  marginTop: 8px;
+  margin-Top: 8px;
 }
 
 .cadastro-planta__botao-salvar {
   width: 100%;
   padding: 12px;
   border: none;
-  borderRadius: 8px;
-  fontWeight: 600;
-  fontSize: 15px;
+  border-Radius: 8px;
+  font-Weight: 600;
+  font-Size: 15px;
   cursor: pointer;
 }
 
@@ -151,10 +151,10 @@
 }
 
 .cadastro-planta__nota {
-  marginTop: 12px;
-  fontSize: 13px;
+  margin-Top: 12px;
+  font-Size: 13px;
   color: #9ca3af;
-  textAlign: center;
+  text-Align: center;
 }
 
 @media (max-width: 600px) {
