@@ -1,7 +1,6 @@
 import { ArrowLeft, Copy, Download, Home, Image as IconeImagem, Lock, Pencil, Plus, Redo, Scissors, Trash2, Undo, Unlock, Zap } from 'lucide-react'
 import type { CanvasElement } from '@/types'
 import './MenuEditor.css'
-import { Dashboard } from '@/features/dashboard/Dashboard';
 
 interface PropriedadesMenuEditor {
   nomeProjeto: string
@@ -28,9 +27,7 @@ interface PropriedadesMenuEditor {
   aoAlternarBloqueio: (id: string) => void
   aoAlternarBloqueioFundo: () => void
   aoRemoverFundo: () => void
-  aoTrazerFrente: () => void
-  aoEnviarAtras: () => void
-}
+  }
 
 export function MenuEditor({
   nomeProjeto,
@@ -57,8 +54,6 @@ export function MenuEditor({
   aoAlternarBloqueio,
   aoAlternarBloqueioFundo,
   aoRemoverFundo,
-  aoTrazerFrente,
-  aoEnviarAtras,
 }: PropriedadesMenuEditor) {
   const renderizarElemento = (elemento: CanvasElement) => (
     <div

@@ -179,22 +179,22 @@ export const useEditorStore = create<EditorState>()(
       const state = get()
       const idx = state.elements.findIndex((el) => el.id === id)
       if (idx === -1 || idx === state.elements.length - 1) return
-      const elements = [...state.elements]
-      const [moved] = elements.splice(idx, 1)
-      elements.splice(idx + 1, 0, moved)
-      const snapshot = criarSnapshot({ elements, ...state })
-      set({ elements, history: { past: [...state.history.past.slice(-49), snapshot], future: [] } })
+      const newElements = [...state.elements]
+      const [moved] = newElements.splice(idx, 1)
+      newElements.splice(idx + 1, 0, moved)
+      const snapshot = criarSnapshot({ ...state })
+      set({ elements: newElements, history: { past: [...state.history.past.slice(-49), snapshot], future: [] } })
     },
 
     aoEnviarAtras: (id: string) => {
       const state = get()
       const idx = state.elements.findIndex((el) => el.id === id)
       if (idx === -1 || idx === 0) return
-      const elements = [...state.elements]
-      const [moved] = elements.splice(idx, 1)
-      elements.unshift(moved)
-      const snapshot = criarSnapshot({ elements, ...state })
-      set({ elements, history: { past: [...state.history.past.slice(-49), snapshot], future: [] } })
+      const newElements = [...state.elements]
+      const [moved] = newElements.splice(idx, 1)
+      newElements.unshift(moved)
+      const snapshot = criarSnapshot({ ...state })
+      set({ elements: newElements, history: { past: [...state.history.past.slice(-49), snapshot], future: [] } })
     },
 
     selectElement: (id) => set({ selectedId: id }),
