@@ -994,6 +994,8 @@ Esse fluxo representa o valor central do VerdeForma.
 - Autenticação: Supabase Auth.
 - Arquivos: Supabase Storage.
 - Hospedagem: Vercel para o frontend e serviço Node.js para a API.
+- A geração de imagens em produção usa uma função Vercel em `verdeforma/apps/web/api`; configure `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` como variáveis de ambiente do servidor, sem prefixo `VITE_`.
+- A função também precisa de `SUPABASE_URL` e `SUPABASE_ANON_KEY` para validar a sessão; as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` também são aceitas.
 - Sincronização: Supabase como armazenamento remoto; IndexedDB como cópia local de trabalho.
 - Primeira versão: sem dependência obrigatória de IA.
 - Próxima evolução: geração realista com IA, orçamento e ferramentas profissionais.
