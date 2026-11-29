@@ -41,7 +41,7 @@ export function Login() {
 
   return (
     <div className="login__container">
-      <h1 className="login__logo">VerdeForma</h1>
+      <h1 className="login__logo">veranto</h1>
       <p className="login__subtitle">{resetMode ? 'Redefinir senha' : 'Entre na sua conta para continuar.'}</p>
 
       {error && (
