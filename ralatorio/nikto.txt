@@ -1,0 +1,63 @@
+
+verdeforma-beta.vercel.app / 64.29.17.130 port 443
+Target IP	64.29.17.130
+Target hostname	verdeforma-beta.vercel.app
+Target Port	443
+HTTP Server	Vercel
+Site Link (Name)	https://verdeforma-beta.vercel.app:443/
+Site Link (IP)	https://64.29.17.130:443/
+SSL Certificate Subject	/CN=*.vercel.app
+SSL Certificate CN	*.vercel.app
+SSL Certificate SAN	*.vercel.app
+SSL Ciphers	TLS_AES_128_GCM_SHA256
+SSL Certificate Issuer	/C=US/O=Google Trust Services/CN=WR1
+URI	/
+HTTP Method	GET
+Description	/: Uncommon header(s) 'x-vercel-id' found, with contents: gru1::1795910356-w5FaTdxkijiNC3zVuk4ILbnnUIXMzW6J-1e9ca24589eb.
+Link	https://verdeforma-beta.vercel.app:443/
+URI	/
+HTTP Method	GET
+Description	/: Uncommon header(s) 'x-vercel-mitigated' found, with contents: challenge.
+Link	https://verdeforma-beta.vercel.app:443/
+URI	/
+HTTP Method	GET
+Description	/: Uncommon header(s) 'x-vercel-challenge-token' found, with contents: 2.1795910356.60.ZTc2OWY5MTdlNDlkMzQyNThjZTVmOWU2MzFlMzdlMzI7MjI3MWVkNGI7Y2Y4MGI3OTk1M2I3MzA0MDY4NmE4NDQ0MzkxNGZmYmUxMGJiMWVkNTszOxBUivdcHTwmrmDm7hAoasHYRHMnRnqCAgkD3ukzZqfdfOWxVS3tl75+mhdBYf0mPT7k9skgPFmmMV4zArkBN0nhml5cwQwK.7c20ee968fa50bbac938b6bdbfc8d923.
+Link	https://verdeforma-beta.vercel.app:443/
+URI	/
+HTTP Method	GET
+Description	/: Suggested security header missing: referrer-policy.
+Link	https://verdeforma-beta.vercel.app:443/
+Reference(s)	https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy
+URI	/
+HTTP Method	GET
+Description	/: Suggested security header missing: permissions-policy.
+Link	https://verdeforma-beta.vercel.app:443/
+Reference(s)	https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
+URI	/
+HTTP Method	GET
+Description	/: Suggested security header missing: x-content-type-options.
+Link	https://verdeforma-beta.vercel.app:443/
+Reference(s)	https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
+URI	/
+HTTP Method	GET
+Description	/: Suggested security header missing: strict-transport-security.
+Link	https://verdeforma-beta.vercel.app:443/
+Reference(s)	https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
+URI	/
+HTTP Method	GET
+Description	/: Suggested security header missing: content-security-policy.
+Link	https://verdeforma-beta.vercel.app:443/
+Reference(s)	https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP
+Host Summary
+Start Time	2026-11-28 20:59:15
+End Time	2026-11-28 21:01:06
+Elapsed Time	111 seconds
+Statistics	164 requests, 21 errors, 8 findings
+Scan Summary
+Software Details	Nikto 2.6.1
+CLI Options	-h https://verdeforma-beta.vercel.app/ -ssl -Tuning x06 -Pause 0.5 -timeout 10 -maxtime 30m -nointeractive -output nikto-lari -Format htm,txt,json
+Hosts Tested	1
+Start Time	Sat Nov 28 20:59:13 2026
+End Time	Sat Nov 28 21:01:06 2026
+Elapsed Time	113 seconds
+© 2008 Chris Sullo
