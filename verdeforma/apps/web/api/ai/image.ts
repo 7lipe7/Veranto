@@ -173,7 +173,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${apiToken}` },
-          body: criarFormulario(ladoMaiorSaida),
+          body: criarFormulario(tamanhosTentativa[tentativa]),
           signal: sinalTimeout,
         },
       )
