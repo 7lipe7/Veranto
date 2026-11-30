@@ -153,9 +153,12 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
     return formulario
   }
 
-  for (let tentativa = 0; tentativa < 2; tentativa += 1) {
-    let respostaCloudflare: Response
-    const sinalTimeout = AbortSignal.timeout(tentativa === 0 ? 30_000 : 24_000)
+  const tamanhosTentativa = [1024, 768, 512, 256]
+
+  for (let tentativa = 0; tentativa < tamanhosTentativa.length; tentativa += 1) {
+    const ladoMaiorSaida = tamanhosTentativa[tentativa]!
+    let respostaCloudflare: Response = {} as Response
+    const sinalTimeout = AbortSignal.timeout(120_000)
     try {
       respostaCloudflare = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
@@ -164,34 +167,31 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
           headers: {
             Authorization: `Bearer ${apiToken}`,
           },
-          body: criarFormulario(tentativa === 0 ? 1024 : 768),
+          body: criarFormulario(ladoMaiorSaida),
           signal: sinalTimeout,
         },
       )
     } catch (erro) {
-        const excedeuTempo =
-          sinalTimeout.aborted ||
-          (erro instanceof Error && ['AbortError', 'TimeoutError'].includes(erro.name))
-        if (excedeuTempo && tentativa === 0) {
-          console.warn('Cloudflare AI não respondeu a tempo; repetindo a geração uma vez.')
-          await new Promise((resolve) => setTimeout(resolve, 1000))
-          continue
-        }
+      const excedeuTempo =
+        sinalTimeout.aborted ||
+        (erro instanceof Error && ['AbortError', 'TimeoutError'].includes(erro.name))
 
-        if (excedeuTempo) {
-          console.error(
-            `Cloudflare AI não respondeu em ${tentativa === 0 ? 30 : 24} segundos.`,
-          )
-          res.status(504).json({
-            erro:
-              'A Cloudflare não conseguiu gerar a imagem em até 55 segundos, mesmo reduzindo a resolução. Tente novamente mais tarde.',
-          })
-          return
-        }
+      if (excedeuTempo && tentativa < tamanhosTentativa.length - 1) {
+        console.warn('Cloudflare AI não respondeu a tempo; tentando próxima resolução menor.')
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        continue
+      }
 
-        console.error('Não foi possível conectar ao serviço de geração de imagens.')
-        res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
-      return
+      if (excedeuTempo) {
+        console.error('Cloudflare AI não respondeu dentro do limite de 120 segundos.')
+        res.status(504).json({
+          erro: 'A Cloudflare não respondeu a tempo, mesmo reduzindo a resolução. Tente novamente mais tarde.',
+        })
+        return
+      }
+
+      console.error('Não foi possível conectar ao serviço de geração de imagens.')
+      res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
     }
 
     if (!respostaCloudflare.ok) {
@@ -206,7 +206,7 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
       }
 
       if (
-        tentativa === 0 &&
+        tentativa < tamanhosTentativa.length - 1 &&
         (respostaCloudflare.status === 408 || ehTimeoutDaCloudflare(dados))
       ) {
         console.warn(
