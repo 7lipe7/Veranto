@@ -30,6 +30,27 @@ function mensagemDaCloudflare(dados: unknown): string | undefined {
     : undefined
 }
 
+function ehTimeoutDaCloudflare(dados: unknown): boolean {
+  if (
+    typeof dados !== 'object' ||
+    dados === null ||
+    !('errors' in dados) ||
+    !Array.isArray(dados.errors)
+  ) {
+    return false
+  }
+
+  return dados.errors.some(
+    (erro) =>
+      typeof erro === 'object' &&
+      erro !== null &&
+      (('code' in erro && (erro.code === 3007 || erro.code === '3007')) ||
+        ('message' in erro &&
+          typeof erro.message === 'string' &&
+          /request timeout/i.test(erro.message))),
+  )
+}
+
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
@@ -129,76 +150,89 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
     nomeArquivo,
   )
 
-  let respostaCloudflare: Response
-  try {
-    respostaCloudflare = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
+  for (let tentativa = 0; tentativa < 2; tentativa += 1) {
+    let respostaCloudflare: Response
+    try {
+      respostaCloudflare = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiToken}`,
+          },
+          body: formulario,
         },
-        body: formulario,
-      },
-    )
-  } catch {
-    res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
-    return
-  }
-
-  // Se a Cloudflare não retornou OK, tenta extrair mensagem de erro
-  if (!respostaCloudflare.ok) {
-    let dados: unknown = null
-    const contentType = respostaCloudflare.headers.get('content-type') ?? ''
-    if (contentType.includes('application/json')) {
-      try {
-        dados = await respostaCloudflare.json()
-      } catch {
-        dados = null
-      }
+      )
+    } catch {
+      res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
+      return
     }
-    res.status(502).json({
-      erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
-    })
+
+    if (!respostaCloudflare.ok) {
+      let dados: unknown = null
+      const contentType = respostaCloudflare.headers.get('content-type') ?? ''
+      if (contentType.includes('application/json')) {
+        try {
+          dados = await respostaCloudflare.json()
+        } catch {
+          dados = null
+        }
+      }
+
+      if (
+        tentativa === 0 &&
+        (respostaCloudflare.status === 408 || ehTimeoutDaCloudflare(dados))
+      ) {
+        console.warn('Cloudflare AI excedeu o tempo limite; repetindo a geração uma vez.')
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        continue
+      }
+
+      res.status(502).json({
+        erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
+      })
+      return
+    }
+
+    const cloudflareContentType = respostaCloudflare.headers.get('content-type') ?? ''
+    if (!cloudflareContentType.includes('application/json')) {
+      const texto = await respostaCloudflare.text().catch(() => '')
+      console.error('Cloudflare retornou conteúdo não-JSON:', texto.slice(0, 500))
+      res.status(502).json({
+        erro: 'A API de IA retornou uma resposta inesperada (não é JSON). Verifique as credenciais da Cloudflare.',
+      })
+      return
+    }
+
+    let dados: unknown
+    try {
+      dados = await respostaCloudflare.json()
+    } catch {
+      res.status(502).json({ erro: 'O serviço de geração de imagens retornou uma resposta inválida.' })
+      return
+    }
+
+    const dadosComoObjeto = dados as { result?: { image?: string } | null } | null
+    const imagemBase64 =
+      typeof dados === 'object' &&
+      dados !== null &&
+      dadosComoObjeto !== null &&
+      typeof dadosComoObjeto.result === 'object' &&
+      dadosComoObjeto.result !== null &&
+      typeof dadosComoObjeto.result.image === 'string'
+        ? dadosComoObjeto.result.image
+        : ''
+
+    if (!imagemBase64) {
+      res.status(502).json({ erro: 'A API de IA não retornou uma imagem.' })
+      return
+    }
+
+    res.json({ imagemBase64 })
     return
   }
 
-  // Se retornou 200 mas não é JSON (ex: HTML, desafio de segurança, rate limit), informa claramente
-  const cloudflareContentType = respostaCloudflare.headers.get('content-type') ?? ''
-  if (!cloudflareContentType.includes('application/json')) {
-    const texto = await respostaCloudflare.text().catch(() => '')
-    console.error('Cloudflare retornou conteúdo não-JSON:', texto.slice(0, 500))
-    res.status(502).json({
-      erro: 'A API de IA retornou uma resposta inesperada (não é JSON). Verifique as credenciais da Cloudflare.',
-    })
-    return
-  }
-
-  let dados: unknown
-  try {
-    dados = await respostaCloudflare.json()
-  } catch {
-    res.status(502).json({ erro: 'O serviço de geração de imagens retornou uma resposta inválida.' })
-    return
-  }
-
-  const dadosComoObjeto = dados as { result?: { image?: string } | null } | null
-  const imagemBase64 =
-    typeof dados === 'object' &&
-    dados !== null &&
-    dadosComoObjeto !== null &&
-    typeof dadosComoObjeto.result === 'object' &&
-    dadosComoObjeto.result !== null &&
-    typeof dadosComoObjeto.result.image === 'string'
-      ? dadosComoObjeto.result.image
-      : ''
-
-  if (!imagemBase64) {
-    res.status(502).json({ erro: 'A API de IA não retornou uma imagem.' })
-    return
-  }
-
-  res.json({ imagemBase64 })
+  res.status(502).json({ erro: 'O serviço de geração de imagens excedeu o tempo limite.' })
 })
 
 app.listen(PORT, () => {

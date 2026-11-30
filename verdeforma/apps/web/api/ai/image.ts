@@ -5,6 +5,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 
 const MODELO_FLUX = '@cf/black-forest-labs/flux-2-klein-4b'
 
+export const config = {
+  maxDuration: 120,
+}
+
 type ApiRequest = IncomingMessage & { body: unknown }
 type ApiResponse = ServerResponse & {
   status: (statusCode: number) => ApiResponse
@@ -26,6 +30,17 @@ function mensagemDaCloudflare(dados: unknown): string | undefined {
   }
 
   return typeof dados.message === 'string' ? dados.message : undefined
+}
+
+function ehTimeoutDaCloudflare(dados: unknown): boolean {
+  if (!ehObjeto(dados) || !Array.isArray(dados.errors)) return false
+  return dados.errors.some(
+    (erro) =>
+      ehObjeto(erro) &&
+      (erro.code === 3007 ||
+        erro.code === '3007' ||
+        (typeof erro.message === 'string' && /request timeout/i.test(erro.message))),
+  )
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -144,53 +159,66 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     ehJpeg ? 'projeto.jpg' : 'projeto.png',
   )
 
-  let respostaCloudflare: Response
-  try {
-    respostaCloudflare = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
-      {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiToken}` },
-        body: formulario,
-      },
-    )
-  } catch {
-    return res.status(502).json({
-      erro: 'Não foi possível conectar ao serviço de geração de imagens.',
-    })
-  }
-
-  const contentType = respostaCloudflare.headers.get('content-type') ?? ''
-  const textoResposta = await respostaCloudflare.text()
-  let dados: unknown
-  if (contentType.includes('application/json')) {
+  for (let tentativa = 0; tentativa < 2; tentativa += 1) {
+    let respostaCloudflare: Response
     try {
-      dados = JSON.parse(textoResposta)
+      respostaCloudflare = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiToken}` },
+          body: formulario,
+        },
+      )
     } catch {
       return res.status(502).json({
-        erro: 'O serviço de geração de imagens retornou uma resposta inválida.',
+        erro: 'Não foi possível conectar ao serviço de geração de imagens.',
       })
     }
+
+    const contentType = respostaCloudflare.headers.get('content-type') ?? ''
+    const textoResposta = await respostaCloudflare.text()
+    let dados: unknown
+    if (contentType.includes('application/json')) {
+      try {
+        dados = JSON.parse(textoResposta)
+      } catch {
+        return res.status(502).json({
+          erro: 'O serviço de geração de imagens retornou uma resposta inválida.',
+        })
+      }
+    }
+
+    if (!respostaCloudflare.ok) {
+      if (
+        tentativa === 0 &&
+        (respostaCloudflare.status === 408 || ehTimeoutDaCloudflare(dados))
+      ) {
+        console.warn('Cloudflare AI excedeu o tempo limite; repetindo a geração uma vez.')
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        continue
+      }
+
+      const mensagem = mensagemDaCloudflare(dados)
+      console.error(
+        `Cloudflare AI respondeu HTTP ${respostaCloudflare.status} (${contentType || 'sem Content-Type'}).`,
+      )
+      return res.status(502).json({
+        erro: mensagem ?? `A Cloudflare recusou a geração (HTTP ${respostaCloudflare.status}).`,
+      })
+    }
+
+    if (!ehObjeto(dados) || !ehObjeto(dados.result) || typeof dados.result.image !== 'string') {
+      console.error(
+        `Cloudflare AI retornou formato inesperado (${contentType || 'sem Content-Type'}).`,
+      )
+      return res.status(502).json({
+        erro: 'A API de IA não retornou uma imagem válida.',
+      })
+    }
+
+    return res.status(200).json({ imagemBase64: dados.result.image })
   }
 
-  if (!respostaCloudflare.ok) {
-    const mensagem = mensagemDaCloudflare(dados)
-    console.error(
-      `Cloudflare AI respondeu HTTP ${respostaCloudflare.status} (${contentType || 'sem Content-Type'}).`,
-    )
-    return res.status(502).json({
-      erro: mensagem ?? `A Cloudflare recusou a geração (HTTP ${respostaCloudflare.status}).`,
-    })
-  }
-
-  if (!ehObjeto(dados) || !ehObjeto(dados.result) || typeof dados.result.image !== 'string') {
-    console.error(
-      `Cloudflare AI retornou formato inesperado (${contentType || 'sem Content-Type'}).`,
-    )
-    return res.status(502).json({
-      erro: 'A API de IA não retornou uma imagem válida.',
-    })
-  }
-
-  return res.status(200).json({ imagemBase64: dados.result.image })
+  return res.status(502).json({ erro: 'O serviço de geração de imagens excedeu o tempo limite.' })
 }
