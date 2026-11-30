@@ -41,10 +41,20 @@ export async function gerarImagemAi(
   params: GerarImagemAiParams,
 ): Promise<GerarImagemAiResultado> {
   try {
-    const { data, error } = await supabase.auth.getSession()
-    if (error) throw error
+    let accessToken: string | undefined
+    try {
+      const { data, error } = await supabase.auth.getSession()
+      if (error) throw error
+      accessToken = data.session?.access_token
+    } catch (erro) {
+      const detalhe = erro instanceof Error ? ` (${erro.message})` : ''
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro: `Não foi possível validar sua sessão no Supabase. Verifique a conexão e tente entrar novamente.${detalhe}`,
+      }
+    }
 
-    const accessToken = data.session?.access_token
     if (!accessToken) {
       return {
         sucesso: false,
@@ -58,21 +68,31 @@ export async function gerarImagemAi(
       params.usarIntegracaoFotografica ?? false,
     )
 
-    const resposta = await fetch('/api/ai/image', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt: promptFinal,
-        imagemBase64: params.imagemBase64,
-        canvasWidth: params.canvasWidth,
-        canvasHeight: params.canvasHeight,
-        usarIntegracaoFotografica: params.usarIntegracaoFotografica ?? false,
-      }),
-    })
+    let resposta: Response
+    try {
+      resposta = await fetch('/api/ai/image', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: promptFinal,
+          imagemBase64: params.imagemBase64,
+          canvasWidth: params.canvasWidth,
+          canvasHeight: params.canvasHeight,
+          usarIntegracaoFotografica: params.usarIntegracaoFotografica ?? false,
+        }),
+      })
+    } catch (erro) {
+      const detalhe = erro instanceof Error ? ` (${erro.message})` : ''
+      return {
+        sucesso: false,
+        imagemBase64: '',
+        erro: `Não foi possível conectar à API de geração (/api/ai/image). Verifique sua conexão e tente novamente.${detalhe}`,
+      }
+    }
 
     const textoResposta = await resposta.text()
     if (!textoResposta.trim()) {
