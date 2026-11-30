@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { getCanvasDimensionsFromFile } from '@/lib/canvasDimensions'
 import {
   getAllProjects,
   putProject,
@@ -222,6 +223,7 @@ export const useProjectsStore = create<ProjectsState>()(
       if (!ownerId) {
         throw new Error('Usuário não autenticado. Faça login para criar e sincronizar projetos.')
       }
+      const { width: canvasWidth, height: canvasHeight } = await getCanvasDimensionsFromFile(file)
       const id = crypto.randomUUID()
       const now = new Date().toISOString()
       const documentJson: DocumentJson = { version: 1, elements: [] }
@@ -246,8 +248,8 @@ export const useProjectsStore = create<ProjectsState>()(
         ownerId,
         name,
         originalImagePath,
-        canvasWidth: 1200,
-        canvasHeight: 800,
+        canvasWidth,
+        canvasHeight,
         documentJson,
         documentVersion: 1,
         createdAt: now,
@@ -259,7 +261,11 @@ export const useProjectsStore = create<ProjectsState>()(
       console.log('[ProjectsStore.createProject] Projeto criado:', { id, name, originalImagePath, syncStatus: 'pending' })
 
       await putProject(project)
-      await addSyncQueue({ type: 'create', projectId: id, payload: { name, originalImagePath } })
+      await addSyncQueue({
+        type: 'create',
+        projectId: id,
+        payload: { name, originalImagePath, canvasWidth, canvasHeight },
+      })
 
       const state = get()
       set({
@@ -299,7 +305,16 @@ export const useProjectsStore = create<ProjectsState>()(
         remoteVersion: null,
       }
       await putProject(copy)
-      await addSyncQueue({ type: 'create', projectId: newId, payload: { name: copy.name, originalImagePath: copy.originalImagePath } })
+      await addSyncQueue({
+        type: 'create',
+        projectId: newId,
+        payload: {
+          name: copy.name,
+          originalImagePath: copy.originalImagePath,
+          canvasWidth: copy.canvasWidth,
+          canvasHeight: copy.canvasHeight,
+        },
+      })
       set({ projects: [copy, ...state.projects] })
     },
 
@@ -409,10 +424,22 @@ export const useProjectsStore = create<ProjectsState>()(
         for (const item of queue) {
           try {
             if (item.type === 'create') {
-              const payload = item.payload as { name: string; originalImagePath: string | null }
+              const payload = item.payload as {
+                name: string
+                originalImagePath: string | null
+                canvasWidth?: number
+                canvasHeight?: number
+              }
               const { error } = await supabase
                 .from('projects')
-                .insert([{ id: item.projectId, owner_id: ownerId, name: payload.name, original_image_path: payload.originalImagePath }])
+                .insert([{
+                  id: item.projectId,
+                  owner_id: ownerId,
+                  name: payload.name,
+                  original_image_path: payload.originalImagePath,
+                  canvas_width: payload.canvasWidth ?? 1200,
+                  canvas_height: payload.canvasHeight ?? 800,
+                }])
               if (error) throw error
             } else if (item.type === 'update') {
               const payload = item.payload as {
