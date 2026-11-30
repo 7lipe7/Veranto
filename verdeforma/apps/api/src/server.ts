@@ -202,5 +202,5 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
 })
 
 app.listen(PORT, () => {
-  console.log(`API VerdeForma rodando em http://localhost:${PORT}`)
+  console.log(`API Veranto rodando em http://localhost:${PORT}`)
 })

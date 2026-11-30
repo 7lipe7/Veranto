@@ -1,6 +1,6 @@
-# VerdeForma — Mobile
+# Veranto — Mobile
 
-O VerdeForma foi portado para mobile usando **Capacitor**, transformando a PWA existente em apps nativos para **Android** e **iOS**.
+O Veranto foi portado para mobile usando **Capacitor**, transformando a PWA existente em apps nativos para **Android** e **iOS**.
 
 ---
 

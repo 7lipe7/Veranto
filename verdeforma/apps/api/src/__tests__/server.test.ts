@@ -39,7 +39,7 @@ afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()))
 })
 
-describe('API VerdeForma', () => {
+describe('API Veranto', () => {
   it('GET /health deve retornar 200 com { status: "ok" }', async () => {
     const resposta = await fetch(`${url}/health`)
     expect(resposta.status).toBe(200)

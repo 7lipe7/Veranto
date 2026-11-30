@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { useProjectsStore } from '@/store/projectsStore'
 import type { LocalProject } from '@/lib/idb'
 import { getPhoto } from '@/lib/idb'
+import { downloadProjectPhoto, getProjectPhoto } from '@/lib/projectPhoto'
 import { Image as ImageIcon } from 'lucide-react'
 import './ProjectCard.css'
 
@@ -114,6 +115,9 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
         if (isPublicUrl(imagePath)) {
           console.log(`${LOG_PREFIX} Carregando URL pública:`, imagePath, 'projeto:', project.id)
           if (cancelado || !mountedRef.current || requestId !== requestRef.current) return
+          void getProjectPhoto(project.id, imagePath).catch((err) => {
+            console.error(`${LOG_PREFIX} Erro ao armazenar foto para uso offline:`, err)
+          })
           revokeCurrent()
           definirEstado(imagePath, null, false)
           return
@@ -208,6 +212,7 @@ interface ProjectCardProps {
 
 function ProjectCard({ project, onOpen }: ProjectCardProps) {
   const { previewUrl, loading, error, handleImageError } = useProjectPreviewImage(project)
+  const [savingPhoto, setSavingPhoto] = useState(false)
 
   const { updateProjectName, duplicateProject, deleteProject } = useProjectsStore()
 
@@ -228,6 +233,18 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
     if (!window.confirm('Excluir este projeto? Essa ação não pode ser desfeita.')) return
     await deleteProject(project.id)
   }, [project.id, deleteProject])
+
+  const handleSavePhoto = useCallback(async () => {
+    setSavingPhoto(true)
+    try {
+      await downloadProjectPhoto(project)
+    } catch (err) {
+      console.error(`${LOG_PREFIX} Erro ao salvar foto:`, err)
+      window.alert(err instanceof Error ? err.message : 'Não foi possível salvar a foto.')
+    } finally {
+      setSavingPhoto(false)
+    }
+  }, [project])
 
   return (
     <div className="projectcard__card" onClick={() => onOpen(project.id)}>
@@ -268,13 +285,14 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
       </div>
       <div className="projectcard__actions">
         <button
-          className="projectcard__btn projectcard__btn--rename"
+          className="projectcard__btn projectcard__btn--save"
           onClick={(e) => {
             e.stopPropagation()
-            handleRename()
+            void handleSavePhoto()
           }}
+          disabled={savingPhoto}
         >
-          Renomear
+          {savingPhoto ? 'Salvando…' : 'Salvar foto'}
         </button>
         <button
           className="projectcard__btn projectcard__btn--duplicate"

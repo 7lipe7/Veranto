@@ -26,7 +26,7 @@ export function Register() {
   return (
     <div className="register__container">
       <h1 className="register__logo">Criar conta</h1>
-      <p className="register__subtitle">Preencha os dados para começar a usar o VerdeForma.</p>
+      <p className="register__subtitle">Preencha os dados para começar a usar o Veranto.</p>
 
       {error && (
         <div className="register__error">{error}</div>

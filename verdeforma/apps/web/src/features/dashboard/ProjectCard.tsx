@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { useProjectsStore } from '@/store/projectsStore'
 import type { LocalProject } from '@/lib/idb'
 import { getPhoto } from '@/lib/idb'
+import { downloadProjectPhoto, getProjectPhoto } from '@/lib/projectPhoto'
 import { Image as ImageIcon } from 'lucide-react'
 
 export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen: (id: string) => void }) {
   const [preview, setPreview] = useState<{ projectId: string; imagePath: string | null; url: string } | null>(null)
+  const [savingPhoto, setSavingPhoto] = useState(false)
   const previewUrl =
     preview?.projectId === project.id && preview.imagePath === project.originalImagePath
       ? preview.url
@@ -20,6 +22,9 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     async function loadPreview() {
       if (imagePath?.startsWith('http://') || imagePath?.startsWith('https://')) {
         setPreview({ projectId: project.id, imagePath, url: imagePath })
+        void getProjectPhoto(project.id, imagePath).catch((error) => {
+          console.error('Erro ao armazenar foto do projeto para uso offline:', error)
+        })
         return
       }
 
@@ -62,6 +67,18 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     await deleteProject(project.id)
   }
 
+  const handleSavePhoto = async () => {
+    setSavingPhoto(true)
+    try {
+      await downloadProjectPhoto(project)
+    } catch (error) {
+      console.error('Erro ao salvar foto do projeto:', error)
+      window.alert(error instanceof Error ? error.message : 'Não foi possível salvar a foto.')
+    } finally {
+      setSavingPhoto(false)
+    }
+  }
+
   return (
     <div
       onClick={() => onOpen(project.id)}
@@ -84,7 +101,7 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#fff', borderRadius: 6, fontSize: 13, color: '#374151', fontWeight: 600, cursor: 'pointer' }}>Renomear</button>
+        <button onClick={(e) => { e.stopPropagation(); void handleSavePhoto() }} disabled={savingPhoto} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#fff', borderRadius: 6, fontSize: 13, color: '#374151', fontWeight: 600, cursor: savingPhoto ? 'wait' : 'pointer' }}>{savingPhoto ? 'Salvando…' : 'Salvar foto'}</button>
         <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#f4f7f2', borderRadius: 6, fontSize: 13, color: '#2f6b3a', fontWeight: 600, cursor: 'pointer' }}>Duplicar</button>
         <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #b91c1c', background: '#dc2626', borderRadius: 6, fontSize: 13, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>Excluir</button>
       </div>

@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'app.verdeforma.verdeforma',
-  appName: 'VerdeForma',
+  appName: 'Veranto',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
