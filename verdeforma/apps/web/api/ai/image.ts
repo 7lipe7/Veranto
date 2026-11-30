@@ -6,7 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 const MODELO_FLUX = '@cf/black-forest-labs/flux-2-klein-4b'
 
 export const config = {
-  maxDuration: 120,
+  maxDuration: 60,
 }
 
 type ApiRequest = IncomingMessage & { body: unknown }
@@ -161,6 +161,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   for (let tentativa = 0; tentativa < 2; tentativa += 1) {
     let respostaCloudflare: Response
+    const sinalTimeout = AbortSignal.timeout(25_000)
     try {
       respostaCloudflare = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
@@ -168,9 +169,27 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           method: 'POST',
           headers: { Authorization: `Bearer ${apiToken}` },
           body: formulario,
+          signal: sinalTimeout,
         },
       )
-    } catch {
+    } catch (erro) {
+      const excedeuTempo =
+        sinalTimeout.aborted ||
+        (erro instanceof Error && ['AbortError', 'TimeoutError'].includes(erro.name))
+      if (excedeuTempo && tentativa === 0) {
+        console.warn('Cloudflare AI não respondeu a tempo; repetindo a geração uma vez.')
+        await new Promise((resolve) => setTimeout(resolve, 1000))
+        continue
+      }
+
+      if (excedeuTempo) {
+        console.error('Cloudflare AI não respondeu dentro do limite de 25 segundos.')
+        return res.status(504).json({
+          erro: 'O serviço de geração de imagens não respondeu a tempo. Tente novamente.',
+        })
+      }
+
+      console.error('Não foi possível conectar ao serviço de geração de imagens.')
       return res.status(502).json({
         erro: 'Não foi possível conectar ao serviço de geração de imagens.',
       })

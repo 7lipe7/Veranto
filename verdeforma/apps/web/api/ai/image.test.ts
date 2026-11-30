@@ -72,4 +72,49 @@ describe('POST /api/ai/image timeout handling', () => {
     expect(responseStatus).toBe(200)
     expect(responseData).toEqual([{ imagemBase64: 'generated-image' }])
   })
+
+  it('retries once when the Cloudflare connection times out', async () => {
+    const timeout = new Error('request timed out')
+    timeout.name = 'TimeoutError'
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(timeout)
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ result: { image: 'generated-image' } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const req = {
+      method: 'POST',
+      headers: { authorization: 'Bearer test-session' },
+      body: {
+        prompt: 'jardim',
+        imagemBase64: 'iVBORw0KGgo=',
+        canvasWidth: 512,
+        canvasHeight: 512,
+      },
+    }
+    const responseData: unknown[] = []
+    let responseStatus = 0
+    const res = {
+      status(status: number) {
+        responseStatus = status
+        return this
+      },
+      json(data: unknown) {
+        responseData.push(data)
+        return this
+      },
+      setHeader: vi.fn(),
+    }
+
+    await handler(req as never, res as never)
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(responseStatus).toBe(200)
+    expect(responseData).toEqual([{ imagemBase64: 'generated-image' }])
+  })
 })

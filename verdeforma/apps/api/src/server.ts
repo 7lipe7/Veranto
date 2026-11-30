@@ -152,6 +152,7 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
 
   for (let tentativa = 0; tentativa < 2; tentativa += 1) {
     let respostaCloudflare: Response
+    const sinalTimeout = AbortSignal.timeout(25_000)
     try {
       respostaCloudflare = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
@@ -161,10 +162,29 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
             Authorization: `Bearer ${apiToken}`,
           },
           body: formulario,
+          signal: sinalTimeout,
         },
       )
-    } catch {
-      res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
+    } catch (erro) {
+        const excedeuTempo =
+          sinalTimeout.aborted ||
+          (erro instanceof Error && ['AbortError', 'TimeoutError'].includes(erro.name))
+        if (excedeuTempo && tentativa === 0) {
+          console.warn('Cloudflare AI não respondeu a tempo; repetindo a geração uma vez.')
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+          continue
+        }
+
+        if (excedeuTempo) {
+          console.error('Cloudflare AI não respondeu dentro do limite de 25 segundos.')
+          res.status(504).json({
+            erro: 'O serviço de geração de imagens não respondeu a tempo. Tente novamente.',
+          })
+          return
+        }
+
+        console.error('Não foi possível conectar ao serviço de geração de imagens.')
+        res.status(502).json({ erro: 'Não foi possível conectar ao serviço de geração de imagens.' })
       return
     }
 
@@ -188,8 +208,13 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
         continue
       }
 
+      console.error(
+        `Cloudflare AI respondeu HTTP ${respostaCloudflare.status} (${contentType || 'sem Content-Type'}).`,
+      )
       res.status(502).json({
-        erro: mensagemDaCloudflare(dados) ?? 'Erro ao gerar imagem com IA.',
+        erro:
+          mensagemDaCloudflare(dados) ??
+          `Erro ao gerar imagem com IA (Cloudflare HTTP ${respostaCloudflare.status}).`,
       })
       return
     }
