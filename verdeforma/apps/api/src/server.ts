@@ -135,24 +135,27 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
     return
   }
 
-  const escalaSaida = 1024 / Math.max(canvasWidth, canvasHeight)
-  const ajustarDimensao = (valor: number) =>
-    Math.min(1920, Math.max(256, Math.round((valor * escalaSaida) / 16) * 16))
-  const formulario = new FormData()
-  formulario.set('prompt', typeof prompt === 'string' ? prompt.trim() : '')
-  formulario.set('width', String(ajustarDimensao(canvasWidth)))
-  formulario.set('height', String(ajustarDimensao(canvasHeight)))
   const contentType = ehJpeg ? 'image/jpeg' : 'image/png'
   const nomeArquivo = ehJpeg ? 'projeto.jpg' : 'projeto.png'
-  formulario.set(
-    'input_image_0',
-    new Blob([new Uint8Array(imagemBytes)], { type: contentType }),
-    nomeArquivo,
-  )
+  const criarFormulario = (ladoMaiorSaida: number) => {
+    const escalaSaida = ladoMaiorSaida / Math.max(canvasWidth, canvasHeight)
+    const ajustarDimensao = (valor: number) =>
+      Math.min(1920, Math.max(256, Math.round((valor * escalaSaida) / 16) * 16))
+    const formulario = new FormData()
+    formulario.set('prompt', typeof prompt === 'string' ? prompt.trim() : '')
+    formulario.set('width', String(ajustarDimensao(canvasWidth)))
+    formulario.set('height', String(ajustarDimensao(canvasHeight)))
+    formulario.set(
+      'input_image_0',
+      new Blob([new Uint8Array(imagemBytes)], { type: contentType }),
+      nomeArquivo,
+    )
+    return formulario
+  }
 
   for (let tentativa = 0; tentativa < 2; tentativa += 1) {
     let respostaCloudflare: Response
-    const sinalTimeout = AbortSignal.timeout(25_000)
+    const sinalTimeout = AbortSignal.timeout(tentativa === 0 ? 30_000 : 24_000)
     try {
       respostaCloudflare = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODELO_FLUX}`,
@@ -161,7 +164,7 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
           headers: {
             Authorization: `Bearer ${apiToken}`,
           },
-          body: formulario,
+          body: criarFormulario(tentativa === 0 ? 1024 : 768),
           signal: sinalTimeout,
         },
       )
@@ -176,9 +179,12 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
         }
 
         if (excedeuTempo) {
-          console.error('Cloudflare AI não respondeu dentro do limite de 25 segundos.')
+          console.error(
+            `Cloudflare AI não respondeu em ${tentativa === 0 ? 30 : 24} segundos.`,
+          )
           res.status(504).json({
-            erro: 'O serviço de geração de imagens não respondeu a tempo. Tente novamente.',
+            erro:
+              'A Cloudflare não conseguiu gerar a imagem em até 55 segundos, mesmo reduzindo a resolução. Tente novamente mais tarde.',
           })
           return
         }
@@ -203,7 +209,9 @@ app.post('/api/ai/image', authMiddleware, async (req, res) => {
         tentativa === 0 &&
         (respostaCloudflare.status === 408 || ehTimeoutDaCloudflare(dados))
       ) {
-        console.warn('Cloudflare AI excedeu o tempo limite; repetindo a geração uma vez.')
+        console.warn(
+          'Cloudflare AI excedeu o tempo limite; repetindo uma vez com resolução reduzida.',
+        )
         await new Promise((resolve) => setTimeout(resolve, 1000))
         continue
       }

@@ -69,6 +69,11 @@ describe('POST /api/ai/image timeout handling', () => {
     await handler(req as never, res as never)
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toMatchObject({
+      get: expect.any(Function),
+    })
+    expect(fetchMock.mock.calls[0]?.[1]?.body.get('width')).toBe('1024')
+    expect(fetchMock.mock.calls[1]?.[1]?.body.get('width')).toBe('768')
     expect(responseStatus).toBe(200)
     expect(responseData).toEqual([{ imagemBase64: 'generated-image' }])
   })
