@@ -35,7 +35,12 @@ export function Login() {
       setResetMessage('Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.')
       setResetEmail('')
     } catch (err: any) {
-      setError(err.message || 'Erro ao solicitar redefinição de senha.')
+      const msg = err.message || ''
+      if (msg.includes('rate limit') || msg.includes('too many') || msg.includes('exceeded')) {
+        setError('Você solicitou muitas redefinições de senha recentemente. Aguarde alguns minutos e tente novamente.')
+      } else {
+        setError(msg || 'Erro ao solicitar redefinição de senha.')
+      }
     }
   }
 
