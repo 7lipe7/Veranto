@@ -15,7 +15,8 @@
 .editor-menu__barra--mobile {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
-  left: 85%;
+  left: 12px;
+  right: 12px;
   width: auto;
   height: auto;
   flex-basis: auto;
@@ -24,6 +25,8 @@
   overflow: visible;
   background: transparent;
   z-index: 30;
+  display: flex;
+  justify-content: center;
 }
 
 .editor-menu__cabecalho,
@@ -346,4 +349,21 @@
 .editor-menu__barra--mobile .editor-menu__abrir {
   width: auto;
   margin: 0;
+  padding: 8px;
+}
+
+.editor-menu__acoes-mobile {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.editor-menu__acoes-mobile .editor-menu__botao {
+  padding: 8px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  min-width: auto;
+ 
 }

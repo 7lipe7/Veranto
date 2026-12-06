@@ -156,6 +156,7 @@ export function MenuEditor({
               <button className="editor-menu__botao editor-menu__botao--primario" onClick={aoAdicionar}>
                 <Plus size={16} /> Adicionar elemento
               </button>
+              
               <button
                 className={`editor-menu__icone${catalogoAberto ? ' editor-menu__icone--ativo' : ''}`}
                 onClick={aoAlternarCatalogo}
@@ -192,9 +193,15 @@ export function MenuEditor({
             </button>
           </>
         ) : (
-          <button className="editor-menu__botao editor-menu__botao--primario editor-menu__abrir" onClick={aoAbrirMenu} title="Menu / Elementos" aria-label="Abrir menu e elementos">
-            <Plus size={18} />
-          </button>
+          <div className="editor-menu__acoes-mobile">
+            <button className="editor-menu__botao editor-menu__botao--primario editor-menu__abrir" onClick={aoAbrirMenu} title="Menu / Elementos" aria-label="Abrir menu e elementos">
+              <Plus size={18} />
+            </button>
+            <button className="editor-menu__botao editor-menu__botao--secundario" onClick={aoGerarImagemIA} title="Gerar cenário com IA" aria-label="Gerar cenário com IA">
+              <Zap size={16} />
+              <span>Gerar cenário com IA</span>
+            </button>
+          </div>
         )}
       </aside>
 
