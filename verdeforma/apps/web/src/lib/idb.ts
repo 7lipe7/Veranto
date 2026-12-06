@@ -109,3 +109,10 @@ export async function getPhoto(projectId: string): Promise<{ blob: Blob; content
   const photo = await db.get('photos', projectId)
   return photo ?? null
 }
+
+export async function clearDatabase(): Promise<void> {
+  const db = await getDb()
+  await db.clear('projects')
+  await db.clear('syncQueue')
+  await db.clear('photos')
+}

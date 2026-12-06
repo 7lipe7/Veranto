@@ -157,9 +157,16 @@ export const useProjectsStore = create<ProjectsState>()(
           }
         }
 
-        // 2. Carrega do IndexedDB (local)
-        const localProjects = await getAllProjects()
-        const syncQueue = await getSyncQueue()
+        // 2. Carrega do IndexedDB (local) — apenas projetos do usuário logado
+        const allLocalProjects = await getAllProjects()
+        const localProjects = allLocalProjects.filter((p) => p.ownerId === ownerId)
+        const syncQueue = (await getSyncQueue()).filter(
+          (item) => {
+            // Filtra itens de sync apenas do usuário logado (verifica se o projeto pertence a ele)
+            const proj = allLocalProjects.find((p) => p.id === item.projectId)
+            return !proj || proj.ownerId === ownerId
+          },
+        )
 
         // 3. Preserva cópias locais enquanto houver alterações na fila de sync.
         const merged: LocalProject[] = []
@@ -386,8 +393,9 @@ export const useProjectsStore = create<ProjectsState>()(
 
       set({ sync: { synced: false, pending: true, error: null } })
       try {
-        // 1. Faz upload de fotos pendentes (projetos com caminho local://photos/)
-        const projects = await getAllProjects()
+        // 1. Faz upload de fotos pendentes (projetos com caminho local://photos/) — apenas do usuário logado
+        const allProjects = await getAllProjects()
+        const projects = allProjects.filter((p) => p.ownerId === ownerId)
         for (const project of projects) {
           if (project.originalImagePath?.startsWith('local://photos/')) {
             const chaveFoto = project.originalImagePath.slice('local://photos/'.length)

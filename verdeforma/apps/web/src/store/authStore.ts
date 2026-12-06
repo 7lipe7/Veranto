@@ -63,6 +63,13 @@ export const useAuthStore = create<AuthState>()(
       signOut: async () => {
         await supabase.auth.signOut()
         set({ user: null })
+        // Limpa dados locais (IndexedDB) para não vazar para o próximo usuário no mesmo dispositivo
+        try {
+          const { clearDatabase } = await import('@/lib/idb')
+          await clearDatabase()
+        } catch (err) {
+          console.error('Erro ao limpar banco local no logout:', err)
+        }
       },
 
       resetPassword: async (email) => {
