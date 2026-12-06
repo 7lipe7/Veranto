@@ -4,6 +4,7 @@ import type { LocalProject } from '@/lib/idb'
 import { getPhoto } from '@/lib/idb'
 import { downloadProjectPhoto, getProjectPhoto } from '@/lib/projectPhoto'
 import { Image as ImageIcon } from 'lucide-react'
+import './ProjectCard.css'
 
 export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen: (id: string) => void }) {
   const [preview, setPreview] = useState<{ projectId: string; imagePath: string | null; url: string } | null>(null)
@@ -80,30 +81,50 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
   }
 
   return (
-    <div
-      onClick={() => onOpen(project.id)}
-      style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 16, border: '1px solid #e5e4e7', borderRadius: 12, background: '#fff' }}
-    >
-      <div style={{ position: 'relative', width: '100%', height: 150, borderRadius: 8, overflow: 'hidden', background: '#e5e4e7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div className="project-card" onClick={() => onOpen(project.id)}>
+      <div className="project-card__image">
         {previewUrl ? (
-          <img src={previewUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt={`Prévia de ${project.name}`} />
+          <img src={previewUrl} alt={`Prévia de ${project.name}`} />
         ) : (
-          <ImageIcon width={42} height={42} style={{ opacity: 0.3 }} />
+          <ImageIcon className="project-card__placeholder" width={42} height={42} />
         )}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 16, fontWeight: 600, color: '#08060d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.name}</div>
-          <button onClick={(e) => { e.stopPropagation(); handleRename() }} style={{ padding: 6, background: '#f4f3ec', border: '1px solid #e5e4e7', borderRadius: 6, cursor: 'pointer', color: '#4b5563', lineHeight: 1 }} title="Renomear" aria-label={`Renomear ${project.name}`}>✎</button>
+      <div className="project-card__details">
+        <div className="project-card__header">
+          <div className="project-card__name">{project.name}</div>
+          <button
+            className="project-card__rename-btn"
+            onClick={(e) => { e.stopPropagation(); handleRename() }}
+            title="Renomear"
+            aria-label={`Renomear ${project.name}`}
+          >
+            ✎
+          </button>
         </div>
-        <div style={{ fontSize: 12, color: '#6b6375' }}>
+        <div className="project-card__date">
           Última edição: {new Date(project.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button onClick={(e) => { e.stopPropagation(); void handleSavePhoto() }} disabled={savingPhoto} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#fff', borderRadius: 6, fontSize: 13, color: '#374151', fontWeight: 600, cursor: savingPhoto ? 'wait' : 'pointer' }}>{savingPhoto ? 'Salvando…' : 'Salvar foto'}</button>
-        <button onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }} style={{ flex: 1, padding: 8, border: '1px solid #d1d5db', background: '#f4f7f2', borderRadius: 6, fontSize: 13, color: '#2f6b3a', fontWeight: 600, cursor: 'pointer' }}>Duplicar</button>
-        <button onClick={(e) => { e.stopPropagation(); handleDelete() }} style={{ flex: 1, padding: 8, border: '1px solid #b91c1c', background: '#dc2626', borderRadius: 6, fontSize: 13, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>Excluir</button>
+      <div className="project-card__actions">
+        <button
+          className="project-card__save-photo-btn"
+          onClick={(e) => { e.stopPropagation(); void handleSavePhoto() }}
+          disabled={savingPhoto}
+        >
+          {savingPhoto ? 'Salvando…' : 'Salvar foto'}
+        </button>
+        <button
+          className="project-card__duplicate-btn"
+          onClick={(e) => { e.stopPropagation(); duplicateProject(project.id) }}
+        >
+          Duplicar
+        </button>
+        <button
+          className="project-card__delete-btn"
+          onClick={(e) => { e.stopPropagation(); handleDelete() }}
+        >
+          Excluir
+        </button>
       </div>
     </div>
   )
