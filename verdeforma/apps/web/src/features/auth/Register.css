@@ -50,7 +50,7 @@ body{
 .register__label {
   font-weight: 600;
   font-size: 14px;
-  color: #08060d;
+  color: #000000;
 }
 
 .register__input {
@@ -60,7 +60,8 @@ body{
   border: 1px solid #e5e4e7;
   box-sizing: border-box;
   font-size: 14px;
-  background: #fff;
+  background: #ffffff;
+  color: #000000;
 }
 
 .register__input:focus {
