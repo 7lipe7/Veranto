@@ -63,11 +63,14 @@ body {
 }
 
 #root {
+
   width: 100%;
-  height: 100%;
+  height: 10%;
   min-height: 100vh;
   margin: 0;
   text-align: left;
+  border: none;
+  outline: none;
   border-inline: none;
   display: flex;
   flex-direction: column;
