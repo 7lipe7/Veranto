@@ -364,6 +364,6 @@
   padding: 8px 10px;
   font-size: 13px;
   white-space: nowrap;
-  min-width: auto;
+  width: auto;
  
 }
