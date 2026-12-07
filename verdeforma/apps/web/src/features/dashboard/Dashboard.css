@@ -45,7 +45,9 @@
 .dashboard__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6vh;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .dashboard__sync-button {
