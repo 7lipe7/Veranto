@@ -151,7 +151,7 @@ body {
 
 @media (max-width: 480px) {
   #root {
-    padding: 16px;
+    padding: 0px;
   }
 
   .login__container {
