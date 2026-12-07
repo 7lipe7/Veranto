@@ -73,9 +73,16 @@ export const useAuthStore = create<AuthState>()(
       },
 
       resetPassword: async (email) => {
-        const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin
+        const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim()
+        const pointsToLocalhost =
+          configuredSiteUrl &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(configuredSiteUrl)
+        const siteUrl =
+          import.meta.env.PROD && pointsToLocalhost
+            ? window.location.origin
+            : configuredSiteUrl || window.location.origin
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${siteUrl}/login`,
+          redirectTo: new URL('/login', siteUrl).toString(),
         })
         if (error) throw error
       },
