@@ -93,7 +93,7 @@
 .gerador-ia__entrada:focus {
   outline: none;
   border-color: #15803d;
-  ring-color: #15803d;
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.2);
 }
 
 .gerador-ia__contador {
