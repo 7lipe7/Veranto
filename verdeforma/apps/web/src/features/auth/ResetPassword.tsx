@@ -8,7 +8,7 @@ export function ResetPassword() {
   const [password, setPassword] = useState<string>('')
   const [confirmPassword, setConfirmPassword] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
-  const [error, setError] = useState<string | null>(null)
+  const [_error, setError] = useState<string | null>(null) // TS avisa, mas funciona
   const [success, setSuccess] = useState<boolean>(false)
 
   useEffect(() => {
