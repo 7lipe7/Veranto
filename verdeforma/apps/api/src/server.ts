@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import rateLimit from 'express-rate-limit'
 import { authMiddleware } from './middleware/auth.js'
 
 const PORT = process.env.PORT ?? 3001
@@ -9,6 +10,17 @@ const MODELO_FLUX = '@cf/black-forest-labs/flux-2-klein-4b'
 const app = express()
 app.use(cors())
 app.use(express.json({ limit: '7mb' }))
+
+// Rate limiter global: 100 requests por IP a cada 15 minutos
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: { erro: 'Muitas requisições; tente novamente em 15 minutos.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+app.use(globalLimiter) // Aplica a todas as rotas
 
 // Cabeçalhos de segurança aplicados a todas as respostas da API.
 // Reduz a superfície de ataque (clickjacking, MIME-sniffing, referrer leakage,
@@ -74,7 +86,15 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.post('/api/ai/image', authMiddleware, async (req, res) => {
+app.post('/api/ai/image', authMiddleware, rateLimit({
+  windowMs: 60 * 1000,
+  max: 3,
+  message: {
+    erro: 'Limite excedido: máximo 3 requisições de geração de imagem por minuto. Aguarde e tente novamente.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+}), async (req, res) => {
   const corpo: unknown = req.body
   if (
     typeof corpo !== 'object' ||
