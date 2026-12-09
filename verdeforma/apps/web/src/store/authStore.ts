@@ -82,7 +82,7 @@ export const useAuthStore = create<AuthState>()(
             ? window.location.origin
             : configuredSiteUrl || window.location.origin
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: new URL('/login', siteUrl).toString(),
+          redirectTo: new URL('/reset-password', siteUrl).toString(),
         })
         if (error) throw error
       },

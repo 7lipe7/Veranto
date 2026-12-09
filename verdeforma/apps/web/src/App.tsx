@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { Login } from '@/features/auth/Login'
 import { Register } from '@/features/auth/Register'
+import { ResetPassword } from '@/features/auth/ResetPassword'
 import { Profile } from '@/features/auth/Profile'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { NewProject } from '@/features/project/NewProject'
@@ -25,6 +26,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/projects/new" element={<ProtectedRoute><NewProject /></ProtectedRoute>} />
