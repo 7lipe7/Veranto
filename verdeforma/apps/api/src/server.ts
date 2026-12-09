@@ -10,6 +10,25 @@ const app = express()
 app.use(cors())
 app.use(express.json({ limit: '7mb' }))
 
+// Cabeçalhos de segurança aplicados a todas as respostas da API.
+// Reduz a superfície de ataque (clickjacking, MIME-sniffing, referrer leakage,
+// execução de conteúdo não intencional e acesso a APIs do navegador).
+app.use((_req, res, next) => {
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader(
+    'Permissions-Policy',
+    'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
+  )
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';",
+  )
+  res.setHeader('X-Frame-Options', 'DENY')
+  next()
+})
+
 function mensagemDaCloudflare(dados: unknown): string | undefined {
   if (typeof dados !== 'object' || dados === null) return undefined
 
