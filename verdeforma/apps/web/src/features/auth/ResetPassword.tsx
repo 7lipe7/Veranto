@@ -3,29 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import './ResetPassword.css'
 
-type ResetPasswordState = {
-  password: string
-  confirmPassword: string
-  loading: boolean
-  error: string | null
-  success: boolean
-}
-
 export function ResetPassword() {
   const navigate = useNavigate()
-  const [state, setState] = useState<ResetPasswordState>({
-    password: '',
-    confirmPassword: '',
-    loading: false,
-    error: null,
-    success: false,
-  })
-
-  const { password, setPassword } = state
-  const { confirmPassword, setConfirmPassword } = state
-  const { loading, setLoading } = state
-  const { error, setError } = state
-  const { success, setSuccess } = state
+  const [password, setPassword] = useState<string>('')
+  const [confirmPassword, setConfirmPassword] = useState<string>('')
+  const [loading, setLoading] = useState<boolean>(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<boolean>(false)
 
   useEffect(() => {
     // O Supabase redireciona para esta página com os tokens de recuperação na URL
@@ -69,8 +53,8 @@ export function ResetPassword() {
 
     setLoading(true)
     try {
-      const { error } = await supabase.auth.updateUser({ password })
-      if (error) throw error
+      const { error: supabaseError } = await supabase.auth.updateUser({ password })
+      if (supabaseError) throw supabaseError
       setSuccess(true)
       setTimeout(() => {
         navigate('/login', { replace: true })
