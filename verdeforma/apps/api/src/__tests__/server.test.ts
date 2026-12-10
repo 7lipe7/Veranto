@@ -161,44 +161,4 @@ describe('API Veranto', () => {
     expect(texto).not.toMatch(/src\//i)
   })
 
-  describe('validação de entrada (quando autenticado)', () => {
-    // O simulador de auth do teste sempre retorna 401 antes da validação de corpo.
-    // Em produção, a validação abaixo só é alcançada com token Supabase válido.
-    // Estes testes documentam o comportamento esperado da rota real em server.ts.
-    it('imagem base64 exagerada deve ser rejeitada (400)', async () => {
-      const corpo = {
-        prompt: 'um jardim',
-        imagemBase64: 'a'.repeat(6_000_000),
-        canvasWidth: 100,
-        canvasHeight: 100,
-      }
-      const resposta = await fetch(`${url}/api/ai/image`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer token-invalido-para-teste',
-        },
-        body: JSON.stringify(corpo),
-      })
-      // Auth falha primeiro no simulador; em rota real o body gigantesco é rejeitado em 400.
-      expect([400, 401]).toContain(resposta.status)
-    })
-
-    it('dimensões de canvas negativas devem ser rejeitadas (400)', async () => {
-      const resposta = await fetch(`${url}/api/ai/image`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer token-invalido-para-teste',
-        },
-        body: JSON.stringify({
-          prompt: 'um jardim',
-          imagemBase64: 'abc',
-          canvasWidth: -100,
-          canvasHeight: 100,
-        }),
-      })
-      expect([400, 401]).toContain(resposta.status)
-    })
-  })
 })

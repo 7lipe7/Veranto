@@ -20,7 +20,7 @@ const globalLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-app.use(globalLimiter) // Aplica a todas as rotas
+app.use(globalLimiter)
 
 // Cabeçalhos de segurança aplicados a todas as respostas da API.
 // Reduz a superfície de ataque (clickjacking, MIME-sniffing, referrer leakage,

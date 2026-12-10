@@ -22,10 +22,6 @@ interface AuthState {
   rateLimitUntil: number | null
 }
 
-// Removido o persist com localStorage — a sessão ficará sob responsabil do Supabase client.
-// O Supabase, por padrão, armazena o token em cookies HttpOnly no navegador quando o projeto
-// tem "Cookie" habilitado nas configurações. Isso é mais seguro que localStorage.
-// Para usar cookies: vá no Supabase Dashboard > Authentication > Configuration > Cookie e habilite.
 export const useAuthStore = create<AuthState>()(
   (set) => ({
     user: null,
@@ -63,8 +59,6 @@ export const useAuthStore = create<AuthState>()(
         },
       })
       if (error) throw error
-      // Se o seu projeto Supabase estiver com "Email Confirmations" ligado,
-      // o usuário recebe um e-mail para confirmar antes de fazer login.
     },
 
     signOut: async () => {
@@ -92,7 +86,6 @@ export const useAuthStore = create<AuthState>()(
         redirectTo: new URL('/reset-password', siteUrl).toString(),
       })
       if (error) {
-        // Rate limit do Supabase: muitos e-mails para o mesmo usuário ou limite global do projeto
         if (error.message?.includes('rate limit') || error.message?.includes('too many')) {
           set({ rateLimitError: true, rateLimitUntil: Date.now() + 120_000 })
         }

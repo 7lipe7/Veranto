@@ -13,7 +13,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    storage: sessionStorage, // Usa sessionStorage em vez de localStorage para maior segurança
+    storage: sessionStorage,
   },
 })
 
