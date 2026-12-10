@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 
@@ -23,100 +22,98 @@ interface AuthState {
   rateLimitUntil: number | null
 }
 
+// Removido o persist com localStorage — a sessão ficará sob responsabil do Supabase client.
+// O Supabase, por padrão, armazena o token em cookies HttpOnly no navegador quando o projeto
+// tem "Cookie" habilitado nas configurações. Isso é mais seguro que localStorage.
+// Para usar cookies: vá no Supabase Dashboard > Authentication > Configuration > Cookie e habilite.
 export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      loading: true,
-      rateLimitError: false,
-      rateLimitUntil: null,
+  (set) => ({
+    user: null,
+    loading: true,
+    rateLimitError: false,
+    rateLimitUntil: null,
 
-      setUser: (user) => set({ user }),
-      setLoading: (loading) => set({ loading }),
+    setUser: (user) => set({ user }),
 
-      signIn: async (email, password) => {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        })
-        if (error) throw error
-        if (data.user) {
-          set({
-            user: {
-              id: data.user.id,
-              email: data.user.email ?? null,
-              name: (data.user.user_metadata?.name as string | null) ?? null,
-            },
-          })
-        }
-      },
+    setLoading: (loading) => set({ loading }),
 
-      signUp: async (email, password, name) => {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { name },
+    signIn: async (email, password) => {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+      if (error) throw error
+      if (data.user) {
+        set({
+          user: {
+            id: data.user.id,
+            email: data.user.email ?? null,
+            name: (data.user.user_metadata?.name as string | null) ?? null,
           },
         })
-        if (error) throw error
-        // Se o seu projeto Supabase estiver com "Email Confirmations" ligado,
-        // o usuário recebe um e-mail para confirmar antes de fazer login.
-      },
+      }
+    },
 
-      signOut: async () => {
-        await supabase.auth.signOut()
-        set({ user: null })
-        // Limpa dados locais (IndexedDB) para não vazar para o próximo usuário no mesmo dispositivo
-        try {
-          const { clearDatabase } = await import('@/lib/idb')
-          await clearDatabase()
-        } catch (err) {
-          console.error('Erro ao limpar banco local no logout:', err)
+    signUp: async (email, password, name) => {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name },
+        },
+      })
+      if (error) throw error
+      // Se o seu projeto Supabase estiver com "Email Confirmations" ligado,
+      // o usuário recebe um e-mail para confirmar antes de fazer login.
+    },
+
+    signOut: async () => {
+      await supabase.auth.signOut()
+      set({ user: null })
+      // Limpa dados locais (IndexedDB) para não vazar para o próximo usuário no mesmo dispositivo
+      try {
+        const { clearDatabase } = await import('@/lib/idb')
+        await clearDatabase()
+      } catch (err) {
+        console.error('Erro ao limpar banco local no logout:', err)
+      }
+    },
+
+    resetPassword: async (email) => {
+      const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim()
+      const pointsToLocalhost =
+        configuredSiteUrl &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(configuredSiteUrl)
+      const siteUrl =
+        import.meta.env.PROD && pointsToLocalhost
+          ? window.location.origin
+          : configuredSiteUrl || window.location.origin
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL('/reset-password', siteUrl).toString(),
+      })
+      if (error) {
+        // Rate limit do Supabase: muitos e-mails para o mesmo usuário ou limite global do projeto
+        if (error.message?.includes('rate limit') || error.message?.includes('too many')) {
+          set({ rateLimitError: true, rateLimitUntil: Date.now() + 120_000 })
         }
-      },
+        throw error
+      }
+    },
 
-      resetPassword: async (email) => {
-        const configuredSiteUrl = import.meta.env.VITE_SITE_URL?.trim()
-        const pointsToLocalhost =
-          configuredSiteUrl &&
-          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(configuredSiteUrl)
-        const siteUrl =
-          import.meta.env.PROD && pointsToLocalhost
-            ? window.location.origin
-            : configuredSiteUrl || window.location.origin
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: new URL('/reset-password', siteUrl).toString(),
+    restoreSession: async () => {
+      const { data: sessionData } = await supabase.auth.getSession()
+      if (sessionData.session?.user) {
+        set({
+          user: {
+            id: sessionData.session.user.id,
+            email: sessionData.session.user.email ?? null,
+            name: (sessionData.session.user.user_metadata?.name as string | null) ?? null,
+          },
         })
-        if (error) {
-          // Rate limit do Supabase: muitos e-mails para o mesmo usuário ou limite global do projeto
-          if (error.message?.includes('rate limit') || error.message?.includes('too many')) {
-            set({ rateLimitError: true, rateLimitUntil: Date.now() + 120_000 })
-          }
-          throw error
-        }
-      },
-
-      restoreSession: async () => {
-        const { data: sessionData } = await supabase.auth.getSession()
-        if (sessionData.session?.user) {
-          set({
-            user: {
-              id: sessionData.session.user.id,
-              email: sessionData.session.user.email ?? null,
-              name: (sessionData.session.user.user_metadata?.name as string | null) ?? null,
-            },
-          })
-        }
-        set({ loading: false })
-      },
-    }),
-    {
-      name: 'verdeforma-auth',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ user: state.user }),
-    }
-  )
+      }
+      set({ loading: false })
+    },
+  })
 )
 
 export function listenToAuthChanges() {
