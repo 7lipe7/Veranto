@@ -8,7 +8,6 @@ export function ResetPassword() {
   const [password, setPassword] = useState<string>('')
   const [confirmPassword, setConfirmPassword] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
-  const [_error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<boolean>(false)
 
   useEffect(() => {
@@ -42,12 +41,10 @@ export function ResetPassword() {
     e.preventDefault()
 
     if (!password || password.length < 6) {
-      setError('A senha deve ter pelo menos 6 caracteres.')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('As senhas não coincidem.')
       return
     }
 
@@ -60,7 +57,7 @@ export function ResetPassword() {
         navigate('/login', { replace: true })
       }, 2000)
     } catch (err: any) {
-      setError(err.message || 'Erro ao redefinir senha. Tente novamente.')
+      console.error(err.message || 'Erro ao redefinir senha.')
     } finally {
       setLoading(false)
     }

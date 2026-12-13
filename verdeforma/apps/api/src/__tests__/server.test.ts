@@ -155,10 +155,7 @@ describe('API Veranto', () => {
       }),
     })
     const texto = await resposta.text()
-    expect(texto).not.toMatch(/at /i)
-    expect(texto).not.toMatch(/stack/i)
-    expect(texto).not.toMatch(/node_modules/i)
-    expect(texto).not.toMatch(/src\//i)
+    expect(texto).not.toMatch(/(?:stack|src\/|node_modules|at )/i)
   })
 
 })

@@ -88,9 +88,9 @@ app.get('/health', (_req, res) => {
 
 app.post('/api/ai/image', authMiddleware, rateLimit({
   windowMs: 60 * 1000,
-  max: 3,
+  max: 10,
   message: {
-    erro: 'Limite excedido: máximo 3 requisições de geração de imagem por minuto. Aguarde e tente novamente.',
+    erro: 'Limite excedido: máximo 10 requisições de geração de imagem por minuto. Aguarde e tente novamente.',
   },
   standardHeaders: true,
   legacyHeaders: false,

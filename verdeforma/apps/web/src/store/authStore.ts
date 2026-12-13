@@ -18,16 +18,12 @@ interface AuthState {
   signOut: () => Promise<void>
   restoreSession: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
-  rateLimitError: boolean
-  rateLimitUntil: number | null
 }
 
 export const useAuthStore = create<AuthState>()(
   (set) => ({
     user: null,
     loading: true,
-    rateLimitError: false,
-    rateLimitUntil: null,
 
     setUser: (user) => set({ user }),
 
@@ -85,12 +81,7 @@ export const useAuthStore = create<AuthState>()(
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: new URL('/reset-password', siteUrl).toString(),
       })
-      if (error) {
-        if (error.message?.includes('rate limit') || error.message?.includes('too many')) {
-          set({ rateLimitError: true, rateLimitUntil: Date.now() + 120_000 })
-        }
-        throw error
-      }
+      if (error) throw error
     },
 
     restoreSession: async () => {
