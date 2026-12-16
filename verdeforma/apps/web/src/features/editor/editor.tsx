@@ -94,12 +94,27 @@ export function Editor() {
     }
 
     const resolverImagemFundo = async () => {
+      if (
+        imagemFundo.startsWith('data:image/') ||
+        imagemFundo.startsWith('blob:')
+      ) {
+        if (!cancelado) setImagemFundoResolvida(imagemFundo)
+        return
+      }
+
       if (imagemFundo.startsWith('local://photos/')) {
         const chaveFoto = imagemFundo.slice('local://photos/'.length)
         const foto = await getPhoto(chaveFoto)
         if (!foto) throw new Error('A imagem local do projeto não foi encontrada.')
         urlTemporaria = URL.createObjectURL(foto.blob)
         if (!cancelado) setImagemFundoResolvida(urlTemporaria)
+        return
+      }
+
+      if (imagemFundo.startsWith('http://') || imagemFundo.startsWith('https://')) {
+        const url = await obterUrlFotoProjeto(imagemFundo)
+        if (!url) throw new Error('Não foi possível gerar uma URL para a foto do projeto.')
+        if (!cancelado) setImagemFundoResolvida(url)
         return
       }
 
