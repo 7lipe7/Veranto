@@ -58,7 +58,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   const referenciaVisor = useRef<HTMLDivElement>(null)
   const cacheImagens = useRef<Record<string, HTMLImageElement>>({})
   const inicioMovimento = useRef<InicioMovimento | null>(null)
-  const [, atualizarImagens] = useState(0)
+  const [revisaoImagens, atualizarImagens] = useState(0)
   const [tamanhoVisor, setTamanhoVisor] = useState({ largura: 0, altura: 0 })
   const [deslocamento, setDeslocamento] = useState({ x: 0, y: 0 })
   const [movendo, setMovendo] = useState(false)
@@ -110,7 +110,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     }
     const img = obterImagem(imagemFundo)
     setImagemFundoCarregada(img)
-  }, [imagemFundo, obterImagem])
+  }, [imagemFundo, obterImagem, revisaoImagens])
 
   // Resolve URLs assinadas das plantas referenciadas pelos elementos
   useEffect(() => {
