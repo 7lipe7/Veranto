@@ -17,13 +17,18 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 })
 
-export function obterUrlImagemPlanta(imagePath: string | null): string | null {
+export async function obterUrlImagemPlanta(imagePath: string | null): Promise<string | null> {
   if (!imagePath) return null
   // Se já for uma URL completa, retornar como está
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
     return imagePath
   }
-  // Construir URL do Supabase Storage (bucket público plant-images)
-  const { data } = supabase.storage.from('plant-images').getPublicUrl(imagePath)
-  return data.publicUrl
+  // Construir URL assinada do Supabase Storage (bucket privado plant-images)
+  // Expira em 1 hora (3600 segundos)
+  const { data, error } = await supabase.storage.from('plant-images').createSignedUrl(imagePath, 3600)
+  if (error) {
+    console.error('Erro ao gerar URL assinada para imagem da planta:', error)
+    return null
+  }
+  return data.signedUrl
 }

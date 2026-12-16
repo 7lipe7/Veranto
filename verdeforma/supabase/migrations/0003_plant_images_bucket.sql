@@ -1,20 +1,20 @@
 -- ============================================================
 -- VerdeForma — migração 0003_plant_images_bucket
--- Bucket público para imagens do catálogo de plantas
+-- Bucket privado para imagens do catálogo de plantas
 -- + Policies de INSERT/DELETE para tabela plants (RLS).
 -- ============================================================
 
--- BLOCO 1 — bucket de imagens de plantas (público para leitura)
+-- BLOCO 1 — bucket de imagens de plantas (privado, leitura apenas autenticados)
 insert into storage.buckets (id, name, public)
-values ('plant-images', 'plant-images', true)
+values ('plant-images', 'plant-images', false)
 on conflict (id) do nothing;
 
--- BLOCO 2 — policies do bucket (leitura pública, upload/delete apenas autenticados)
+-- BLOCO 2 — policies do bucket (leitura restrita a autenticados, upload/delete apenas autenticados)
 
--- Leitura pública (qualquer pessoa pode ver as imagens das plantas)
-create policy "plant-images: leitura pública"
+-- Leitura restrita a usuários autenticados
+create policy "plant-images: leitura autenticados"
   on storage.objects for select
-  to public
+  to authenticated
   using (bucket_id = 'plant-images');
 
 -- Upload apenas para usuários autenticados
@@ -22,6 +22,12 @@ create policy "plant-images: insert autenticados"
   on storage.objects for insert
   to authenticated
   with check (bucket_id = 'plant-images');
+
+-- Atualização apenas para usuários autenticados
+create policy "plant-images: update autenticados"
+  on storage.objects for update
+  to authenticated
+  using (bucket_id = 'plant-images');
 
 -- Delete apenas para usuários autenticados (usar USING, não WHERE)
 create policy "plant-images: delete autenticados"

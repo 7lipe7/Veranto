@@ -4,7 +4,7 @@ import { Image as IconeImagem } from 'lucide-react'
 import { useProjectsStore } from '@/store/projectsStore'
 import { useEditorStore } from '@/store/editorStore'
 import { useCatalogStore } from '@/store/catalogStore'
-import { supabase } from '@/lib/supabase'
+import { supabase, obterUrlImagemPlanta } from '@/lib/supabase'
 import type { CanvasElement, Plant } from '@/types'
 import { getPhoto } from '@/lib/idb'
 import { ControlesTela } from './ControlesTela'
@@ -169,8 +169,7 @@ export function Editor() {
     if (planta.image_path.startsWith('http://') || planta.image_path.startsWith('https://')) {
       imagemUrl = planta.image_path
     } else {
-      const { data } = supabase.storage.from('plant-images').getPublicUrl(planta.image_path)
-      imagemUrl = data.publicUrl
+      imagemUrl = await obterUrlImagemPlanta(planta.image_path)
     }
 
     try {
