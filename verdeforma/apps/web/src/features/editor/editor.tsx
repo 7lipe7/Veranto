@@ -86,6 +86,7 @@ export function Editor() {
   useEffect(() => {
     let cancelado = false
     let urlTemporaria: string | null = null
+    // eslint-disable-next-line react/set-state-in-effect
     setImagemFundoResolvida(null)
 
     if (!imagemFundo) {
