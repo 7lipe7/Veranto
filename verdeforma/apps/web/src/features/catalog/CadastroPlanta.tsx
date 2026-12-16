@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCatalogStore } from '@/store/catalogStore'
 import { ArrowLeft, Camera } from 'lucide-react'
@@ -48,8 +48,20 @@ export function CadastroPlanta({ aoConcluir }: Props = {}) {
     }
   }, [])
 
+  useEffect(() => {
+    return () => revogarPreview()
+  }, [revogarPreview])
+
   const lidarComArquivo = useCallback((evento: React.ChangeEvent<HTMLInputElement>) => {
     const arquivo = evento.target.files?.[0] ?? null
+    if (arquivo && !['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+      evento.target.value = ''
+      setImagemFile(null)
+      revogarPreview()
+      setPreview(null)
+      setErro('Selecione uma imagem PNG, JPG ou WebP')
+      return
+    }
     setImagemFile(arquivo)
     setErro('')
     revogarPreview()
@@ -188,8 +200,12 @@ export function CadastroPlanta({ aoConcluir }: Props = {}) {
             </label>
             {preview && (
               <div className="cadastro-planta__preview">
-                <img src={preview} alt="Prévia" />
-                <button onClick={removerImagem} className="cadastro-planta__remover">Remover imagem</button>
+                <img
+                  src={preview}
+                  alt="Prévia"
+                  onError={() => setErro('Não foi possível carregar a prévia desta imagem')}
+                />
+                <button type="button" onClick={removerImagem} className="cadastro-planta__remover">Remover imagem</button>
               </div>
             )}
             <p className="cadastro-planta__suporta">PNG ou JPG</p>

@@ -183,6 +183,15 @@
   background: #f4f3ec;
 }
 
+.painel-catalogo__miniatura img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .painel-catalogo__adicionar-foto {
   position: absolute;
   bottom: 4px;

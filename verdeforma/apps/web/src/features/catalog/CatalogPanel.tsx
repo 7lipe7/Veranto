@@ -58,6 +58,7 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
 
   // Pré-carrega URLs assinadas para as plantas visíveis
   useEffect(() => {
+    let ativo = true
     const carregarUrls = async () => {
       const urls: Record<string, string> = {}
       for (const planta of obterFiltradas()) {
@@ -66,10 +67,13 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
           if (url) urls[planta.image_path] = url
         }
       }
-      setImagensUrl(urls)
+      if (ativo) setImagensUrl(urls)
     }
-    carregarUrls()
-  }, [obterFiltradas])
+    void carregarUrls()
+    return () => {
+      ativo = false
+    }
+  }, [plantas, busca, categoria, obterFiltradas])
 
   const excluirPlanta = async (id: string) => {
     if (window.confirm('Tem certeza que deseja excluir esta planta?') === false) return
@@ -146,7 +150,18 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
             >
               <div className="painel-catalogo__miniatura">
                 {planta.image_path ? (
-                  <img src={imagensUrl[planta.image_path] ?? undefined} alt={planta.name} />
+                  <>
+                    <span aria-hidden="true">{ICONES_CATEGORIAS[planta.category] || '🌿'}</span>
+                    {imagensUrl[planta.image_path] && (
+                      <img
+                        src={imagensUrl[planta.image_path]}
+                        alt={planta.name}
+                        onError={(evento) => {
+                          evento.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    )}
+                  </>
                 ) : (
                   <span>{ICONES_CATEGORIAS[planta.category] || '🌿'}</span>
                 )}
