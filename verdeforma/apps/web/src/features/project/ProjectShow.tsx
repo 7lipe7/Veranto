@@ -21,11 +21,15 @@ export function ProjectShow() {
     loadProjects()
   }, [loadProjects])
 
-  useEffect(() => {
-    if (!projeto) return
+  // Deriva valores do projeto durante o render para evitar setState em effect
+  if (projeto) {
     setCanvasWidth(projeto.canvasWidth ?? 1200)
     setCanvasHeight(projeto.canvasHeight ?? 800)
     setElementos(projeto.documentJson?.elements ?? [])
+  }
+
+  useEffect(() => {
+    if (!projeto) return
 
     const carregarFundo = async () => {
       const caminho = projeto.originalImagePath

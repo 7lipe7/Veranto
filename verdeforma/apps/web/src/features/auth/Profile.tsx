@@ -18,7 +18,11 @@ export function Profile() {
     setError('')
     setSuccess('')
     try {
-      const { data, error: err } = await (window as any).supabase?.auth?.updateUser?.({
+      const supabaseClient = (window as any).supabase
+      if (!supabaseClient?.auth?.updateUser) {
+        throw new Error('Cliente Supabase não disponível.')
+      }
+      const { data, error: err } = await supabaseClient.auth.updateUser({
         data: { name: editName },
       })
       if (err) throw err

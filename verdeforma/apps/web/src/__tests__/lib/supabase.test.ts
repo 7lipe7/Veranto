@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 const mockCreateSignedUrl = vi.fn()
 const mockFrom = vi.fn(() => ({
   createSignedUrl: mockCreateSignedUrl,
-}))
+}) as any)
 
 beforeEach(() => {
   vi.clearAllMocks()

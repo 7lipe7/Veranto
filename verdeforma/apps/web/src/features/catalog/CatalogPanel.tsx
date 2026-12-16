@@ -60,7 +60,7 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
   useEffect(() => {
     const carregarUrls = async () => {
       const urls: Record<string, string> = {}
-      for (const planta de obterFiltradas()) {
+      for (const planta of obterFiltradas()) {
         if (planta.image_path) {
           const url = await obterUrlImagemPlanta(planta.image_path)
           if (url) urls[planta.image_path] = url

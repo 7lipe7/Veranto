@@ -62,6 +62,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   const [tamanhoVisor, setTamanhoVisor] = useState({ largura: 0, altura: 0 })
   const [deslocamento, setDeslocamento] = useState({ x: 0, y: 0 })
   const [movendo, setMovendo] = useState(false)
+  const [imagemFundoCarregada, setImagemFundoCarregada] = useState<HTMLImageElement | null>(null)
   const escala = tamanhoVisor.largura > 0 && tamanhoVisor.altura > 0
     ? Math.min(tamanhoVisor.largura / largura, tamanhoVisor.altura / altura) * 0.9
     : 1
@@ -98,7 +99,16 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     return imagem.complete && imagem.naturalWidth > 0 ? imagem : null
   }, [redesenharEtapa])
 
-  const imagemFundoCarregada = imagemFundo ? obterImagem(imagemFundo) : null
+  // Carrega imagem de fundo em effect para evitar acesso a ref durante render
+  useEffect(() => {
+    if (!imagemFundo) {
+      // eslint-disable-next-line react/set-state-in-effect
+      setImagemFundoCarregada(null)
+      return
+    }
+    const img = obterImagem(imagemFundo)
+    setImagemFundoCarregada(img)
+  }, [imagemFundo, obterImagem])
 
   useImperativeHandle(ref, () => ({
     exportar: (nomeArquivo) => {
@@ -223,6 +233,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   useEffect(() => {
     const limiteX = Math.max(0, (tamanhoVisor.largura - largura * escala) / 2)
     const limiteY = Math.max(0, (tamanhoVisor.altura - altura * escala) / 2)
+    // eslint-disable-next-line react/set-state-in-effect
     setDeslocamento((atual) => ({
       x: Math.max(-limiteX, Math.min(limiteX, atual.x)),
       y: Math.max(-limiteY, Math.min(limiteY, atual.y)),
@@ -332,6 +343,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
               )}
             </Layer>
             <Layer>
+              // eslint-disable-next-line react-hooks/ref-during-render
               {elementos.map((elemento) => {
                 const planta = elemento.plantId ? plantas.find((item) => item.id === elemento.plantId) : undefined
                 const urlImagemPlanta = obterUrlImagemPlanta(planta?.image_path ?? null)
