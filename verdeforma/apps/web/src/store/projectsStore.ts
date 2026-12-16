@@ -52,18 +52,19 @@ function currentOwnerId() {
   return useAuthStore.getState().user?.id ?? null
 }
 
-// Faz upload da foto do projeto para o Supabase Storage e retorna a URL pública
+// Faz upload da foto do projeto para o bucket privado e retorna o caminho do objeto
 async function uploadPhotoToSupabase(projectId: string, file: File): Promise<string | null> {
   try {
-    const fileName = `${projectId}/${file.name}`
+    const ownerId = currentOwnerId()
+    if (!ownerId) throw new Error('Usuário não autenticado.')
+    const fileName = `${ownerId}/${projectId}/${file.name}`
     const { error } = await supabase.storage
       .from('project-photos')
       .upload(fileName, file, { upsert: true })
 
     if (error) throw error
 
-    const { data } = supabase.storage.from('project-photos').getPublicUrl(fileName)
-    return data.publicUrl
+    return fileName
   } catch (err) {
     console.error('Erro ao fazer upload da foto para o Supabase:', err)
     return null

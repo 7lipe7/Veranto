@@ -32,3 +32,25 @@ export async function obterUrlImagemPlanta(imagePath: string | null): Promise<st
   }
   return data.signedUrl
 }
+
+export async function obterUrlFotoProjeto(imagePath: string | null): Promise<string | null> {
+  if (!imagePath) return null
+
+  let caminhoStorage = imagePath
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    const url = new URL(imagePath)
+    const segmentos = url.pathname.split('/')
+    const indiceBucket = segmentos.findIndex((segmento) => segmento === 'project-photos')
+    if (indiceBucket < 0) return imagePath
+    caminhoStorage = segmentos.slice(indiceBucket + 1).map(decodeURIComponent).join('/')
+  }
+
+  const { data, error } = await supabase.storage
+    .from('project-photos')
+    .createSignedUrl(caminhoStorage, 3600)
+  if (error) {
+    console.error('Erro ao gerar URL assinada para foto do projeto:', error)
+    return null
+  }
+  return data.signedUrl
+}

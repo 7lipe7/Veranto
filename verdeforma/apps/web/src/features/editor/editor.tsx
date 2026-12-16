@@ -4,7 +4,7 @@ import { Image as IconeImagem } from 'lucide-react'
 import { useProjectsStore } from '@/store/projectsStore'
 import { useEditorStore } from '@/store/editorStore'
 import { useCatalogStore } from '@/store/catalogStore'
-import { obterUrlImagemPlanta } from '@/lib/supabase'
+import { obterUrlFotoProjeto, obterUrlImagemPlanta } from '@/lib/supabase'
 import type { CanvasElement, Plant } from '@/types'
 import { getPhoto } from '@/lib/idb'
 import { ControlesTela } from './ControlesTela'
@@ -56,8 +56,7 @@ export function Editor() {
   const [cadastrandoPlanta, setCadastrandoPlanta] = useState(false)
   const [geradorIAAberto, setGeradorIAAberto] = useState(false)
   const [tamanhoCanvas, setTamanhoCanvas] = useState({ largura: larguraCanvas, altura: alturaCanvas })
-  const [imagemFundoLocal, setImagemFundoLocal] = useState<{ caminho: string; url: string } | null>(null)
-  const urlFundoRef = useRef<string | null>(null)
+  const [imagemFundoResolvida, setImagemFundoResolvida] = useState<string | null>(null)
   const emDispositivoMovel = window.innerWidth < 768
 
   useEffect(() => {
@@ -85,44 +84,46 @@ export function Editor() {
   }, [projeto, definirProjeto])
 
   useEffect(() => {
-    // Revoga a URL do efeito anterior, se houver
-    if (urlFundoRef.current) {
-      URL.revokeObjectURL(urlFundoRef.current)
-      urlFundoRef.current = null
-    }
+    let cancelado = false
+    let urlTemporaria: string | null = null
+    setImagemFundoResolvida(null)
 
-    if (!imagemFundo?.startsWith('local://photos/')) {
-      setImagemFundoLocal(null)
+    if (!imagemFundo) {
       return
     }
 
-    let cancelado = false
-    const chaveFoto = imagemFundo.slice('local://photos/'.length)
-
-    void getPhoto(chaveFoto)
-      .then((foto) => {
+    const resolverImagemFundo = async () => {
+      if (imagemFundo.startsWith('local://photos/')) {
+        const chaveFoto = imagemFundo.slice('local://photos/'.length)
+        const foto = await getPhoto(chaveFoto)
         if (!foto) throw new Error('A imagem local do projeto não foi encontrada.')
-        if (cancelado) return
+        urlTemporaria = URL.createObjectURL(foto.blob)
+        if (!cancelado) setImagemFundoResolvida(urlTemporaria)
+        return
+      }
 
-        const urlTemporaria = URL.createObjectURL(foto.blob)
-        urlFundoRef.current = urlTemporaria
-        if (!cancelado) {
-          setImagemFundoLocal({ caminho: imagemFundo, url: urlTemporaria })
-        }
-      })
+      const fotoLocal = projeto ? await getPhoto(projeto.id) : null
+      if (fotoLocal) {
+        urlTemporaria = URL.createObjectURL(fotoLocal.blob)
+        if (!cancelado) setImagemFundoResolvida(urlTemporaria)
+        return
+      }
+
+      const url = await obterUrlFotoProjeto(imagemFundo)
+      if (!url) throw new Error('Não foi possível gerar uma URL para a foto do projeto.')
+      if (!cancelado) setImagemFundoResolvida(url)
+    }
+
+    void resolverImagemFundo()
       .catch((erro: unknown) => {
         if (!cancelado) console.error('Erro ao carregar foto de fundo:', erro)
       })
 
     return () => {
       cancelado = true
-      if (urlFundoRef.current) {
-        URL.revokeObjectURL(urlFundoRef.current)
-        urlFundoRef.current = null
-      }
-      setImagemFundoLocal(null)
+      if (urlTemporaria) URL.revokeObjectURL(urlTemporaria)
     }
-  }, [imagemFundo])
+  }, [imagemFundo, projeto])
 
   const adicionarElementoVazio = useCallback(() => {
     const elemento: CanvasElement = {
@@ -302,11 +303,7 @@ export function Editor() {
           ref={referenciaCanvas}
           largura={larguraCanvas}
           altura={alturaCanvas}
-          imagemFundo={
-            imagemFundo?.startsWith('local://photos/')
-              ? imagemFundoLocal?.caminho === imagemFundo ? imagemFundoLocal.url : null
-              : imagemFundo
-          }
+          imagemFundo={imagemFundoResolvida}
           elementos={elementos}
           plantas={plantas}
           imagensSemFundo={imagensSemFundo}

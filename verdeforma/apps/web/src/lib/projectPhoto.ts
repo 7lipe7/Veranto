@@ -1,4 +1,5 @@
 import { getPhoto, putPhoto } from '@/lib/idb'
+import { obterUrlFotoProjeto } from '@/lib/supabase'
 import type { LocalProject } from '@/lib/idb'
 
 interface ProjectPhoto {
@@ -25,7 +26,10 @@ export async function getProjectPhoto(projectId: string, imagePath: string | nul
 
   if (!isPublicPhotoUrl(imagePath) || !navigator.onLine) return null
 
-  const response = await fetch(imagePath)
+  const url = await obterUrlFotoProjeto(imagePath)
+  if (!url) return null
+
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error(`Não foi possível carregar a foto (HTTP ${response.status}).`)
   }
