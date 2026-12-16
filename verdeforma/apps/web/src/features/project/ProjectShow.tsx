@@ -51,9 +51,7 @@ export function ProjectShow() {
         if (foto) {
           setPreview({ url: URL.createObjectURL(foto.blob) })
         }
-      } catch (err) {
-        console.error('Erro ao carregar imagem de fundo:', err)
-      }
+      } catch {}
       setLoading(false)
     }
 

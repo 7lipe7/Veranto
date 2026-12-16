@@ -27,11 +27,8 @@ export function CameraCapture({
       const blob = await resposta.blob()
       const arquivo = new File([blob], 'foto.jpg', { type: 'image/jpeg' })
       onImageSelected(arquivo)
-    } catch (erro: any) {
-      // Usuário cancelou ou erro de permissão - silencioso
-      if (erro?.code !== 4) {
-        console.error('Erro ao capturar foto:', erro)
-      }
+    } catch {
+      // Usuário cancelou ou ocorreu erro de permissão.
     } finally {
       setCapturing(false)
     }

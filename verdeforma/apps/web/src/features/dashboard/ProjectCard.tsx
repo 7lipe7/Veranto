@@ -23,9 +23,7 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     async function loadPreview() {
       if (imagePath?.startsWith('http://') || imagePath?.startsWith('https://')) {
         setPreview({ projectId: project.id, imagePath, url: imagePath })
-        void getProjectPhoto(project.id, imagePath).catch((error) => {
-          console.error('Erro ao armazenar foto do projeto para uso offline:', error)
-        })
+        void getProjectPhoto(project.id, imagePath).catch(() => {})
         return
       }
 
@@ -43,9 +41,7 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
           objectUrl = URL.createObjectURL(photo.blob)
           setPreview({ projectId: project.id, imagePath, url: objectUrl })
         }
-      } catch (error) {
-        console.error('Erro ao carregar prévia do projeto:', error)
-      }
+      } catch {}
     }
 
     void loadPreview()
@@ -73,7 +69,6 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     try {
       await downloadProjectPhoto(project)
     } catch (error) {
-      console.error('Erro ao salvar foto do projeto:', error)
       window.alert(error instanceof Error ? error.message : 'Não foi possível salvar a foto.')
     } finally {
       setSavingPhoto(false)

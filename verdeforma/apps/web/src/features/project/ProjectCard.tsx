@@ -6,7 +6,6 @@ import { downloadProjectPhoto, getProjectPhoto } from '@/lib/projectPhoto'
 import { Image as ImageIcon } from 'lucide-react'
 import './ProjectCard.css'
 
-const LOG_PREFIX = '[ProjectCard]'
 const LOCAL_PHOTO_PREFIX = 'local://photos/'
 
 function isPublicUrl(caminho: string): boolean {
@@ -103,7 +102,6 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
       try {
         // 1. Sem caminho definido → tenta direto pelo project.id
         if (!imagePath) {
-          console.log(`${LOG_PREFIX} Sem caminho de imagem, buscando por project.id:`, project.id)
           setLoading(true)
           setError(null)
           const foto = await getPhoto(project.id)
@@ -113,11 +111,8 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
 
         // 2. URL pública → usa diretamente
         if (isPublicUrl(imagePath)) {
-          console.log(`${LOG_PREFIX} Carregando URL pública:`, imagePath, 'projeto:', project.id)
           if (cancelado || !mountedRef.current || requestId !== requestRef.current) return
-          void getProjectPhoto(project.id, imagePath).catch((err) => {
-            console.error(`${LOG_PREFIX} Erro ao armazenar foto para uso offline:`, err)
-          })
+          void getProjectPhoto(project.id, imagePath).catch(() => undefined)
           revokeCurrent()
           definirEstado(imagePath, null, false)
           return
@@ -131,7 +126,6 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
 
           let foto = await getPhoto(chaveFoto)
           if (!foto && chaveFoto !== project.id) {
-            console.log(`${LOG_PREFIX} Tentando fallback com project.id:`, project.id)
             foto = await getPhoto(project.id)
           }
           finalizar(foto, 'Foto não encontrada localmente')
@@ -139,17 +133,11 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
         }
 
         // 4. Caminho não reconhecido → fallback por project.id
-        console.log(
-          `${LOG_PREFIX} Caminho de imagem não reconhecido, tentando IndexedDB por project.id:`,
-          imagePath,
-          project.id,
-        )
         setLoading(true)
         setError(null)
         const foto = await getPhoto(project.id)
         finalizar(foto, null)
-      } catch (err) {
-        console.error(`${LOG_PREFIX} Erro ao carregar imagem:`, err)
+      } catch {
         if (!cancelado && mountedRef.current && requestId === requestRef.current) {
           definirEstado(null, 'Erro ao carregar imagem', false)
         }
@@ -188,13 +176,11 @@ function useProjectPreviewImage(project: LocalProject): ProjectPreviewReturn {
         setPreviewUrl(url)
         setLoading(false)
         setError(null)
-        console.log(`${LOG_PREFIX} Foto recuperada do IndexedDB após falha de URL:`, project.id)
       } else {
         setLoading(false)
         setError('Falha ao exibir imagem')
       }
-    } catch (err) {
-      console.error(`${LOG_PREFIX} Erro ao recuperar foto do IndexedDB:`, err)
+    } catch {
       if (mountedRef.current) {
         setLoading(false)
         setError('Falha ao exibir imagem')
@@ -239,7 +225,6 @@ function ProjectCard({ project, onOpen }: ProjectCardProps) {
     try {
       await downloadProjectPhoto(project)
     } catch (err) {
-      console.error(`${LOG_PREFIX} Erro ao salvar foto:`, err)
       window.alert(err instanceof Error ? err.message : 'Não foi possível salvar a foto.')
     } finally {
       setSavingPhoto(false)

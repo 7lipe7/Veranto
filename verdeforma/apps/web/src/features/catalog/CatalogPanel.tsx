@@ -80,7 +80,6 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
     try {
       await useCatalogStore.getState().deletePlant(id)
     } catch (err) {
-      console.error('Erro ao excluir planta:', err)
       alert('Erro ao excluir planta: ' + (err instanceof Error ? err.message : 'Ocorreu um erro'))
     }
   }

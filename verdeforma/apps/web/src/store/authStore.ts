@@ -64,8 +64,8 @@ export const useAuthStore = create<AuthState>()(
       try {
         const { clearDatabase } = await import('@/lib/idb')
         await clearDatabase()
-      } catch (err) {
-        console.error('Erro ao limpar banco local no logout:', err)
+      } catch {
+        // Logout should still complete if local database cleanup fails.
       }
     },
 

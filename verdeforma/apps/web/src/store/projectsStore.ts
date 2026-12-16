@@ -65,8 +65,7 @@ async function uploadPhotoToSupabase(projectId: string, file: File): Promise<str
     if (error) throw error
 
     return fileName
-  } catch (err) {
-    console.error('Erro ao fazer upload da foto para o Supabase:', err)
+  } catch {
     return null
   }
 }
@@ -135,9 +134,7 @@ export const useProjectsStore = create<ProjectsState>()(
               .eq('owner_id', ownerId)
               .order('updated_at', { ascending: false })
 
-            if (error) {
-              console.error('Supabase load error:', error)
-            } else if (data) {
+            if (!error && data) {
               remoteProjects = data.map((p: any) => ({
                 id: p.id,
                 ownerId: p.owner_id,
@@ -153,8 +150,8 @@ export const useProjectsStore = create<ProjectsState>()(
                 remoteVersion: p.document_version ?? null,
               }))
             }
-          } catch (err) {
-            console.error('Supabase connection error:', err)
+          } catch {
+            // Local project data remains available when the connection fails.
           }
         }
 
@@ -188,25 +185,12 @@ export const useProjectsStore = create<ProjectsState>()(
           let projetoParaUsar = useLocal ? local : remoto
           if (local && local.originalImagePath && !remoto.originalImagePath) {
             projetoParaUsar = { ...local, updatedAt: remoto.updatedAt ?? local.updatedAt }
-            console.log('[ProjectsStore.loadProjects] Preservando imagem local (remota não tem):', local.id)
           }
-          console.log('[ProjectsStore.loadProjects] Merge remoto:', {
-            id: remoto.id,
-            remotoHasImage: !!remoto.originalImagePath,
-            localHasImage: local?.originalImagePath ? true : false,
-            useLocal,
-            finalHasImage: !!projetoParaUsar.originalImagePath,
-          })
           merged.push(projetoParaUsar)
         }
 
         for (const local of localProjects) {
           if (!remoteIds.has(local.id) && !deletedIds.has(local.id)) {
-            console.log('[ProjectsStore.loadProjects] Adicionando local-only:', {
-              id: local.id,
-              name: local.name,
-              hasImage: !!local.originalImagePath,
-            })
             merged.push(local)
           }
         }
@@ -215,18 +199,15 @@ export const useProjectsStore = create<ProjectsState>()(
         merged.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
 
         set({ projects: merged, loading: false })
-        console.log('Projetos carregados:', merged.length, '(remotos:', remoteProjects.length, ', locais:', localProjects.length, ')')
       } catch (err) {
         set({
           loading: false,
           sync: { ...get().sync, error: err instanceof Error ? err.message : 'Erro ao carregar projetos' },
         })
-        console.error('Erro ao carregar projetos:', err)
       }
     },
 
     createProject: async (name, file) => {
-      console.log('[ProjectsStore.createProject] Iniciando:', { name, file: file ? `${file.name} (${file.size} bytes)` : null })
       const ownerId = currentOwnerId()
       if (!ownerId) {
         throw new Error('Usuário não autenticado. Faça login para criar e sincronizar projetos.')
@@ -241,13 +222,11 @@ export const useProjectsStore = create<ProjectsState>()(
         // Salva localmente no IndexedDB (funciona offline)
         await putPhoto(id, file, file.type)
         originalImagePath = `local://photos/${id}`
-        console.log('[ProjectsStore.createProject] Foto salva no IndexedDB:', { id, originalImagePath })
 
         // Tenta fazer upload para o Supabase Storage (se estiver online)
         const supabaseUrl = await uploadPhotoToSupabase(id, file)
         if (supabaseUrl) {
           originalImagePath = supabaseUrl
-          console.log('[ProjectsStore.createProject] Foto enviada para Supabase:', supabaseUrl)
         }
       }
 
@@ -266,8 +245,6 @@ export const useProjectsStore = create<ProjectsState>()(
         remoteVersion: null,
       }
 
-      console.log('[ProjectsStore.createProject] Projeto criado:', { id, name, originalImagePath, syncStatus: 'pending' })
-
       await putProject(project)
       await addSyncQueue({
         type: 'create',
@@ -280,7 +257,6 @@ export const useProjectsStore = create<ProjectsState>()(
         projects: [project, ...state.projects],
         current: project,
       })
-      console.log('[ProjectsStore.createProject] Projeto adicionado ao store. Total:', state.projects.length + 1)
       return id
     },
 
@@ -428,7 +404,6 @@ export const useProjectsStore = create<ProjectsState>()(
 
         // 2. Processa a fila de sync
         const queue = await getSyncQueue()
-        console.log('Itens na fila de sync:', queue.length)
 
         for (const item of queue) {
           try {
@@ -471,8 +446,8 @@ export const useProjectsStore = create<ProjectsState>()(
               if (error) throw error
             }
             await removeSyncQueue(item.id as number)
-          } catch (err) {
-            console.error('Sync item failed', item.type, err)
+          } catch {
+            // Keep failed items in the queue so a later sync can retry them.
           }
         }
 
@@ -487,12 +462,10 @@ export const useProjectsStore = create<ProjectsState>()(
             error: remaining.length > 0 ? 'Alguns itens ainda estão pendentes' : null,
           },
         })
-        console.log('Sync concluído. Restante:', remaining.length)
       } catch (err) {
         set({
           sync: { synced: false, pending: false, error: err instanceof Error ? err.message : 'Falha na sincronização' },
         })
-        console.error('Erro no sync:', err)
       }
     },
   }))

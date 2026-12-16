@@ -9,6 +9,7 @@ export function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
   const [success, setSuccess] = useState<boolean>(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     // O Supabase redireciona para esta página com os tokens de recuperação na URL
@@ -19,7 +20,7 @@ export function ResetPassword() {
 
     if (accessToken && refreshToken) {
       supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).catch((err) => {
-        console.warn('Não foi possível definir sessão de recuperação:', err.message)
+        setError(`Não foi possível validar o link de recuperação: ${err.message}`)
       })
     }
 
@@ -31,7 +32,7 @@ export function ResetPassword() {
       const hRefresh = hashParams.get('refresh_token')
       if (hAccess && hRefresh) {
         supabase.auth.setSession({ access_token: hAccess, refresh_token: hRefresh }).catch((err) => {
-          console.warn('Não foi possível definir sessão de recuperação via hash:', err.message)
+          setError(`Não foi possível validar o link de recuperação: ${err.message}`)
         })
       }
     }
@@ -49,6 +50,7 @@ export function ResetPassword() {
     }
 
     setLoading(true)
+    setError(null)
     try {
       const { error: supabaseError } = await supabase.auth.updateUser({ password })
       if (supabaseError) throw supabaseError
@@ -56,8 +58,8 @@ export function ResetPassword() {
       setTimeout(() => {
         navigate('/login', { replace: true })
       }, 2000)
-    } catch (err: any) {
-      console.error(err.message || 'Erro ao redefinir senha.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao redefinir senha.')
     } finally {
       setLoading(false)
     }
@@ -77,6 +79,7 @@ export function ResetPassword() {
     <div className="reset__container">
       <h1 className="reset__logo">Veranto</h1>
       <p className="reset__subtitle">Crie uma nova senha</p>
+      {error && <p className="reset__message" role="alert">{error}</p>}
 
       <form className="reset__form" onSubmit={handleSubmit}>
         <div className="reset__field">

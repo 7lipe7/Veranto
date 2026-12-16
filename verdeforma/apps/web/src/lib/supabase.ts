@@ -27,7 +27,6 @@ export async function obterUrlImagemPlanta(imagePath: string | null): Promise<st
   // Expira em 1 hora (3600 segundos)
   const { data, error } = await supabase.storage.from('plant-images').createSignedUrl(imagePath, 3600)
   if (error) {
-    console.error('Erro ao gerar URL assinada para imagem da planta:', error)
     return null
   }
   return data.signedUrl
@@ -49,7 +48,6 @@ export async function obterUrlFotoProjeto(imagePath: string | null): Promise<str
     .from('project-photos')
     .createSignedUrl(caminhoStorage, 3600)
   if (error) {
-    console.error('Erro ao gerar URL assinada para foto do projeto:', error)
     return null
   }
   return data.signedUrl

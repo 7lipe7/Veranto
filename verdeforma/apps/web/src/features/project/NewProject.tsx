@@ -20,7 +20,6 @@ export function NewProject() {
       setError('Informe o nome do projeto')
       return
     }
-    console.log('[NewProject] Enviando criação:', { name, file: file ? `${file.name} (${file.size} bytes, ${file.type})` : null })
     setError('')
     setLoading(true)
     try {

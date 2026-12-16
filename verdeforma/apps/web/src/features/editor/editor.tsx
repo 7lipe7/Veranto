@@ -131,9 +131,7 @@ export function Editor() {
     }
 
     void resolverImagemFundo()
-      .catch((erro: unknown) => {
-        if (!cancelado) console.error('Erro ao carregar foto de fundo:', erro)
-      })
+      .catch(() => {})
 
     return () => {
       cancelado = true

@@ -90,7 +90,6 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
         }
         imagemSemCors.onerror = () => {
           atualizarImagens((revisao) => revisao + 1)
-          console.error(`Erro ao carregar imagem do editor: ${origem}`)
         }
         cacheImagens.current[origem] = imagemSemCors
         imagemSemCors.src = origem
