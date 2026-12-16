@@ -7,7 +7,8 @@
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text,
-  account_type text not null default 'domestic',
+  account_type text not null default 'homeowner'
+    check (account_type in ('homeowner', 'professional')),
   created_at timestamptz not null default now()
 );
 

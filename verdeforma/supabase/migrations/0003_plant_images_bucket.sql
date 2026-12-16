@@ -29,22 +29,22 @@ create policy "plant-images: delete autenticados"
   to authenticated
   using (bucket_id = 'plant-images');
 
--- BLOCO 3 — policies de INSERT/DELETE para tabela plants
--- INSERT: qualquer usuário autenticado pode cadastrar plantas
-create policy "plants: insert para autenticados"
+-- BLOCO 3 — policies de INSERT/DELETE para tabela plants (restritas ao dono)
+-- INSERT: usuário autenticado pode cadastrar apenas plantas próprias
+create policy "plants: insert do dono"
   on public.plants for insert
   to authenticated
-  with check (true);
+  with check (owner_id = auth.uid());
 
--- DELETE: qualquer usuário autenticado pode excluir plantas
-create policy "plants: delete para autenticados"
+-- DELETE: usuário autenticado pode excluir apenas plantas próprias
+create policy "plants: delete do dono"
   on public.plants for delete
   to authenticated
-  using (true);
+  using (owner_id = auth.uid());
 
--- UPDATE: qualquer usuário autenticado pode atualizar plantas
-create policy "plants: update para autenticados"
+-- UPDATE: usuário autenticado pode atualizar apenas plantas próprias
+create policy "plants: update do dono"
   on public.plants for update
   to authenticated
-  using (true)
-  with check (true);
+  using (owner_id = auth.uid())
+  with check (owner_id = auth.uid());

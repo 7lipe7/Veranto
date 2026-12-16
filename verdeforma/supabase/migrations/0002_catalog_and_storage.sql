@@ -3,9 +3,10 @@
 -- Catálogo de plantas e bucket privado para fotografias.
 -- ============================================================
 
--- BLOCO 1 — plants (catálogo, somente leitura pelo app)
+-- BLOCO 1 — plants (catálogo, com owner_id para isolamento por usuário)
 create table public.plants (
   id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users (id) on delete cascade,
   name text not null,
   scientific_name text,
   category text not null check (
@@ -23,27 +24,33 @@ create table public.plants (
 
 alter table public.plants enable row level security;
 
-create policy "plants: leitura para autenticados"
+-- Leitura: usuário vê apenas suas próprias plantas
+create policy "plants: leitura do dono"
   on public.plants for select
   to authenticated
-  using (true);
+  using (owner_id = auth.uid());
 
--- BLOCO 2 — sementes de exemplo
-insert into public.plants
-  (name, scientific_name, category, sunlight, mature_size, description)
-values
-  ('Ipê-amarelo', 'Handroanthus albus', 'arvores',
-   'sol pleno', '6 a 12 m', 'Árvore brasileira de floração espetacular no fim do inverno.'),
-  ('Coqueiro-rosa', 'Dypsis lutescens', 'palmeiras',
-   'sol pleno', '6 a 9 m', 'Palmeira em cacho, muito usada em jardins tropicais.'),
-  ('Costela-de-adão', 'Monstera deliciosa', 'tropicais',
-   'meia-sombra', '2 a 3 m', 'Folhagem grande e recortada, clássica em varandas.'),
-  ('Azaléia', 'Rhododendron simsii', 'flores',
-   'meia-sombra', '0,5 a 1,5 m', 'Arbusto de floração colorida para canteiros e vasos.'),
-  ('Vaso de barro', null, 'vasos',
-   'n/a', 'n/a', 'Vaso tradicional de barro, diversos tamanhos.'),
-  ('Pedra de rio', null, 'pedras',
-   'n/a', 'n/a', 'Seimento arredondado para delimitação e decoração.');
+-- INSERT: usuário pode criar apenas plantas próprias
+create policy "plants: insert do dono"
+  on public.plants for insert
+  to authenticated
+  with check (owner_id = auth.uid());
+
+-- UPDATE: usuário pode editar apenas plantas próprias
+create policy "plants: update do dono"
+  on public.plants for update
+  to authenticated
+  using (owner_id = auth.uid())
+  with check (owner_id = auth.uid());
+
+-- DELETE: usuário pode excluir apenas plantas próprias
+create policy "plants: delete do dono"
+  on public.plants for delete
+  to authenticated
+  using (owner_id = auth.uid());
+
+-- BLOCO 2 — sementes de exemplo (atribuídas a um owner_id placeholder será substituído em seed)
+-- Nota: sementes de exemplo devem ser inseridas com um owner_id válido no seed, não aqui.
 
 -- BLOCO 3 — bucket privado de fotografias
 insert into storage.buckets (id, name, public)
