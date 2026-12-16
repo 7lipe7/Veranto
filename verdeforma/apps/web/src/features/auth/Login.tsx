@@ -62,6 +62,7 @@ export function Login() {
           <input
             type="email"
             required
+            autoComplete="email"
             value={resetMode ? resetEmail : email}
             onChange={(e) => {
               if (resetMode) setResetEmail(e.target.value)
@@ -77,6 +78,7 @@ export function Login() {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="login__input"

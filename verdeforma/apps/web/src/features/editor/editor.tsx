@@ -57,6 +57,7 @@ export function Editor() {
   const [geradorIAAberto, setGeradorIAAberto] = useState(false)
   const [tamanhoCanvas, setTamanhoCanvas] = useState({ largura: larguraCanvas, altura: alturaCanvas })
   const [imagemFundoLocal, setImagemFundoLocal] = useState<{ caminho: string; url: string } | null>(null)
+  const urlFundoRef = useRef<string | null>(null)
   const emDispositivoMovel = window.innerWidth < 768
 
   useEffect(() => {
@@ -84,10 +85,18 @@ export function Editor() {
   }, [projeto, definirProjeto])
 
   useEffect(() => {
-    if (!imagemFundo?.startsWith('local://photos/')) return
+    // Revoga a URL do efeito anterior, se houver
+    if (urlFundoRef.current) {
+      URL.revokeObjectURL(urlFundoRef.current)
+      urlFundoRef.current = null
+    }
+
+    if (!imagemFundo?.startsWith('local://photos/')) {
+      setImagemFundoLocal(null)
+      return
+    }
 
     let cancelado = false
-    let urlTemporaria: string | null = null
     const chaveFoto = imagemFundo.slice('local://photos/'.length)
 
     void getPhoto(chaveFoto)
@@ -95,8 +104,11 @@ export function Editor() {
         if (!foto) throw new Error('A imagem local do projeto não foi encontrada.')
         if (cancelado) return
 
-        urlTemporaria = URL.createObjectURL(foto.blob)
-        setImagemFundoLocal({ caminho: imagemFundo, url: urlTemporaria })
+        const urlTemporaria = URL.createObjectURL(foto.blob)
+        urlFundoRef.current = urlTemporaria
+        if (!cancelado) {
+          setImagemFundoLocal({ caminho: imagemFundo, url: urlTemporaria })
+        }
       })
       .catch((erro: unknown) => {
         if (!cancelado) console.error('Erro ao carregar foto de fundo:', erro)
@@ -104,7 +116,11 @@ export function Editor() {
 
     return () => {
       cancelado = true
-      if (urlTemporaria) URL.revokeObjectURL(urlTemporaria)
+      if (urlFundoRef.current) {
+        URL.revokeObjectURL(urlFundoRef.current)
+        urlFundoRef.current = null
+      }
+      setImagemFundoLocal(null)
     }
   }, [imagemFundo])
 

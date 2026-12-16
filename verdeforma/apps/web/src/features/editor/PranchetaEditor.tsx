@@ -366,7 +366,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
               )}
             </Layer>
             <Layer>
-              // eslint-disable-next-line react-hooks/ref-during-render
+              {/* eslint-disable-next-line react-hooks/ref-during-render */}
               {elementos.map((elemento) => {
                 const planta = elemento.plantId ? plantas.find((item) => item.id === elemento.plantId) : undefined
                 const imagemSemFundoBase64 = imagensSemFundo[elemento.id]

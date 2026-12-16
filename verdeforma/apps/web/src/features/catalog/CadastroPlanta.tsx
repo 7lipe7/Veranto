@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCatalogStore } from '@/store/catalogStore'
 import { ArrowLeft, Camera } from 'lucide-react'
@@ -39,20 +39,32 @@ export function CadastroPlanta({ aoConcluir }: Props = {}) {
   const [imagemFile, setImagemFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [erro, setErro] = useState('')
+  const previewUrlRef = useRef<string | null>(null)
+
+  const revogarPreview = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = null
+    }
+  }, [])
 
   const lidarComArquivo = useCallback((evento: React.ChangeEvent<HTMLInputElement>) => {
     const arquivo = evento.target.files?.[0] ?? null
     setImagemFile(arquivo)
     setErro('')
+    revogarPreview()
     if (arquivo) {
-      setPreview(URL.createObjectURL(arquivo))
+      const url = URL.createObjectURL(arquivo)
+      previewUrlRef.current = url
+      setPreview(url)
     }
-  }, [])
+  }, [revogarPreview])
 
   const removerImagem = useCallback(() => {
+    revogarPreview()
     setImagemFile(null)
     setPreview(null)
-  }, [])
+  }, [revogarPreview])
 
   const lidarComSalvar = useCallback(async (evento: React.FormEvent) => {
     evento.preventDefault()
