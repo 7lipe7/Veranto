@@ -63,6 +63,8 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   const [deslocamento, setDeslocamento] = useState({ x: 0, y: 0 })
   const [movendo, setMovendo] = useState(false)
   const [imagemFundoCarregada, setImagemFundoCarregada] = useState<HTMLImageElement | null>(null)
+  // URLs assinadas das imagens de plantas, resolvidas de forma assíncrona
+  const [urlsImagensPlantas, setUrlsImagensPlantas] = useState<Record<string, string | null>>({})
   const escala = tamanhoVisor.largura > 0 && tamanhoVisor.altura > 0
     ? Math.min(tamanhoVisor.largura / largura, tamanhoVisor.altura / altura) * 0.9
     : 1
@@ -109,6 +111,27 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     const img = obterImagem(imagemFundo)
     setImagemFundoCarregada(img)
   }, [imagemFundo, obterImagem])
+
+  // Resolve URLs assinadas das plantas referenciadas pelos elementos
+  useEffect(() => {
+    let montado = true
+    const carregarUrlsDasPlantas = async () => {
+      const urls: Record<string, string | null> = {}
+      for (const elemento of elementos) {
+        if (!elemento.plantId) continue
+        const planta = plantas.find((item) => item.id === elemento.plantId)
+        const imagePath = planta?.image_path ?? null
+        if (!imagePath || imagePath in urls) continue
+        urls[imagePath] = await obterUrlImagemPlanta(imagePath)
+      }
+      // eslint-disable-next-line react/set-state-in-effect
+      if (montado) setUrlsImagensPlantas(urls)
+    }
+    carregarUrlsDasPlantas()
+    return () => {
+      montado = false
+    }
+  }, [elementos, plantas])
 
   useImperativeHandle(ref, () => ({
     exportar: (nomeArquivo) => {
@@ -346,8 +369,9 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
               // eslint-disable-next-line react-hooks/ref-during-render
               {elementos.map((elemento) => {
                 const planta = elemento.plantId ? plantas.find((item) => item.id === elemento.plantId) : undefined
-                const urlImagemPlanta = obterUrlImagemPlanta(planta?.image_path ?? null)
                 const imagemSemFundoBase64 = imagensSemFundo[elemento.id]
+                const imagePath = planta?.image_path ?? null
+                const urlImagemPlanta = imagePath ? (urlsImagensPlantas[imagePath] ?? null) : null
                 const imagemPlanta = imagemSemFundoBase64 ? obterImagem(imagemSemFundoBase64) : (urlImagemPlanta ? obterImagem(urlImagemPlanta) : null)
                 return (
                   <Group
