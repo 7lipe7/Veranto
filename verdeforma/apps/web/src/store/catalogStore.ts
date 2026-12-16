@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { supabase } from '@/lib/supabase'
+import { useAuthStore } from '@/store/authStore'
 import type { Plant } from '@/types'
 
 interface CatalogState {
@@ -12,8 +13,8 @@ interface CatalogState {
   setSearch: (s: string) => void
   setCategory: (c: string | null) => void
   loadPlants: () => Promise<void>
-  createPlant: (plant: Omit<Plant, 'id' | 'created_at'>, imageFile?: File) => Promise<string>
-  updatePlant: (id: string, plant: Partial<Plant>, imageFile?: File) => Promise<void>
+  createPlant: (plant: Omit<Plant, 'id' | 'created_at' | 'owner_id'>, imageFile?: File) => Promise<string>
+  updatePlant: (id: string, plant: Omit<Partial<Plant>, 'owner_id'>, imageFile?: File) => Promise<void>
   deletePlant: (id: string) => Promise<void>
   getFiltered: () => Plant[]
 }
@@ -62,9 +63,14 @@ export const useCatalogStore = create<CatalogState>()(
           imagePath = fileName
         }
 
+        const ownerId = useAuthStore.getState().user?.id
+        if (!ownerId) {
+          throw new Error('Usuário não autenticado.')
+        }
+
         const { data, error } = await supabase
           .from('plants')
-          .insert([{ ...plant, image_path: imagePath }])
+          .insert([{ ...plant, owner_id: ownerId, image_path: imagePath }])
           .select()
           .single()
 

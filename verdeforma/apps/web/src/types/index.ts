@@ -12,6 +12,7 @@ export interface User {
 
 export interface Plant {
   id: string;
+  owner_id: string;
   name: string;
   scientific_name?: string | null;
   category: string;
