@@ -24,11 +24,19 @@ export function Register() {
     }
 
     try {
-      await signUp(email, password, name)
-      alert(
-        `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
-      )
-      navigate('/login', { replace: true })
+      const data = await signUp(email, password, name)
+
+      // Se o Supabase retornou usuário, o cadastro foi aceito (precisa confirmar e-mail)
+      if (data?.user) {
+        alert(
+          `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
+        )
+        navigate('/login', { replace: true })
+        return
+      }
+
+      // Sem usuário retornado e sem erro: pode ser e-mail já cadastrado
+      setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
     } catch (err: any) {
       const raw = err?.message ?? err?.error_description ?? err?.error ?? String(err ?? '')
       const msg = String(raw).toLowerCase()
