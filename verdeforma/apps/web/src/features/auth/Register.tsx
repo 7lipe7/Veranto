@@ -30,17 +30,23 @@ export function Register() {
       )
       navigate('/login', { replace: true })
     } catch (err: any) {
-      const msg = err.message || ''
+      const raw = err?.message ?? err?.error_description ?? err?.error ?? String(err ?? '')
+      const msg = String(raw).toLowerCase()
+
+      console.error('[Register] signUp error:', err)
+
       if (
         msg.includes('already registered') ||
-        msg.includes('User already registered') ||
+        msg.includes('user already registered') ||
         msg.includes('duplicate') ||
-        msg.includes('já cadastrado')
+        msg.includes('já cadastrado') ||
+        msg.includes('email already exists') ||
+        err?.status === 400
       ) {
         setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
         return
       }
-      setError(msg || 'Erro ao criar conta. Tente novamente.')
+      setError(raw || 'Erro ao criar conta. Tente novamente.')
     }
   }
 
