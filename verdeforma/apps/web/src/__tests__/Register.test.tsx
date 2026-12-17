@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { signUp, navigate } = vi.hoisted(() => ({
@@ -79,29 +80,39 @@ describe('Register', () => {
   })
 
   it('retries signup when the user clicks Tentar novamente after a retryable error', async () => {
-    signUp
-      .mockImplementationOnce(() =>
-        Promise.reject({ name: 'AuthRetryableFetchError', status: 503, message: 'HTTP 503' })
-      )
-      .mockResolvedValueOnce({
+    let shouldFail = true
+    signUp.mockImplementation(() => {
+      if (shouldFail) {
+        shouldFail = false
+        return Promise.reject({
+          name: 'AuthRetryableFetchError',
+          status: 503,
+          message: 'HTTP 503',
+        })
+      }
+      return Promise.resolve({
         user: { id: 'new-user', identities: [{ provider: 'email' }] },
         session: null,
       })
+    })
+
+    const user = userEvent.setup()
 
     render(<Register />)
-    fireEvent.change(screen.getByPlaceholderText('Seu nome'), { target: { value: 'Nome' } })
-    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'new@example.com' } })
-    fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password' } })
+    await user.type(screen.getByPlaceholderText('Seu nome'), 'Nome')
+    await user.type(screen.getByPlaceholderText('seu@email.com'), 'new@example.com')
+    await user.type(screen.getByPlaceholderText('••••••••'), 'password')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }))
     await screen.findByText(/Não foi possível criar a conta no momento/)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
-    expect(signUp).toHaveBeenCalledTimes(2)
+    // Se o retry funcionou, o alert de sucesso deve ser exibido
     expect(alert).toHaveBeenCalledWith(
       'Conta criada com sucesso! Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
     )
+    expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })
 
   it('shows a retryable error message when Supabase returns email rate limit exceeded', async () => {

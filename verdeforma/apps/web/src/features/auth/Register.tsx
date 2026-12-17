@@ -27,8 +27,7 @@ export function Register() {
     )
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const attemptSubmit = async () => {
     setError('')
     setRetryError(null)
 
@@ -69,7 +68,7 @@ export function Register() {
         setRetryError({
           message:
             'Não foi possível criar a conta no momento. O serviço está temporariamente indisponível. Tente novamente em instantes.',
-          onRetry: () => handleSubmit(e),
+          onRetry: attemptSubmit,
         })
         return
       }
@@ -87,6 +86,11 @@ export function Register() {
       }
       setError(raw || 'Erro ao criar conta. Tente novamente.')
     }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await attemptSubmit()
   }
 
   return (
