@@ -35,6 +35,30 @@ body{
   margin-bottom: 16px;
 }
 
+.register__error--retry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.register__retry-button {
+  width: fit-content;
+  padding: 8px 16px;
+  background: #ff9900;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: opacity 0.2s;
+}
+
+.register__retry-button:hover {
+  opacity: 0.9;
+}
+
 .register__form {
   display: flex;
   flex-direction: column;

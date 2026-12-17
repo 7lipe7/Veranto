@@ -58,4 +58,66 @@ describe('Register', () => {
     )
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })
+
+  it('shows a retryable error message when Supabase returns HTTP 503', async () => {
+    signUp.mockRejectedValueOnce({
+      name: 'AuthRetryableFetchError',
+      status: 503,
+      message: 'HTTP 503',
+    })
+
+    render(<Register />)
+    fireEvent.change(screen.getByPlaceholderText('Seu nome'), { target: { value: 'Nome' } })
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'new@example.com' } })
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByText(/Não foi possível criar a conta no momento/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy()
+    expect(alert).not.toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('retries signup when the user clicks Tentar novamente after a retryable error', async () => {
+    signUp
+      .mockImplementationOnce(() =>
+        Promise.reject({ name: 'AuthRetryableFetchError', status: 503, message: 'HTTP 503' })
+      )
+      .mockResolvedValueOnce({
+        user: { id: 'new-user', identities: [{ provider: 'email' }] },
+        session: null,
+      })
+
+    render(<Register />)
+    fireEvent.change(screen.getByPlaceholderText('Seu nome'), { target: { value: 'Nome' } })
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'new@example.com' } })
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password' } })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    await screen.findByText(/Não foi possível criar a conta no momento/)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+
+    expect(signUp).toHaveBeenCalledTimes(2)
+    expect(alert).toHaveBeenCalledWith(
+      'Conta criada com sucesso! Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
+    )
+  })
+
+  it('shows a retryable error message when Supabase returns email rate limit exceeded', async () => {
+    signUp.mockRejectedValueOnce({
+      name: 'AuthApiError',
+      status: 429,
+      message: 'email rate limit exceeded',
+    })
+
+    render(<Register />)
+    fireEvent.change(screen.getByPlaceholderText('Seu nome'), { target: { value: 'Nome' } })
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'new@example.com' } })
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByText(/Não foi possível criar a conta no momento/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy()
+  })
 })

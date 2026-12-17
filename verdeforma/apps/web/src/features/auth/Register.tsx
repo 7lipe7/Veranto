@@ -8,13 +8,29 @@ export function Register() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [retryError, setRetryError] = useState<{ message: string; onRetry: () => void } | null>(null)
   const navigate = useNavigate()
   const signUp = useAuthStore((state) => state.signUp)
   const loading = useAuthStore((state) => state.loading)
 
+  const isRetryableError = (err: any): boolean => {
+    if (!err) return false
+    if (err.name === 'AuthRetryableFetchError') return true
+    if (typeof err.status === 'number' && err.status >= 500) return true
+    if (err.status === 429) return true
+    const message = String(err?.message ?? '').toLowerCase()
+    return (
+      message.includes('rate limit') ||
+      message.includes('too many requests') ||
+      message.includes('temporarily unavailable') ||
+      message.includes('service unavailable')
+    )
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setRetryError(null)
 
     // Valida o formato do e-mail antes de cadastrar
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -43,10 +59,20 @@ export function Register() {
       )
       navigate('/login', { replace: true })
     } catch (err: any) {
+      console.error('[Register] signUp error:', err)
+
       const raw = err?.message ?? err?.error_description ?? err?.error ?? String(err ?? '')
       const msg = String(raw).toLowerCase()
 
-      console.error('[Register] signUp error:', err)
+      // Erro temporário do Supabase (HTTP 503, rate limit de e-mail, etc.)
+      if (isRetryableError(err)) {
+        setRetryError({
+          message:
+            'Não foi possível criar a conta no momento. O serviço está temporariamente indisponível. Tente novamente em instantes.',
+          onRetry: () => handleSubmit(e),
+        })
+        return
+      }
 
       if (
         msg.includes('already registered') ||
@@ -70,6 +96,19 @@ export function Register() {
 
       {error && (
         <div className="register__error">{error}</div>
+      )}
+
+      {retryError && (
+        <div className="register__error register__error--retry">
+          {retryError.message}
+          <button
+            type="button"
+            onClick={retryError.onRetry}
+            className="register__retry-button"
+          >
+            Tentar novamente
+          </button>
+        </div>
       )}
 
       <form className="register__form" onSubmit={handleSubmit}>

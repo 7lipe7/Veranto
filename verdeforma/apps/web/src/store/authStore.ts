@@ -47,15 +47,7 @@ export const useAuthStore = create<AuthState>()(
     },
 
     signUp: async (email, password, name) => {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { name },
-        },
-      })
-      if (error) throw error
-      return data
+      return signUpWithRetry(email, password, name)
     },
 
     signOut: async () => {
@@ -100,6 +92,70 @@ export const useAuthStore = create<AuthState>()(
     },
   })
 )
+
+/**
+ * Aguarda um determinado número de milissegundos.
+ */
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/**
+ * Verifica se um erro do Supabase é um erro temporário (5xx) que pode ser
+ * repetido com segurança, incluindo rate limits de e-mail (429) e
+ * falhas de serviço (503).
+ */
+function isRetryableAuthError(error: any): boolean {
+  if (!error) return false
+  // AuthRetryableFetchError ou status 5xx / 429 são retryáveis
+  if (error.name === 'AuthRetryableFetchError') return true
+  if (typeof error.status === 'number' && error.status >= 500) return true
+  if (error.status === 429) return true
+  const message = String(error?.message ?? '').toLowerCase()
+  return (
+    message.includes('rate limit') ||
+    message.includes('too many requests') ||
+    message.includes('temporarily unavailable') ||
+    message.includes('service unavailable')
+  )
+}
+
+/**
+ * Cadastra um usuário com retry exponencial para erros temporários do Supabase
+ * (ex.: HTTP 503, rate limit de e-mail). Tenta até 3 vezes com backoff.
+ */
+async function signUpWithRetry(
+  email: string,
+  password: string,
+  name: string,
+  maxAttempts = 3
+): Promise<Awaited<ReturnType<typeof supabase.auth.signUp>>['data']> {
+  let lastError: any = null
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name },
+        },
+      })
+      if (error) throw error
+      return data
+    } catch (error: any) {
+      lastError = error
+      // Se for a última tentativa ou o erro não for retryável, lança o erro
+      if (attempt === maxAttempts || !isRetryableAuthError(error)) {
+        throw error
+      }
+      // Backoff exponencial: 1s, 2s, 4s...
+      await sleep(Math.pow(2, attempt - 1) * 1000)
+    }
+  }
+
+  throw lastError
+}
 
 export function listenToAuthChanges() {
   supabase.auth.onAuthStateChange(
