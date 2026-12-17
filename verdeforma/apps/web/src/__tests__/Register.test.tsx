@@ -2,9 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { signUp, navigate } = vi.hoisted(() => ({
+const { signUp, navigate, showAlert } = vi.hoisted(() => ({
   signUp: vi.fn(),
   navigate: vi.fn(),
+  showAlert: {
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn(),
+    confirm: vi.fn(),
+  },
 }))
 
 vi.mock('@/store/authStore', () => ({
@@ -16,12 +23,15 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => navigate,
 }))
 
+vi.mock('@/lib/swal', () => ({
+  showAlert,
+}))
+
 import { Register } from '@/features/auth/Register'
 
 describe('Register', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubGlobal('alert', vi.fn())
   })
 
   it('rejects a signup response with no identities as an existing email', async () => {
@@ -37,7 +47,7 @@ describe('Register', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
 
     expect(await screen.findByText('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')).toBeTruthy()
-    expect(alert).not.toHaveBeenCalled()
+    expect(showAlert.success).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
   })
 
@@ -54,8 +64,9 @@ describe('Register', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
 
     expect(await screen.findByText('Preencha os dados para começar a usar o Veranto.')).toBeTruthy()
-    expect(alert).toHaveBeenCalledWith(
-      'Conta criada com sucesso! Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
+    expect(showAlert.success).toHaveBeenCalledWith(
+      'Conta criada com sucesso',
+      'Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
     )
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })
@@ -75,7 +86,7 @@ describe('Register', () => {
 
     expect(await screen.findByText(/Não foi possível criar a conta no momento/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy()
-    expect(alert).not.toHaveBeenCalled()
+    expect(showAlert.success).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
   })
 
@@ -108,9 +119,10 @@ describe('Register', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
-    // Se o retry funcionou, o alert de sucesso deve ser exibido
-    expect(alert).toHaveBeenCalledWith(
-      'Conta criada com sucesso! Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
+    // Se o retry funcionou, o showAlert de sucesso deve ser exibido
+    expect(showAlert.success).toHaveBeenCalledWith(
+      'Conta criada com sucesso',
+      'Verifique seu e-mail (new@example.com) e confirme seu cadastro antes de fazer login.'
     )
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
   })

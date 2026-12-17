@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva'
 import type { Group as GrupoKonva } from 'konva/lib/Group'
 import type { Transformer as TransformerKonva } from 'konva/lib/shapes/Transformer'
@@ -6,6 +6,7 @@ import type { KonvaEventObject } from 'konva/lib/Node'
 import type { BackgroundImageTransform, CanvasElement, Plant } from '@/types'
 import './PranchetaEditor.css'
 import { obterUrlImagemPlanta } from '@/lib/supabase'
+import { showAlert } from '@/lib/swal'
 
 export interface PranchetaEditorRef {
   exportar: (nomeArquivo: string) => void
@@ -73,43 +74,59 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     referenciaEtapa.current?.batchDraw()
   }, [])
 
-  const obterImagem = useCallback((origem: string): HTMLImageElement | null => {
+  /**
+   * Carrega uma imagem no cache sem disparar re-render.
+   * Retorna true se a imagem já estiver pronta no cache.
+   */
+  const precarregarImagem = useCallback((origem: string): boolean => {
+    if (!origem) return false
     let imagem = cacheImagens.current[origem]
+    if (imagem && imagem.complete && imagem.naturalWidth > 0) return true
     if (!imagem) {
       imagem = new window.Image()
       imagem.crossOrigin = 'anonymous'
       imagem.onload = () => {
+        cacheImagens.current[origem] = imagem
         atualizarImagens((revisao) => revisao + 1)
         redesenharEtapa()
       }
       imagem.onerror = () => {
         const imagemSemCors = new window.Image()
         imagemSemCors.onload = () => {
+          cacheImagens.current[origem] = imagemSemCors
           atualizarImagens((revisao) => revisao + 1)
           redesenharEtapa()
         }
         imagemSemCors.onerror = () => {
+          cacheImagens.current[origem] = imagemSemCors
           atualizarImagens((revisao) => revisao + 1)
         }
-        cacheImagens.current[origem] = imagemSemCors
         imagemSemCors.src = origem
       }
       imagem.src = origem
       cacheImagens.current[origem] = imagem
     }
-    return imagem.complete && imagem.naturalWidth > 0 ? imagem : null
+    return imagem.complete && imagem.naturalWidth > 0
   }, [redesenharEtapa])
+
+  /**
+   * Retorna a imagem do cache se já estiver carregada, senão null.
+   */
+  const obterImagemCache = useCallback((origem: string): HTMLImageElement | null => {
+    if (!origem) return null
+    const imagem = cacheImagens.current[origem]
+    return imagem && imagem.complete && imagem.naturalWidth > 0 ? imagem : null
+  }, [])
 
   // Carrega imagem de fundo em effect para evitar acesso a ref durante render
   useEffect(() => {
     if (!imagemFundo) {
-      // eslint-disable-next-line react/set-state-in-effect
       setImagemFundoCarregada(null)
       return
     }
-    const img = obterImagem(imagemFundo)
-    setImagemFundoCarregada(img)
-  }, [imagemFundo, obterImagem, revisaoImagens])
+    precarregarImagem(imagemFundo)
+    setImagemFundoCarregada(obterImagemCache(imagemFundo))
+  }, [imagemFundo, precarregarImagem, obterImagemCache])
 
   // Resolve URLs assinadas das plantas referenciadas pelos elementos
   useEffect(() => {
@@ -132,6 +149,19 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
     }
   }, [elementos, plantas])
 
+  // Pré-carrega imagens de plantas sempre que as URLs ou elementos mudam
+  useEffect(() => {
+    for (const elemento of elementos) {
+      if (!elemento.plantId) continue
+      const planta = plantas.find((item) => item.id === elemento.plantId)
+      const imagePath = planta?.image_path ?? null
+      const imagemSemFundoBase64 = imagensSemFundo[elemento.id]
+      const urlImagemPlanta = imagePath ? (urlsImagensPlantas[imagePath] ?? null) : null
+      const origem = imagemSemFundoBase64 ?? urlImagemPlanta ?? null
+      if (origem) precarregarImagem(origem)
+    }
+  }, [elementos, plantas, imagensSemFundo, urlsImagensPlantas, precarregarImagem])
+
   useImperativeHandle(ref, () => ({
     exportar: (nomeArquivo) => {
       const etapa = referenciaEtapa.current
@@ -143,7 +173,7 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
         link.click()
       } catch (erro) {
         if (erro instanceof DOMException && erro.name === 'SecurityError') {
-          window.alert('Não foi possível exportar: uma imagem usada na prancheta não permite acesso via CORS. Configure o servidor da imagem para permitir o acesso ou remova essa imagem.')
+          showAlert.error('Não foi possível exportar', 'Uma imagem usada na prancheta não permite acesso via CORS. Configure o servidor da imagem para permitir o acesso ou remova essa imagem.')
           return
         }
         throw erro
@@ -371,7 +401,11 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
                 const imagemSemFundoBase64 = imagensSemFundo[elemento.id]
                 const imagePath = planta?.image_path ?? null
                 const urlImagemPlanta = imagePath ? (urlsImagensPlantas[imagePath] ?? null) : null
-                const imagemPlanta = imagemSemFundoBase64 ? obterImagem(imagemSemFundoBase64) : (urlImagemPlanta ? obterImagem(urlImagemPlanta) : null)
+                const imagemPlanta = imagemSemFundoBase64
+                  ? obterImagemCache(imagemSemFundoBase64)
+                  : urlImagemPlanta
+                    ? obterImagemCache(urlImagemPlanta)
+                    : null
                 return (
                   <Group
                     key={elemento.id}

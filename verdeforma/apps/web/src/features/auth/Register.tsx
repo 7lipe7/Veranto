@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import { showAlert } from '@/lib/swal'
 import './Register.css'
 
 export function Register() {
@@ -53,8 +54,9 @@ export function Register() {
         return
       }
 
-      alert(
-        `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
+      await showAlert.success(
+        'Conta criada com sucesso',
+        `Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
       )
       navigate('/login', { replace: true })
     } catch (err: any) {

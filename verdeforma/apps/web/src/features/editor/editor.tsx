@@ -5,6 +5,7 @@ import { useProjectsStore } from '@/store/projectsStore'
 import { useEditorStore } from '@/store/editorStore'
 import { useCatalogStore } from '@/store/catalogStore'
 import { obterUrlFotoProjeto, obterUrlImagemPlanta } from '@/lib/supabase'
+import { showAlert } from '@/lib/swal'
 import type { CanvasElement, Plant } from '@/types'
 import { getPhoto } from '@/lib/idb'
 import { ControlesTela } from './ControlesTela'
@@ -215,7 +216,7 @@ export function Editor() {
 
       await removerFundoDoElemento(idSelecionado, base64)
     } catch (erro) {
-      alert(`Erro ao remover fundo: ${erro instanceof Error ? erro.message : String(erro)}`)
+      showAlert.error('Erro ao remover fundo', erro instanceof Error ? erro.message : String(erro))
     }
   }, [idSelecionado, elementos, plantas, removerFundoDoElemento])
 
@@ -246,9 +247,7 @@ export function Editor() {
       )
       setMenuAberto(false)
     } catch (erro) {
-      window.alert(
-        `Erro ao salvar projeto: ${erro instanceof Error ? erro.message : String(erro)}`,
-      )
+      showAlert.error('Erro ao salvar projeto', erro instanceof Error ? erro.message : String(erro))
     }
   }, [projeto, salvarDocumento])
 

@@ -4,6 +4,7 @@ import type { LocalProject } from '@/lib/idb'
 import { getPhoto } from '@/lib/idb'
 import { downloadProjectPhoto, getProjectPhoto } from '@/lib/projectPhoto'
 import { Image as ImageIcon } from 'lucide-react'
+import { showAlert } from '@/lib/swal'
 import './ProjectCard.css'
 
 export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen: (id: string) => void }) {
@@ -69,7 +70,7 @@ export function ProjectCard({ project, onOpen }: { project: LocalProject; onOpen
     try {
       await downloadProjectPhoto(project)
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Não foi possível salvar a foto.')
+      showAlert.error(error instanceof Error ? error.message : 'Não foi possível salvar a foto.')
     } finally {
       setSavingPhoto(false)
     }

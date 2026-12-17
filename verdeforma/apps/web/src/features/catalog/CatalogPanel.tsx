@@ -3,6 +3,7 @@ import { useCatalogStore } from '@/store/catalogStore'
 import { Search, Menu, LayoutDashboard, Plus, Trash2 } from 'lucide-react'
 import type { Plant } from '@/types'
 import { obterUrlImagemPlanta } from '@/lib/supabase'
+import { showAlert } from '@/lib/swal'
 import './CatalogPanel.css'
 
 const NOMES_CATEGORIAS: Record<string, string> = {
@@ -76,11 +77,12 @@ export function CatalogPanel({ aoAdicionarPlanta, aoCadastrarPlanta }: Proprieda
   }, [plantas, busca, categoria, obterFiltradas])
 
   const excluirPlanta = async (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir esta planta?') === false) return
+    const confirmado = await showAlert.confirm('Tem certeza que deseja excluir esta planta?')
+    if (!confirmado) return
     try {
       await useCatalogStore.getState().deletePlant(id)
     } catch (err) {
-      alert('Erro ao excluir planta: ' + (err instanceof Error ? err.message : 'Ocorreu um erro'))
+      showAlert.error('Erro ao excluir planta', err instanceof Error ? err.message : 'Ocorreu um erro')
     }
   }
 

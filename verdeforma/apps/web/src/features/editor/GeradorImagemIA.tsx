@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { RotateCcw, Trash2, Zap } from 'lucide-react'
 import { gerarImagemAi, criarImagemGeradaIA, dataUrlDeBase64 } from '@/lib/ai'
+import { showAlert } from '@/lib/swal'
 import type { ImagemGeradaIA } from '@/types'
 import './GeradorImagemIA.css'
 
@@ -72,7 +73,7 @@ export function GeradorImagemIA({
       })
 
       if (!resultado.sucesso) {
-        alert(`Erro ao gerar imagem com IA: ${resultado.erro}`)
+      showAlert.error('Erro ao gerar imagem com IA', resultado.erro)
         return
       }
 
@@ -82,9 +83,7 @@ export function GeradorImagemIA({
       setPreview(url)
       setImagemGerada(imagem)
     } catch (erro) {
-      alert(
-        `Erro inesperado ao gerar imagem: ${erro instanceof Error ? erro.message : String(erro)}`,
-      )
+      showAlert.error('Erro inesperado ao gerar imagem', erro instanceof Error ? erro.message : String(erro))
     } finally {
       setGerando(false)
     }
