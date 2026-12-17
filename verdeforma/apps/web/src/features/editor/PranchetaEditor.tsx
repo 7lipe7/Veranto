@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Group, Image, Layer, Rect, Stage, Text, Transformer } from 'react-konva'
 import type { Group as GrupoKonva } from 'konva/lib/Group'
 import type { Transformer as TransformerKonva } from 'konva/lib/shapes/Transformer'
@@ -59,7 +59,6 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
   const referenciaVisor = useRef<HTMLDivElement>(null)
   const cacheImagens = useRef<Record<string, HTMLImageElement>>({})
   const inicioMovimento = useRef<InicioMovimento | null>(null)
-  const [revisaoImagens, atualizarImagens] = useState(0)
   const [tamanhoVisor, setTamanhoVisor] = useState({ largura: 0, altura: 0 })
   const [deslocamento, setDeslocamento] = useState({ x: 0, y: 0 })
   const [movendo, setMovendo] = useState(false)
@@ -87,19 +86,16 @@ export const PranchetaEditor = forwardRef<PranchetaEditorRef, PropriedadesEditor
       imagem.crossOrigin = 'anonymous'
       imagem.onload = () => {
         cacheImagens.current[origem] = imagem
-        atualizarImagens((revisao) => revisao + 1)
         redesenharEtapa()
       }
       imagem.onerror = () => {
         const imagemSemCors = new window.Image()
         imagemSemCors.onload = () => {
           cacheImagens.current[origem] = imagemSemCors
-          atualizarImagens((revisao) => revisao + 1)
           redesenharEtapa()
         }
         imagemSemCors.onerror = () => {
           cacheImagens.current[origem] = imagemSemCors
-          atualizarImagens((revisao) => revisao + 1)
         }
         imagemSemCors.src = origem
       }
