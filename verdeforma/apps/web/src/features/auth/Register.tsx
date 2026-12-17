@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import { supabase } from '@/lib/supabase'
 import './Register.css'
 
 export function Register() {
@@ -23,22 +24,47 @@ export function Register() {
       return
     }
 
+    // Verifica se o e-mail já está cadastrado tentando fazer login
+    try {
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
+
+      if (!loginError) {
+        // Login funcionou: o e-mail já existe e está confirmado
+        setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
+        return
+      }
+
+      const loginMsg = String(loginError?.message || '').toLowerCase()
+      if (
+        loginMsg.includes('email not confirmed') ||
+        loginMsg.includes('email_confirmation')
+      ) {
+        // O e-mail existe mas ainda não foi confirmado
+        setError('Este e-mail já está cadastrado. Verifique seu e-mail para confirmar sua conta.')
+        return
+      }
+      // Se for "Invalid login", o e-mail pode não existir: prossegue com o cadastro
+    } catch {
+      // Ignora erros inesperados na verificação e prossegue com o cadastro
+    }
+
     try {
       const data = await signUp(email, password, name)
 
       console.log('[Register] signUp response:', data)
 
-      // Só considera sucesso se o Supabase retornou um usuário com id válido
-      if (data?.user?.id) {
-        alert(
-          `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
-        )
-        navigate('/login', { replace: true })
+      if (!data?.user?.id) {
+        setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
         return
       }
 
-      // Sem usuário válido retornado: e-mail já cadastrado ou cadastro rejeitado
-      setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
+      alert(
+        `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
+      )
+      navigate('/login', { replace: true })
     } catch (err: any) {
       const raw = err?.message ?? err?.error_description ?? err?.error ?? String(err ?? '')
       const msg = String(raw).toLowerCase()
