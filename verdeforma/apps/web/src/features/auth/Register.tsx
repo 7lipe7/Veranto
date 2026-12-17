@@ -26,11 +26,21 @@ export function Register() {
     try {
       await signUp(email, password, name)
       alert(
-        `Cadastro criado com sucesso! Verifique seu e-mail (${email}) e confirme sua conta antes de fazer login.`
+        `Conta criada com sucesso! Verifique seu e-mail (${email}) e confirme seu cadastro antes de fazer login.`
       )
       navigate('/login', { replace: true })
     } catch (err: any) {
-      setError(err.message || 'Erro ao criar conta. Tente novamente.')
+      const msg = err.message || ''
+      if (
+        msg.includes('already registered') ||
+        msg.includes('User already registered') ||
+        msg.includes('duplicate') ||
+        msg.includes('já cadastrado')
+      ) {
+        setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
+        return
+      }
+      setError(msg || 'Erro ao criar conta. Tente novamente.')
     }
   }
 
