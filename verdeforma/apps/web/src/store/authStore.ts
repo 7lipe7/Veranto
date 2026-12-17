@@ -14,7 +14,7 @@ interface AuthState {
   setUser: (user: User | null) => void
   setLoading: (loading: boolean) => void
   signIn: (email: string, password: string) => Promise<void>
-  signUp: (email: string, password: string, name: string) => Promise<{ user: { id: string; email: string | null } | null; session: Session | null } | null>
+  signUp: (email: string, password: string, name: string) => Promise<Awaited<ReturnType<typeof supabase.auth.signUp>>['data']>
   signOut: () => Promise<void>
   restoreSession: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
@@ -55,7 +55,7 @@ export const useAuthStore = create<AuthState>()(
         },
       })
       if (error) throw error
-      return data as { user: { id: string; email: string | null } | null; session: Session | null } | null
+      return data
     },
 
     signOut: async () => {

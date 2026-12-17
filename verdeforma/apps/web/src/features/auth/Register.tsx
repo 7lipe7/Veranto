@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
-import { supabase } from '@/lib/supabase'
 import './Register.css'
 
 export function Register() {
@@ -24,39 +23,17 @@ export function Register() {
       return
     }
 
-    // Verifica se o e-mail já está cadastrado tentando fazer login
     try {
-      const { error: loginError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
+      const data = await signUp(email, password, name)
 
-      if (!loginError) {
-        // Login funcionou: o e-mail já existe e está confirmado
+      const user = data?.user
+      if (!user?.id) {
         setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
         return
       }
 
-      const loginMsg = String(loginError?.message || '').toLowerCase()
-      if (
-        loginMsg.includes('email not confirmed') ||
-        loginMsg.includes('email_confirmation')
-      ) {
-        // O e-mail existe mas ainda não foi confirmado
-        setError('Este e-mail já está cadastrado. Verifique seu e-mail para confirmar sua conta.')
-        return
-      }
-      // Se for "Invalid login", o e-mail pode não existir: prossegue com o cadastro
-    } catch {
-      // Ignora erros inesperados na verificação e prossegue com o cadastro
-    }
-
-    try {
-      const data = await signUp(email, password, name)
-
-      console.log('[Register] signUp response:', data)
-
-      if (!data?.user?.id) {
+      // Supabase returns an empty identities array when an email is already registered.
+      if (!user.identities?.length) {
         setError('Este e-mail já está cadastrado. Faça login ou use outro e-mail.')
         return
       }
@@ -111,6 +88,7 @@ export function Register() {
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="register__input"
@@ -122,6 +100,7 @@ export function Register() {
           <input
             type="password"
             required
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="register__input"
