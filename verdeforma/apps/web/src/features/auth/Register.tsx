@@ -15,9 +15,20 @@ export function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    // Valida o formato do e-mail antes de cadastrar
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      setError('Por favor, insira um e-mail válido.')
+      return
+    }
+
     try {
       await signUp(email, password, name)
-      navigate('/dashboard', { replace: true })
+      alert(
+        `Cadastro criado com sucesso! Verifique seu e-mail (${email}) e confirme sua conta antes de fazer login.`
+      )
+      navigate('/login', { replace: true })
     } catch (err: any) {
       setError(err.message || 'Erro ao criar conta. Tente novamente.')
     }
