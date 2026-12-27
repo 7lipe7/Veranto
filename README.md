@@ -1,4 +1,4 @@
-# VERDEFORMA
+# Veranto
 ## Documento de Especificação do Projeto
 
 **Versão:** 1.0  
@@ -10,7 +10,7 @@
 
 # 1. RESUMO DO PROJETO
 
-O VerdeForma é uma plataforma web de paisagismo que permite criar projetos visuais a partir de fotografias reais de jardins, quintais, fachadas, varandas e outras áreas externas.
+O Veranto é uma plataforma web de paisagismo que permite criar projetos visuais a partir de fotografias reais de jardins, quintais, fachadas, varandas e outras áreas externas.
 
 A aplicação oferece um editor visual no qual o usuário pode adicionar plantas, árvores, arbustos, vasos, pedras e elementos decorativos sobre uma fotografia. Esses elementos podem ser arrastados, redimensionados, girados, duplicados e excluídos.
 
