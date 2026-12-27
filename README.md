@@ -1,43 +1,43 @@
-# Veranto
+# VERANTO
 ## Documento de Especificação do Projeto
 
-**Versão:** 1.0  
-**Data:** Outubro de 2026  
-**Tipo:** PWA instalável de paisagismo visual<br>
-**Público-alvo:** Pessoas que desejam planejar jardins e profissionais de paisagismo.
+**Versão:** 1.1  
+**Data:** Dezembro de 2026  
+**Tipo:** Progressive Web App (PWA) de paisagismo visual  
+**Público-alvo:** Usuários domésticos e profissionais de paisagismo.
 
 ---
 
 # 1. RESUMO DO PROJETO
 
-O Veranto é uma plataforma web de paisagismo que permite criar projetos visuais a partir de fotografias reais de jardins, quintais, fachadas, varandas e outras áreas externas.
+O **Veranto** é uma plataforma web de paisagismo que permite criar projetos visuais a partir de fotografias reais de jardins, quintais, fachadas, varandas e outras áreas externas.
 
-A aplicação oferece um editor visual no qual o usuário pode adicionar plantas, árvores, arbustos, vasos, pedras e elementos decorativos sobre uma fotografia. Esses elementos podem ser arrastados, redimensionados, girados, duplicados e excluídos.
+A aplicação disponibilizará um editor visual no qual o usuário poderá adicionar plantas, árvores, arbustos, vasos, pedras e elementos decorativos sobre uma fotografia. Esses elementos poderão ser movimentados, redimensionados, girados, duplicados e excluídos individualmente.
 
-A aplicação será uma Progressive Web App (PWA), instalável em dispositivos compatíveis. O usuário poderá abrir projetos já baixados, criar e editar projetos sem conexão; as alterações serão salvas no dispositivo e sincronizadas com a conta quando a conexão voltar.
+A aplicação será desenvolvida como uma Progressive Web App (PWA), instalável em dispositivos compatíveis. O usuário poderá acessar projetos previamente armazenados no dispositivo, criar e editar projetos offline e sincronizar as alterações com sua conta quando a conexão for restabelecida.
 
-O sistema contará com um dashboard inicial que apresenta os projetos já criados e um botão para iniciar novos projetos.
+O sistema contará com um dashboard inicial que apresentará os projetos do usuário, permitindo organizá-los, pesquisá-los e iniciar novas composições.
 
-O objetivo principal é facilitar o planejamento visual de jardins sem exigir conhecimentos avançados de desenho técnico ou softwares profissionais de arquitetura.
+O objetivo principal é facilitar o planejamento visual de jardins sem exigir conhecimentos avançados de desenho técnico ou a utilização de softwares profissionais de arquitetura e paisagismo.
 
-Futuramente, o VerdeForma poderá incorporar inteligência artificial para gerar visualizações realistas, além de ferramentas de orçamento, relatórios e recursos específicos para profissionais.
+Futuramente, o Veranto poderá incorporar inteligência artificial para gerar visualizações realistas, além de ferramentas de orçamento, relatórios e funcionalidades específicas para profissionais.
 
 ## 1.1. Objetivo geral
 
-Desenvolver uma plataforma intuitiva que permita planejar, editar, salvar e apresentar projetos de paisagismo utilizando fotografias reais como referência.
+Desenvolver uma plataforma intuitiva que permita planejar, editar, armazenar e apresentar projetos de paisagismo utilizando fotografias reais como referência.
 
 ## 1.2. Objetivos específicos
 
-- Criar um dashboard com os projetos do usuário.
+- Desenvolver um dashboard para gerenciamento dos projetos.
 - Permitir a criação de projetos com ou sem fotografia.
-- Desenvolver um editor visual interativo.
-- Disponibilizar um catálogo pesquisável de plantas.
+- Implementar um editor visual interativo.
+- Disponibilizar um catálogo pesquisável de plantas e elementos decorativos.
 - Permitir manipulação dos elementos com mouse e toque.
-- Implementar salvamento e carregamento dos projetos.
-- Permitir criar e editar projetos offline, sincronizando alterações quando houver conexão.
-- Permitir instalar e abrir a aplicação como PWA em dispositivos compatíveis.
-- Permitir exportação das composições como imagem.
-- Garantir segurança e privacidade dos projetos.
+- Implementar salvamento automático e recuperação dos projetos.
+- Permitir edição offline com persistência local e sincronização posterior.
+- Disponibilizar instalação e utilização como PWA em navegadores compatíveis.
+- Permitir exportação das composições em formato PNG.
+- Garantir segurança, privacidade e isolamento dos projetos.
 - Preparar a arquitetura para futuras integrações com inteligência artificial.
 
 # 2. PÚBLICO-ALVO
@@ -48,65 +48,65 @@ Pessoas que desejam modificar o próprio jardim, quintal, varanda, fachada ou á
 
 Principais necessidades:
 
-- Visualizar possíveis mudanças antes de comprar plantas.
+- Visualizar possíveis mudanças antes de adquirir plantas.
 - Experimentar diferentes combinações.
 - Comparar alternativas de decoração.
-- Planejar a distribuição das plantas.
+- Planejar a distribuição dos elementos.
 - Compartilhar ideias com familiares ou profissionais.
 
 ## 2.2. Profissionais de paisagismo
 
-Paisagistas autônomos e pequenos escritórios que precisam criar propostas visuais para clientes.
+Paisagistas autônomos e pequenos escritórios que precisam desenvolver propostas visuais para clientes.
 
 Principais necessidades:
 
 - Desenvolver conceitos visuais rapidamente.
-- Apresentar alternativas de composição.
+- Apresentar diferentes alternativas de composição.
 - Organizar projetos por cliente ou ambiente.
 - Exportar imagens para apresentações.
 - Reduzir o tempo gasto na elaboração de propostas iniciais.
 
-O MVP atenderá ambos os públicos com uma experiência comum. Funcionalidades avançadas para profissionais poderão ser desenvolvidas após a validação inicial.
+O MVP atenderá ambos os públicos por meio de uma experiência comum. Funcionalidades avançadas voltadas aos profissionais serão consideradas em versões posteriores.
 
 # 3. PROPOSTA DE VALOR
 
-O principal diferencial do VerdeForma será oferecer controle manual sobre a composição do jardim.
+O principal diferencial do Veranto será oferecer controle manual sobre a composição do jardim.
 
-Em vez de depender exclusivamente de uma imagem gerada automaticamente por inteligência artificial, o usuário poderá escolher cada elemento e controlar sua posição, tamanho e rotação.
+Em vez de depender exclusivamente de imagens geradas automaticamente por inteligência artificial, o usuário poderá escolher individualmente cada elemento e controlar sua posição, dimensão, rotação e sobreposição.
 
-A proposta de valor é:
+**Proposta de valor:**
 
-**"Projete seu jardim do seu jeito."**
+"Projete seu jardim do seu jeito."
 
 O produto combinará:
 
-- Fotografia real como base.
-- Catálogo de plantas e objetos.
+- Fotografias reais como referência.
+- Catálogo de plantas e elementos decorativos.
 - Editor visual interativo.
-- Organização dos projetos.
-- Salvamento na conta do usuário.
+- Organização e gerenciamento de projetos.
+- Salvamento local e sincronização com a nuvem.
 - Exportação de imagens.
-- Possibilidade de integração futura com IA.
+- Possibilidade de integração futura com inteligência artificial.
 
 # 4. FUNCIONALIDADES DO SISTEMA
 
 ## 4.1. Dashboard inicial
 
-O dashboard será a página principal após o login.
+O dashboard será a página principal após a autenticação.
 
-Sua função será apresentar os projetos existentes e facilitar a criação de novos.
+Sua finalidade será apresentar os projetos existentes e facilitar a criação de novas composições.
 
 ### Elementos da interface
 
-- Logotipo e nome VerdeForma.
+- Logotipo e nome Veranto.
 - Menu de perfil do usuário.
 - Título "Meus projetos".
 - Texto introdutório.
 - Botão principal "+ Novo projeto".
 - Campo de pesquisa.
 - Opções de ordenação.
-- Grade de projetos recentes.
-- Menu de ações para cada projeto.
+- Grade de projetos.
+- Indicadores de conexão e sincronização.
 
 ### Cards dos projetos
 
@@ -115,8 +115,9 @@ Cada projeto será apresentado em um card contendo:
 - Imagem de pré-visualização.
 - Nome do projeto.
 - Data da última edição.
+- Indicador de sincronização.
 - Ação para abrir o projeto.
-- Menu contextual.
+- Menu de ações.
 
 ### Ações disponíveis
 
@@ -129,18 +130,18 @@ Cada projeto será apresentado em um card contendo:
 
 ### Estado vazio
 
-Quando o usuário ainda não tiver projetos, o dashboard deverá apresentar uma mensagem de boas-vindas e o botão "Criar meu primeiro projeto".
+Quando o usuário ainda não possuir projetos, o dashboard deverá apresentar uma mensagem de boas-vindas e o botão "Criar meu primeiro projeto".
 
 ## 4.2. Criação de projeto
 
-Ao clicar em "+ Novo projeto", o usuário iniciará o fluxo de criação.
+Ao selecionar "+ Novo projeto", o usuário iniciará o fluxo de criação.
 
 ### Informações solicitadas
 
 - Nome do projeto.
 - Fotografia de referência, opcional.
 
-Exemplos de nomes:
+Exemplos:
 
 - Jardim dos fundos.
 - Fachada da casa.
@@ -150,60 +151,70 @@ Exemplos de nomes:
 
 ### Fluxo de criação
 
-1. O usuário clica em "Novo projeto".
+1. O usuário seleciona "Novo projeto".
 2. Informa o nome do projeto.
 3. Envia uma fotografia ou escolhe começar com uma tela em branco.
 4. O sistema valida as informações.
-5. O projeto é criado.
+5. O projeto é criado e persistido.
 6. O usuário é encaminhado ao editor visual.
 
-O fluxo deverá ser curto e intuitivo, sem formulários extensos.
+O fluxo deverá ser curto e intuitivo, evitando formulários extensos.
 
 ## 4.3. Editor visual de paisagismo
 
 O editor será o componente central da aplicação.
 
-A interface utilizará uma fotografia como fundo e permitirá adicionar elementos gráficos sobre ela.
+A interface utilizará uma fotografia como plano de fundo e permitirá adicionar elementos gráficos sobre ela.
 
 ### Ferramentas principais
 
 - Importação e visualização de fotografias.
 - Catálogo lateral de plantas.
 - Pesquisa de elementos.
-- Arrastar elementos para o canvas.
-- Mover objetos.
-- Redimensionar objetos.
-- Girar objetos.
-- Duplicar objetos.
-- Excluir objetos.
-- Alterar a ordem das camadas.
+- Adição de elementos ao canvas.
+- Movimentação de objetos.
+- Redimensionamento.
+- Rotação.
+- Duplicação.
+- Exclusão.
+- Reordenação das camadas.
 - Desfazer e refazer operações.
-- Zoom da área de trabalho.
+- Controle de zoom.
 - Salvamento automático.
-- Exportação do projeto.
+- Exportação da composição.
 
 ### Manipulação dos elementos
 
-Cada elemento deverá possuir uma posição, dimensões, rotação e ordem de sobreposição.
+Cada elemento deverá possuir:
 
-Ao selecionar uma planta, o usuário verá controles para modificar suas propriedades.
+- Identificador único.
+- Referência ao elemento do catálogo.
+- Posição horizontal e vertical.
+- Largura e altura.
+- Ângulo de rotação.
+- Ordem de sobreposição.
+- Estado de bloqueio.
 
-O redimensionamento deverá preservar a proporção da imagem por padrão, evitando distorções visuais.
+Ao selecionar uma planta, o usuário visualizará controles para modificar suas propriedades.
+
+O redimensionamento deverá preservar a proporção original da imagem por padrão, evitando distorções.
 
 ### Camadas do editor
 
 O canvas será organizado em quatro camadas principais:
 
-1. BackgroundLayer: fotografia original.
-2. GardenElementsLayer: plantas, árvores, vasos e objetos.
-3. SelectionLayer: seleção e controles de transformação.
-4. GuidesLayer: guias temporárias de alinhamento.
+1. **BackgroundLayer:** fotografia original ou plano de fundo.
+2. **GardenElementsLayer:** plantas, árvores, vasos e objetos.
+3. **SelectionLayer:** seleção e controles de transformação.
+4. **GuidesLayer:** guias temporárias de alinhamento.
 
-A fotografia de fundo deverá permanecer bloqueada para evitar movimentações acidentais.
+A fotografia de fundo deverá permanecer bloqueada contra movimentações acidentais.
+
+Os controles de seleção e as guias não deverão fazer parte da imagem exportada.
 
 ## 4.4. Catálogo de plantas
 
-O catálogo permitirá encontrar rapidamente os elementos utilizados nos projetos.
+O catálogo permitirá localizar rapidamente os elementos utilizados nos projetos.
 
 ### Categorias iniciais
 
@@ -218,7 +229,7 @@ O catálogo permitirá encontrar rapidamente os elementos utilizados nos projeto
 - Pedras decorativas.
 - Caminhos e elementos complementares.
 
-### Informações por planta
+### Informações por elemento
 
 - Nome popular.
 - Nome científico, quando disponível.
@@ -231,11 +242,13 @@ O catálogo permitirá encontrar rapidamente os elementos utilizados nos projeto
 
 O MVP poderá começar com um catálogo pequeno e cuidadosamente selecionado.
 
-As imagens utilizadas deverão ser próprias, licenciadas ou possuir autorização adequada.
+As imagens utilizadas deverão ser próprias, licenciadas ou possuir autorização adequada para utilização comercial.
+
+O catálogo deverá disponibilizar os dados e as imagens necessários para a edição de projetos previamente baixados.
 
 ## 4.5. Gerenciamento de projetos
 
-O sistema deverá permitir que o usuário mantenha seus projetos organizados.
+O sistema deverá permitir que o usuário organize seus projetos.
 
 Funcionalidades:
 
@@ -247,7 +260,13 @@ Funcionalidades:
 - Pesquisar projetos.
 - Ordenar projetos.
 - Salvar alterações.
-- Recuperar a composição ao reabrir o editor.
+- Recuperar composições.
+- Identificar projetos com alterações pendentes.
+- Identificar projetos sincronizados e projetos com falha de sincronização.
+
+A exclusão de projetos deverá considerar os arquivos associados, evitando a permanência de imagens sem referência.
+
+Quando houver alterações pendentes, a exclusão deverá solicitar confirmação e preservar a possibilidade de recuperação do trabalho.
 
 ## 4.6. Exportação
 
@@ -255,46 +274,62 @@ O usuário poderá exportar a composição visual como imagem PNG.
 
 A exportação deverá incluir:
 
-- Fotografia de fundo.
+- Fotografia de fundo, quando existente.
 - Plantas adicionadas.
 - Elementos decorativos.
 - Composição final.
 
-Os controles do editor não deverão aparecer na imagem exportada.
+Os controles do editor, guias e indicadores de seleção não deverão aparecer na imagem exportada.
 
-A geração de PDF com capa, informações do projeto e lista de plantas poderá ser adicionada em uma versão posterior.
+A exportação deverá respeitar as dimensões do canvas e considerar as restrições de memória e processamento do dispositivo.
+
+A geração de PDF com capa, informações do projeto e lista de plantas poderá ser adicionada posteriormente.
 
 # 5. EXPERIÊNCIA DO USUÁRIO
 
 ## 5.1. Primeiro acesso
 
-1. O usuário acessa o VerdeForma.
+1. O usuário acessa o Veranto.
 2. Cria uma conta ou entra com suas credenciais.
 3. É encaminhado ao dashboard.
 4. Visualiza seus projetos ou o estado vazio.
-5. Clica em "Novo projeto".
+5. Seleciona "Novo projeto".
 6. Informa o nome e seleciona uma fotografia.
 7. O sistema abre o editor.
 8. O usuário adiciona e organiza as plantas.
-9. Salva o projeto.
-10. Retorna ao dashboard e encontra o projeto na lista.
+9. O sistema salva as alterações.
+10. O usuário retorna ao dashboard e encontra o projeto na lista.
 
 ## 5.2. Retorno ao sistema
 
-1. O usuário entra na plataforma.
-2. Visualiza os projetos recentes.
-3. Seleciona um projeto.
-4. O sistema carrega a composição salva.
-5. O usuário continua a edição.
-6. As alterações são persistidas.
+1. O usuário acessa a plataforma.
+2. Realiza a autenticação quando houver conexão.
+3. Visualiza seus projetos disponíveis.
+4. Seleciona um projeto.
+5. O sistema carrega a composição salva.
+6. O usuário continua a edição.
+7. As alterações são persistidas localmente e sincronizadas com a nuvem quando possível.
 
-O usuário deverá conseguir fechar a aplicação e retornar posteriormente sem perder as informações já salvas.
+O usuário deverá conseguir fechar a aplicação e retornar posteriormente sem perder as alterações efetivamente persistidas.
+
+## 5.3. Estados de salvamento e sincronização
+
+A interface deverá distinguir os seguintes estados:
+
+- **Salvando:** alteração aguardando persistência local.
+- **Salvo no dispositivo:** alteração armazenada no IndexedDB.
+- **Pendente de sincronização:** alteração local ainda não enviada à nuvem.
+- **Sincronizado:** alteração confirmada pelo Supabase.
+- **Erro de sincronização:** tentativa de envio falhou.
+- **Conflito:** existem alterações divergentes entre as versões local e remota.
+
+A interface nunca deverá apresentar uma alteração como sincronizada antes da confirmação do servidor.
 
 # 6. TELAS E ROTAS
 
 ## 6.1. Login
 
-Rota: /login
+Rota: `/login`
 
 Elementos:
 
@@ -306,26 +341,28 @@ Elementos:
 
 ## 6.2. Cadastro
 
-Rota: /register
+Rota: `/register`
 
 Elementos:
 
-- Nome.
-- E-mail.
-- Senha.
-- Confirmação e validação dos dados.
+- Campo de nome.
+- Campo de e-mail.
+- Campo de senha.
+- Confirmação de senha.
+- Validação dos dados.
 - Botão para criar conta.
 
 ## 6.3. Dashboard
 
-Rota: /dashboard
+Rota: `/dashboard`
 
 Elementos:
 
 - Cabeçalho.
 - Projetos recentes.
-- Projetos locais e estado de sincronização.
-- Indicador de conexão e de alterações pendentes.
+- Projetos locais e remotos.
+- Indicador de conexão.
+- Indicador de sincronização.
 - Pesquisa.
 - Ordenação.
 - Botão "Novo projeto".
@@ -333,18 +370,19 @@ Elementos:
 
 ## 6.4. Criação de projeto
 
-Rota: /projects/new
+Rota: `/projects/new`
 
 Elementos:
 
 - Campo para nome.
 - Upload da fotografia.
+- Pré-visualização da fotografia.
 - Opção para começar sem fotografia.
 - Botão para criar projeto.
 
 ## 6.5. Editor
 
-Rota: /editor/:projectId
+Rota: `/editor/:projectId`
 
 Elementos:
 
@@ -353,25 +391,25 @@ Elementos:
 - Catálogo de plantas.
 - Painel de propriedades.
 - Controles de transformação.
-- Histórico.
+- Histórico de operações.
 - Status de salvamento.
 - Status de conexão e sincronização.
 - Botão de exportação.
 
 ## 6.6. Apresentação
 
-Rota: /projects/:projectId
+Rota: `/projects/:projectId`
 
 Elementos:
 
 - Composição final.
 - Nome do projeto.
 - Informações básicas.
-- Opção para compartilhar futuramente.
+- Opção de compartilhamento, em versão futura.
 
 ## 6.7. Perfil
 
-Rota: /profile
+Rota: `/profile`
 
 Elementos:
 
@@ -382,9 +420,11 @@ Elementos:
 
 # 7. ARQUITETURA TÉCNICA
 
-A aplicação será desenvolvida como uma PWA responsiva, instalável em navegadores compatíveis, com arquitetura modular e suporte à edição offline.
+A aplicação será desenvolvida como uma PWA responsiva, com arquitetura modular e suporte à edição offline.
 
-A recomendação é evitar microserviços no MVP para manter o desenvolvimento simples.
+A arquitetura deverá priorizar simplicidade, separação de responsabilidades, segurança e facilidade de manutenção.
+
+Não será adotada uma arquitetura de microsserviços no MVP.
 
 ## 7.1. Frontend
 
@@ -393,7 +433,7 @@ Tecnologias:
 - React.
 - TypeScript.
 - Vite.
-- vite-plugin-pwa para integração do manifesto e do service worker.
+- vite-plugin-pwa.
 - React Router.
 - React Konva.
 - Zustand.
@@ -401,13 +441,15 @@ Tecnologias:
 
 Responsabilidades:
 
-- Interface.
+- Interface do usuário.
 - Dashboard.
-- Autenticação visual.
-- Editor.
+- Fluxos de autenticação.
+- Editor visual.
 - Catálogo.
+- Gerenciamento dos projetos.
 - Estado das composições.
 - Navegação.
+- Persistência local.
 - Exportação pelo navegador.
 - Indicação da conexão e da situação de sincronização.
 
@@ -426,30 +468,50 @@ Responsabilidades:
 - Seleção.
 - Redimensionamento.
 - Rotação.
-- Ordem das camadas.
+- Reordenação das camadas.
 - Interação com mouse e toque.
+- Exportação da composição.
 
-## 7.3. Banco de dados e autenticação
+## 7.3. Gerenciamento de estado
 
-Tecnologia recomendada: Supabase.
+Tecnologia:
+
+- Zustand.
+
+Responsabilidades:
+
+- Manter o estado da composição.
+- Controlar o elemento selecionado.
+- Gerenciar operações do editor.
+- Controlar o histórico de desfazer e refazer.
+- Gerenciar estados de salvamento.
+- Coordenar alterações entre editor e persistência local.
+
+O estado de interface não deverá ser confundido com a persistência dos dados. A confirmação de uma operação como salva dependerá da gravação efetiva no IndexedDB.
+
+## 7.4. Banco de dados e autenticação
+
+Tecnologia:
+
+- Supabase.
 
 Serviços utilizados:
 
 - PostgreSQL.
 - Supabase Auth.
 - Supabase Storage.
-- Row Level Security.
+- Row Level Security (RLS).
 
 Responsabilidades:
 
 - Cadastro de usuários.
 - Autenticação.
 - Armazenamento dos projetos sincronizados.
-- Catálogo de plantas.
+- Gerenciamento do catálogo de plantas.
 - Armazenamento das fotografias.
-- Controle de acesso.
+- Controle de acesso aos dados.
 
-## 7.4. Backend
+## 7.5. Backend
 
 Tecnologias:
 
@@ -457,137 +519,243 @@ Tecnologias:
 - Express.
 - TypeScript.
 
-O backend será utilizado para operações que exijam lógica de servidor, integração com serviços externos, geração de documentos e futuras chamadas de IA.
+O backend será utilizado para operações que exijam lógica de servidor, integração com serviços externos, geração de documentos e futuras chamadas de inteligência artificial.
 
-As operações comuns de leitura e gravação poderão utilizar o cliente Supabase diretamente, desde que estejam protegidas por políticas de acesso adequadas.
+As operações comuns de leitura e gravação poderão utilizar o cliente Supabase diretamente no frontend, desde que estejam protegidas por políticas RLS adequadas.
 
-## 7.5. Hospedagem
+As operações privilegiadas deverão permanecer no servidor, sem exposição de chaves administrativas ao navegador.
+
+## 7.6. Hospedagem e infraestrutura
 
 - Frontend: Vercel.
-- Backend: serviço de hospedagem compatível com Node.js.
-- Banco de dados: Supabase.
+- Backend: serviço de hospedagem compatível com Node.js, quando necessário.
+- Banco de dados: Supabase PostgreSQL.
 - Arquivos: Supabase Storage.
 - Repositório: GitHub.
-- A aplicação deverá ser publicada via HTTPS, requisito para instalação e service workers em produção.
+- Publicação: HTTPS.
 
-## 7.6. PWA e funcionamento offline
+A aplicação deverá utilizar HTTPS em produção, requisito para o funcionamento dos service workers e instalação da PWA em navegadores compatíveis.
 
-O service worker deverá armazenar em cache o shell da aplicação e seus arquivos estáticos para permitir abrir a interface sem conexão. Dados privados de projetos e respostas autenticadas do Supabase não deverão ser armazenados no cache HTTP do service worker.
+## 7.7. Geração de imagens
 
-O manifesto deverá definir, no mínimo, o nome, o nome curto, a rota inicial, o modo de exibição, as cores do tema e ícones nos tamanhos exigidos pelos navegadores compatíveis.
+A funcionalidade de geração de imagens utilizará uma função de servidor hospedada na infraestrutura da Vercel.
 
-O armazenamento local durável será feito em IndexedDB. A cópia local de cada projeto deverá incluir o documento editável e, quando necessário para edição offline, os arquivos de imagem associados. O catálogo necessário para editar projetos baixados também deverá estar disponível localmente.
+A implementação de produção utiliza uma função em:
 
-Regras de funcionamento:
+`verdeforma/apps/web/api`
 
-- O usuário deverá ter iniciado uma sessão online antes de ficar sem conexão. Para continuar um projeto existente offline, deverá tê-lo aberto ou baixado enquanto estava online; projetos novos poderão ser criados offline se o catálogo necessário estiver disponível localmente.
-- Projetos criados ou alterados offline deverão ser salvos primeiro no dispositivo e identificados como pendentes de sincronização; o envio de fotografias para o Supabase Storage também ficará pendente.
-- Ao iniciar a aplicação e quando a conexão voltar, a aplicação deverá tentar sincronizar a fila pendente. A interface deverá continuar a funcionar mesmo se a sincronização falhar, sem apresentar o conteúdo local como sincronizado.
-- A sincronização deverá ser idempotente para evitar duplicar projetos ou uploads ao repetir tentativas. Não deverá depender exclusivamente da API Background Sync, que não tem suporte uniforme nos navegadores.
-- Se o projeto na nuvem tiver sido alterado desde a última cópia local, a aplicação deverá preservar as duas versões e pedir ao usuário para resolver o conflito; não deverá sobrescrever alterações silenciosamente.
-- A aplicação deverá informar quando houver alterações locais pendentes e oferecer uma ação explícita para tentar sincronizar novamente.
-- A autenticação, o cadastro, a recuperação de senha e o primeiro download de um projeto exigem conexão. O acesso offline limita-se a dados já armazenados localmente para a conta autenticada.
-- A aplicação deverá lidar com limites de armazenamento do dispositivo e falhas ao persistir dados, informando o usuário e evitando indicar que conteúdo não persistido foi salvo.
+Variáveis de ambiente necessárias no servidor:
+
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+
+As variáveis de autenticação pública do Supabase também poderão ser utilizadas com os nomes:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+As credenciais da Cloudflare deverão permanecer exclusivamente no ambiente de servidor, sem o prefixo `VITE_` e sem exposição no frontend.
+
+A função deverá validar a sessão do usuário antes de permitir operações que utilizem recursos protegidos.
+
+A geração de imagens será complementar ao editor e não constituirá dependência obrigatória para o funcionamento do MVP.
+
+**Observação sobre o repositório:** o diretório técnico existente poderá continuar com o nome `verdeforma/` até que uma eventual renomeação seja realizada no GitHub e na infraestrutura. Isso não altera o nome comercial do produto, que será Veranto.
+
+## 7.8. PWA e funcionamento offline
+
+O service worker deverá armazenar em cache o shell da aplicação e os arquivos estáticos necessários para permitir a abertura da interface sem conexão.
+
+Dados privados dos projetos e respostas autenticadas do Supabase não deverão ser armazenados no cache HTTP do service worker.
+
+O manifesto deverá definir:
+
+- Nome da aplicação.
+- Nome curto.
+- Descrição.
+- Rota inicial.
+- Modo de exibição.
+- Cor do tema.
+- Cor de fundo.
+- Ícones nos tamanhos exigidos pelos navegadores compatíveis.
+
+### Persistência local
+
+O armazenamento local durável será realizado por meio do IndexedDB.
+
+A cópia local de cada projeto deverá incluir:
+
+- Identificador do projeto.
+- Identificador da conta proprietária.
+- Nome.
+- Documento editável.
+- Dimensões do canvas.
+- Referências às imagens.
+- Imagens necessárias para edição offline.
+- Versão local do documento.
+- Versão remota utilizada como base.
+- Estado de sincronização.
+- Data da última alteração.
+
+O catálogo necessário para editar projetos baixados deverá estar disponível localmente, incluindo os dados e imagens dos elementos utilizados.
+
+### Regras de funcionamento offline
+
+1. O usuário deverá ter realizado autenticação online anteriormente. Para continuar um projeto existente offline, deverá tê-lo aberto ou baixado enquanto estava conectado.
+
+2. Projetos novos poderão ser criados offline, desde que o catálogo necessário esteja disponível localmente.
+
+3. Projetos criados ou alterados offline deverão ser persistidos primeiro no IndexedDB.
+
+4. Alterações locais deverão ser identificadas como pendentes de sincronização.
+
+5. O envio de fotografias e outros arquivos ao Supabase Storage também deverá ser registrado na fila de sincronização.
+
+6. Ao iniciar a aplicação e quando a conexão for restabelecida, o sistema deverá tentar processar a fila pendente.
+
+7. A sincronização deverá ser idempotente, utilizando identificadores estáveis para evitar duplicação de projetos e arquivos durante novas tentativas.
+
+8. O funcionamento não deverá depender exclusivamente da API Background Sync, devido às diferenças de suporte entre navegadores.
+
+9. Caso o projeto remoto tenha sido alterado desde a última sincronização, o sistema deverá preservar as versões local e remota e solicitar a resolução do conflito.
+
+10. Nenhuma versão deverá ser sobrescrita silenciosamente.
+
+11. A interface deverá informar sobre alterações pendentes e disponibilizar uma ação explícita para tentar sincronizar novamente.
+
+12. Cadastro, recuperação de senha, autenticação inicial e primeiro download de projetos exigirão conexão.
+
+13. O acesso offline ficará limitado aos dados previamente armazenados no dispositivo.
+
+14. A aplicação deverá lidar com limites de armazenamento, erros de persistência e falhas de rede, informando o usuário quando uma alteração não puder ser salva.
+
+15. A aplicação deverá considerar que os dados locais podem ser acessados por outras pessoas que tenham controle sobre o perfil do navegador utilizado.
 
 # 8. ESTRUTURA DO REPOSITÓRIO
 
-A estrutura sugerida é:
+A estrutura técnica sugerida será:
 
+```text
 verdeforma/
-- apps/
-  - web/
-    - public/
-      - icons/
-      - manifest.webmanifest
-    - src/
-      - components/
-      - features/
-        - editor/
-        - catalog/
-        - projects/
-        - auth/
-      - hooks/
-      - lib/
-        - offline/
-        - sync/
-      - routes/
-      - types/
-  - api/
-    - src/
-      - config/
-      - middleware/
-      - modules/
-      - server.ts
-- supabase/
-  - migrations/
-  - seed.sql
-- docs/
-  - arquitetura.md
-  - requisitos.md
-- README.md
+├── apps/
+│   ├── web/
+│   │   ├── api/
+│   │   ├── public/
+│   │   │   ├── icons/
+│   │   │   └── manifest.webmanifest
+│   │   ├── src/
+│   │   │   ├── components/
+│   │   │   ├── features/
+│   │   │   │   ├── editor/
+│   │   │   │   ├── catalog/
+│   │   │   │   ├── projects/
+│   │   │   │   └── auth/
+│   │   │   ├── hooks/
+│   │   │   ├── lib/
+│   │   │   │   ├── offline/
+│   │   │   │   ├── sync/
+│   │   │   │   └── supabase/
+│   │   │   ├── routes/
+│   │   │   ├── stores/
+│   │   │   ├── types/
+│   │   │   └── utils/
+│   │   └── package.json
+│   │
+│   └── api/
+│       └── src/
+│           ├── config/
+│           ├── middleware/
+│           ├── modules/
+│           └── server.ts
+│
+├── supabase/
+│   ├── migrations/
+│   └── seed.sql
+│
+├── docs/
+│   ├── arquitetura.md
+│   └── requisitos.md
+│
+├── README.md
+└── package.json
+```
 
-O frontend e o backend poderão compartilhar tipos e regras de validação conforme o projeto evoluir.
+O frontend e o backend poderão compartilhar tipos, interfaces e regras de validação conforme o projeto evoluir.
+
+A estrutura deverá ser ajustada de acordo com as necessidades reais de implementação, evitando a criação de módulos desnecessários.
 
 # 9. MODELO DE DADOS
 
 ## 9.1. Tabela profiles
 
+Armazenará informações complementares dos usuários.
+
 Campos sugeridos:
 
-- id.
-- name.
-- account_type.
-- created_at.
+- `id`: UUID associado ao identificador do usuário no Supabase Auth.
+- `name`: nome do usuário.
+- `account_type`: tipo de conta.
+- `created_at`: data de criação.
 
 O identificador deverá estar associado ao usuário autenticado.
 
 ## 9.2. Tabela plants
 
+Armazenará os dados do catálogo.
+
 Campos sugeridos:
 
-- id.
-- name.
-- scientific_name.
-- category.
-- image_path.
-- sunlight.
-- mature_size.
-- description.
+- `id`: identificador único.
+- `name`: nome popular.
+- `scientific_name`: nome científico.
+- `category`: categoria.
+- `image_path`: caminho da imagem no Storage.
+- `sunlight`: necessidade de iluminação.
+- `mature_size`: porte adulto aproximado.
+- `description`: descrição.
 
-Essa tabela armazenará os dados do catálogo.
+Os campos opcionais deverão aceitar valores nulos quando a informação não estiver disponível.
 
 ## 9.3. Tabela projects
 
+Armazenará os projetos dos usuários.
+
 Campos sugeridos:
 
-- id.
-- owner_id.
-- name.
-- original_image_path.
-- canvas_width.
-- canvas_height.
-- document_json.
-- document_version.
-- created_at.
-- updated_at.
+- `id`: identificador único.
+- `owner_id`: identificador do proprietário.
+- `name`: nome do projeto.
+- `original_image_path`: caminho da fotografia original.
+- `canvas_width`: largura do canvas.
+- `canvas_height`: altura do canvas.
+- `document_json`: documento da composição.
+- `document_version`: versão do documento.
+- `created_at`: data de criação.
+- `updated_at`: data da última atualização.
 
-O campo owner_id identificará o proprietário do projeto.
+O campo `owner_id` identificará o proprietário do projeto.
 
-O campo document_json armazenará a composição visual, incluindo os elementos posicionados no canvas.
+O campo `document_json` armazenará a composição visual, incluindo os elementos posicionados no canvas.
+
+A versão do documento deverá ser atualizada a cada gravação confirmada na nuvem.
 
 ## 9.4. Tabela project_versions
 
+Armazenará versões anteriores das composições, permitindo recuperação.
+
 Campos sugeridos:
 
-- id.
-- project_id.
-- version_number.
-- document_json.
-- created_at.
+- `id`: identificador único.
+- `project_id`: referência ao projeto.
+- `version_number`: número da versão.
+- `document_json`: documento armazenado.
+- `created_at`: data de criação.
 
 Essa tabela permitirá manter versões restauráveis das composições.
 
-No MVP, a tabela de versões poderá ser implementada posteriormente caso aumente muito a complexidade inicial.
+Sua implementação poderá ser adiada para uma evolução posterior, desde que o mecanismo de detecção e preservação de conflitos do MVP não dependa dela.
 
 ## 9.5. Estrutura da composição
 
@@ -601,23 +769,41 @@ Cada projeto deverá armazenar:
 - Data da última alteração.
 - Versão do formato dos dados.
 
-Na cópia local em IndexedDB, cada projeto também deverá manter metadados de sincronização, incluindo o identificador da conta proprietária, o identificador local, o estado de sincronização e a versão remota usada como base. Esses metadados locais não substituem as regras de acesso do Supabase.
+Na cópia local em IndexedDB, cada projeto também deverá manter metadados de sincronização:
+
+- Identificador da conta proprietária.
+- Identificador local.
+- Identificador remoto, quando existente.
+- Estado de sincronização.
+- Versão remota utilizada como base.
+- Data da última sincronização.
+- Registro das operações pendentes.
+
+Esses metadados locais não substituem as políticas de segurança do Supabase.
+
+### Estrutura de cada elemento
 
 Cada elemento deverá conter:
 
-- id.
-- plantId.
-- x.
-- y.
-- width.
-- height.
-- rotation.
-- zIndex.
-- locked.
+- `id`
+- `plantId`
+- `x`
+- `y`
+- `width`
+- `height`
+- `rotation`
+- `zIndex`
+- `locked`
 
-As coordenadas serão relativas à área de desenho, com origem no canto superior esquerdo.
+As coordenadas serão relativas à área de desenho, considerando a origem no canto superior esquerdo.
 
 As dimensões em pixels não deverão ser apresentadas como medidas físicas reais sem um processo de calibração.
+
+### Versionamento do documento
+
+O formato da composição deverá possuir uma versão própria, independente da versão de sincronização do projeto.
+
+Isso permitirá modificar a estrutura dos documentos futuramente sem comprometer projetos antigos.
 
 # 10. REGRAS DO EDITOR
 
@@ -625,108 +811,190 @@ As dimensões em pixels não deverão ser apresentadas como medidas físicas rea
 
 Quando o usuário selecionar uma planta no catálogo, ela deverá ser inserida no canvas em uma posição inicial visível.
 
+A dimensão inicial deverá considerar as proporções da imagem original.
+
 ## 10.2. Movimentação
 
-O usuário poderá arrastar o elemento com mouse ou toque.
+O usuário poderá arrastar o elemento utilizando mouse ou toque.
+
+A posição deverá ser atualizada conforme a interação e registrada no histórico de operações.
 
 ## 10.3. Redimensionamento
 
-O usuário poderá alterar o tamanho do elemento utilizando alças de transformação.
+O usuário poderá alterar as dimensões do elemento utilizando alças de transformação.
 
-A proporção deverá ser mantida por padrão.
+A proporção original deverá ser preservada por padrão.
 
 ## 10.4. Rotação
 
-O usuário poderá girar o elemento por meio de uma alça ou controle numérico.
+O usuário poderá girar o elemento por meio de uma alça de transformação ou controle numérico.
 
 ## 10.5. Duplicação
 
-O sistema criará uma cópia independente, com novo identificador.
+O sistema deverá criar uma cópia independente do elemento selecionado.
+
+A cópia deverá possuir:
+
+- Novo identificador.
+- Mesma referência de catálogo.
+- Mesmas dimensões.
+- Mesma rotação.
+- Nova posição inicial, evitando sobreposição completa.
 
 ## 10.6. Exclusão
 
 O usuário poderá excluir o elemento selecionado.
 
-## 10.7. Desfazer e refazer
+A operação deverá ser registrada no histórico para permitir desfazer a exclusão.
 
-As ações principais deverão ser registradas em um histórico.
+## 10.7. Camadas
+
+O usuário poderá alterar a ordem de sobreposição dos elementos.
+
+A ordem deverá ser preservada ao salvar e reabrir o projeto.
+
+## 10.8. Desfazer e refazer
+
+As principais operações deverão ser registradas em um histórico.
 
 O usuário poderá reverter operações e reaplicá-las.
 
-## 10.8. Salvamento
+O histórico deverá contemplar, no mínimo:
 
-O sistema deverá diferenciar claramente alterações salvas no dispositivo, pendentes de sincronização, sincronizadas com a nuvem e com erro.
+- Adição.
+- Movimentação.
+- Redimensionamento.
+- Rotação.
+- Duplicação.
+- Exclusão.
+- Reordenação das camadas.
 
-O salvamento local deverá ocorrer antes de confirmar que uma alteração foi persistida. O salvamento automático deverá utilizar um intervalo de espera após as alterações, evitando gravar em IndexedDB ou enviar uma requisição a cada movimento.
+## 10.9. Salvamento automático
 
-Quando houver conexão, as alterações serão sincronizadas com a nuvem; a interface só deverá marcar o projeto como sincronizado após a confirmação do Supabase. Falhas de rede não deverão descartar a cópia local nem a fila de sincronização.
+O sistema deverá diferenciar claramente:
+
+- Alterações em memória.
+- Alterações salvas localmente.
+- Alterações pendentes de sincronização.
+- Alterações sincronizadas.
+- Alterações com erro.
+
+O salvamento local deverá ocorrer antes de confirmar que uma alteração foi persistida.
+
+O salvamento automático deverá utilizar um intervalo de espera após as alterações (debounce), evitando gravações no IndexedDB a cada movimento do mouse.
+
+Quando houver conexão, as alterações poderão ser enviadas à nuvem após a persistência local.
+
+A interface só deverá marcar o projeto como sincronizado após a confirmação do Supabase.
+
+Falhas de rede não deverão descartar a cópia local nem a fila de sincronização.
 
 # 11. SEGURANÇA
 
-A segurança deverá ser considerada desde o início.
+A segurança deverá ser considerada desde o início do desenvolvimento.
 
 Medidas necessárias:
 
-- Utilizar autenticação.
-- Aplicar políticas RLS nas tabelas privadas.
-- Restringir o acesso aos projetos por proprietário ou permissão.
-- Proteger os arquivos enviados.
-- Validar tamanho e formato das imagens.
+- Utilizar autenticação por meio do Supabase Auth.
+- Aplicar políticas RLS em todas as tabelas que contenham dados privados.
+- Restringir o acesso aos projetos conforme o proprietário ou permissões explicitamente concedidas.
+- Proteger os arquivos enviados ao Supabase Storage.
+- Validar tamanho, formato e conteúdo dos arquivos.
 - Limitar dimensões e quantidade de uploads.
 - Não expor chaves privilegiadas no frontend.
 - Validar dados recebidos pelo backend.
-- Tratar erros de rede e falhas de salvamento.
+- Implementar tratamento de erros de rede e falhas de persistência.
 - Implementar exclusão adequada dos arquivos relacionados a projetos removidos.
 - Testar tentativas de acesso entre contas diferentes.
-- Associar os dados offline à conta proprietária e impedir que uma sessão acesse cópias locais de outra conta.
-- Ao sair da conta, informar se existem alterações pendentes e permitir sincronizá-las antes de remover ou manter os dados locais; nunca apagar alterações pendentes sem confirmação.
+- Associar os dados offline à conta proprietária.
+- Impedir que uma sessão utilize cópias locais pertencentes a outra conta.
+- Informar o usuário sobre alterações pendentes antes do encerramento da sessão.
+- Nunca apagar alterações pendentes sem confirmação.
 - Não armazenar tokens, credenciais ou respostas privadas no cache do service worker.
-- Considerar que dados em IndexedDB são acessíveis no dispositivo por quem controla o perfil do navegador; não armazenar segredos nesses dados.
+- Considerar que dados no IndexedDB podem ser acessados por pessoas que controlem o perfil do navegador.
+- Não armazenar segredos ou credenciais no IndexedDB.
+
+### 11.1. Segurança do Supabase
+
+As tabelas privadas deverão possuir políticas RLS que garantam que um usuário só possa consultar, modificar ou excluir os registros aos quais tenha autorização.
+
+Os buckets do Supabase Storage deverão possuir políticas equivalentes, impedindo acesso indevido às fotografias privadas.
+
+A chave administrativa (`service_role`) não deverá ser disponibilizada ao frontend.
+
+### 11.2. Segurança da sincronização
+
+O sistema deverá validar o proprietário dos projetos durante as operações de sincronização.
+
+Os identificadores locais não deverão ser considerados prova de propriedade.
+
+A versão remota utilizada como base deverá ser validada antes da atualização de um projeto, evitando sobrescritas concorrentes.
+
+### 11.3. Segurança dos uploads
+
+Os arquivos enviados deverão passar por validações de:
+
+- Tipo de arquivo.
+- Tamanho máximo.
+- Dimensões.
+- Extensão.
+- Formato efetivo do conteúdo.
+
+O sistema não deverá confiar exclusivamente no tipo MIME informado pelo navegador.
 
 # 12. PLANO DE DESENVOLVIMENTO DO MVP
 
-Estimativa: seis a oito semanas, trabalhando aproximadamente oito a doze horas por semana. O prazo poderá variar de acordo com a experiência e a complexidade encontrada.
+A estimativa original de seis a oito semanas é otimista para todas as funcionalidades descritas, especialmente para sincronização offline, resolução de conflitos e testes de segurança.
 
-## Semana 1 — Fundação
+Considerando uma dedicação de aproximadamente oito a doze horas semanais, recomenda-se trabalhar com uma estimativa inicial de doze a vinte semanas, sujeita a revisão conforme os resultados das primeiras implementações.
+
+## Etapa 1 — Fundação
 
 Atividades:
 
-- Criar o repositório.
+- Criar ou organizar o repositório.
 - Configurar React, TypeScript e Vite.
-- Configurar manifesto, ícones, service worker e estratégia de cache da PWA.
+- Configurar o manifesto da PWA.
+- Configurar ícones e service worker.
+- Implementar a estratégia de cache.
 - Criar o layout básico.
-- Implementar rotas.
+- Implementar as rotas.
 - Configurar Supabase.
 - Implementar autenticação.
 
-Entrega: aplicação navegável e instalável em navegadores compatíveis, com cadastro e login online.
+**Entrega:** aplicação navegável e instalável em navegadores compatíveis, com cadastro e login online.
 
-## Semana 2 — Dashboard e canvas inicial
+## Etapa 2 — Dashboard e criação de projetos
 
 Atividades:
 
 - Criar o dashboard.
 - Implementar cards de projetos.
-- Criar o fluxo "Novo projeto".
+- Implementar pesquisa.
+- Implementar ordenação.
+- Criar o fluxo de novo projeto.
 - Implementar upload da fotografia.
-- Exibir a fotografia no canvas.
+- Implementar criação sem fotografia.
+- Implementar carregamento inicial do canvas.
 
-Entrega: usuário consegue criar um projeto e abrir uma foto.
+**Entrega:** usuário consegue criar projetos e abrir fotografias no editor.
 
-## Semana 3 — Catálogo e interações
+## Etapa 3 — Catálogo e interações
 
 Atividades:
 
 - Criar catálogo inicial.
+- Implementar categorias.
 - Implementar pesquisa.
 - Adicionar plantas ao canvas.
 - Implementar movimentação.
 - Implementar redimensionamento.
 - Implementar rotação.
+- Adaptar interações para toque.
 
-Entrega: editor com elementos interativos.
+**Entrega:** editor com elementos interativos.
 
-## Semana 4 — Recursos de edição
+## Etapa 4 — Recursos de edição
 
 Atividades:
 
@@ -736,49 +1004,59 @@ Atividades:
 - Implementar camadas.
 - Implementar desfazer e refazer.
 - Criar painel de propriedades.
+- Implementar zoom.
+- Implementar exportação PNG.
 
-Entrega: editor funcional para composições básicas.
+**Entrega:** editor funcional para composições básicas.
 
-## Semana 5 — Persistência
+## Etapa 5 — Persistência e segurança
 
 Atividades:
 
 - Criar estrutura das tabelas.
-- Implementar gravação local dos projetos em IndexedDB.
-- Implementar fila de sincronização e envio de fotografias pendentes.
-- Implementar carregamento.
+- Configurar políticas RLS.
+- Configurar permissões do Storage.
+- Implementar gravação local em IndexedDB.
+- Implementar carregamento dos projetos.
 - Implementar salvamento automático.
-- Implementar detecção e resolução explícita de conflitos.
-- Configurar políticas de acesso.
-- Testar recuperação dos projetos online e offline.
+- Implementar fila de sincronização.
+- Implementar envio de fotografias pendentes.
+- Implementar identificação de conflitos.
+- Implementar resolução explícita de conflitos.
 
-Entrega: projetos persistentes no dispositivo e na nuvem, com sincronização protegida.
+**Entrega:** projetos persistentes localmente e na nuvem, com sincronização protegida.
 
-## Semana 6 — Exportação e responsividade
+## Etapa 6 — PWA e funcionamento offline
 
 Atividades:
 
-- Implementar exportação PNG.
-- Adaptar o editor para telas menores.
-- Melhorar a navegação por toque.
-- Implementar estados de erro e carregamento.
-- Validar instalação, abertura offline e atualização da PWA.
+- Implementar abertura offline.
+- Implementar carregamento do catálogo local.
+- Implementar edição offline.
+- Implementar criação de projetos offline.
+- Implementar persistência das fotografias.
+- Implementar retomada da fila após reabrir a aplicação.
+- Implementar estados de conexão e sincronização.
+- Tratar limites de armazenamento.
+- Testar diferentes cenários de desconexão.
 
-Entrega: primeira versão utilizável em desktop e celular, instalada e com edição offline.
+**Entrega:** aplicação capaz de preservar e editar projetos offline.
 
-## Semanas 7 e 8 — Testes e publicação
+## Etapa 7 — Testes e publicação
 
 Atividades:
 
 - Testar os fluxos principais.
 - Corrigir erros.
 - Validar permissões.
+- Testar isolamento entre contas.
 - Testar diferentes navegadores.
+- Testar dispositivos móveis.
 - Publicar frontend e backend.
 - Criar documentação.
 - Preparar projetos de demonstração.
 
-Entrega: MVP publicado para testes com usuários.
+**Entrega:** MVP publicado para testes com usuários.
 
 # 13. CRITÉRIOS DE ACEITAÇÃO
 
@@ -787,33 +1065,44 @@ O MVP será considerado funcional quando:
 1. O usuário conseguir criar uma conta e entrar.
 2. O dashboard exibir os projetos existentes.
 3. O botão "Novo projeto" iniciar corretamente a criação.
-4. O usuário conseguir enviar uma foto ou iniciar sem imagem.
+4. O usuário conseguir enviar uma fotografia ou iniciar sem imagem.
 5. O catálogo permitir localizar e inserir plantas.
 6. Os elementos puderem ser movidos, redimensionados e girados.
 7. O usuário conseguir duplicar e excluir elementos.
 8. Desfazer e refazer funcionarem para as operações principais.
 9. Os projetos puderem ser salvos e reabertos.
-10. O usuário conseguir exportar uma imagem.
+10. O usuário conseguir exportar uma imagem PNG.
 11. Os projetos privados não puderem ser acessados por usuários não autorizados.
-12. A interface funcionar em desktop e celular.
-13. A PWA puder ser instalada em navegadores compatíveis e abrir seu shell sem conexão.
-14. Um projeto previamente baixado puder ser editado offline e um projeto novo puder ser criado offline quando o catálogo necessário estiver disponível, com alterações e imagens preservadas localmente.
-15. Alterações offline forem sincronizadas ao restabelecer a conexão, com estado visível e sem duplicação.
-16. Conflitos entre cópia local e remota forem sinalizados e resolvidos sem sobrescrita silenciosa.
+12. A interface funcionar em desktop e dispositivos móveis.
+13. A PWA puder ser instalada em navegadores compatíveis.
+14. O shell da aplicação puder ser aberto sem conexão.
+15. Um projeto previamente baixado puder ser editado offline.
+16. Um projeto novo puder ser criado offline quando o catálogo necessário estiver disponível.
+17. As alterações e imagens forem preservadas localmente.
+18. Alterações offline forem sincronizadas ao restabelecer a conexão.
+19. A sincronização não produzir projetos ou arquivos duplicados.
+20. Os estados de sincronização forem apresentados corretamente.
+21. Conflitos entre cópias locais e remotas forem identificados.
+22. As versões conflitantes forem preservadas até a resolução explícita.
+23. Falhas de armazenamento forem comunicadas ao usuário.
+24. O encerramento da sessão não provocar perda silenciosa de alterações pendentes.
 
 # 14. TESTES
 
-## Testes unitários
+## 14.1. Testes unitários
 
 Validar:
 
-- Operações de composição.
+- Operações da composição.
 - Transformações dos elementos.
+- Cálculo de posições.
 - Histórico.
 - Validação dos dados.
 - Limites das dimensões.
+- Identificação de alterações.
+- Controle de versões.
 
-## Testes de componentes
+## 14.2. Testes de componentes
 
 Validar:
 
@@ -822,9 +1111,12 @@ Validar:
 - Pesquisa.
 - Catálogo.
 - Painel de propriedades.
-- Estados de carregamento e erro.
+- Controles do editor.
+- Estados de carregamento.
+- Estados de erro.
+- Indicadores de sincronização.
 
-## Testes de integração
+## 14.3. Testes de integração
 
 Validar:
 
@@ -832,39 +1124,54 @@ Validar:
 - Salvamento.
 - Carregamento.
 - Exportação.
-- Integração com banco de dados.
-- Persistência local e retomada da fila após fechar e reabrir a aplicação.
-- Sincronização repetida sem duplicar projetos ou arquivos.
-- Tratamento de falha de rede e de limites de armazenamento.
-- Resolução de conflito entre cópias local e remota.
+- Integração com o banco de dados.
+- Persistência local.
+- Recuperação após fechar e reabrir a aplicação.
+- Retomada da fila de sincronização.
+- Sincronização repetida sem duplicação.
+- Tratamento de falhas de rede.
+- Tratamento de limites de armazenamento.
+- Resolução de conflitos entre cópias local e remota.
 
-## Testes de segurança
+## 14.4. Testes de segurança
 
-Validar se um usuário consegue acessar somente os projetos autorizados.
+Validar:
 
-## Testes de ponta a ponta
+- Isolamento entre usuários.
+- Políticas RLS.
+- Permissões do Storage.
+- Proteção das operações privilegiadas.
+- Validação de uploads.
+- Proteção dos dados locais entre sessões.
+- Ausência de credenciais administrativas no frontend.
 
-Fluxo principal:
+## 14.5. Testes de ponta a ponta
 
-Login → Dashboard → Novo projeto → Upload da foto → Adicionar plantas → Editar composição → Salvar → Reabrir → Exportar.
+**Fluxo principal:**
 
-Fluxo offline:
+Login → Dashboard → Novo projeto → Upload da fotografia → Adicionar plantas → Editar composição → Salvar → Reabrir → Exportar.
 
-Login online → Abrir projeto → Ficar sem conexão → Editar e salvar localmente → Fechar e reabrir a aplicação offline → Reconectar → Sincronizar → Confirmar o projeto atualizado na nuvem.
+**Fluxo offline:**
+
+Login online → Abrir projeto → Desconectar → Editar e salvar localmente → Fechar e reabrir a aplicação offline → Reconectar → Sincronizar → Confirmar o projeto atualizado na nuvem.
+
+**Fluxo de conflito:**
+
+Abrir projeto em dois dispositivos → Alterar o mesmo projeto em ambos → Sincronizar uma das versões → Tentar sincronizar a outra → Identificar o conflito → Preservar as duas versões → Solicitar resolução.
 
 # 15. FUNCIONALIDADES FUTURAS
 
 ## Fase 2 — Inteligência artificial
 
-A IA poderá receber a fotografia original e a composição como referência para gerar uma visualização realista.
+A inteligência artificial poderá receber a fotografia original e a composição como referência para gerar uma visualização realista.
 
-A saída será uma imagem de apresentação, enquanto os elementos originais continuarão disponíveis para edição.
+A saída será uma imagem de apresentação, enquanto os elementos originais continuarão disponíveis para edição manual.
 
-A integração deverá ocorrer pelo backend, mantendo as chaves da API protegidas e controlando custos e limites de utilização.
+A integração deverá ocorrer pelo backend, mantendo as chaves das APIs protegidas e controlando custos, limites de utilização e permissões.
 
 ## Fase 3 — Orçamento
 
-O sistema poderá gerar uma lista de materiais com:
+O sistema poderá gerar uma lista de materiais contendo:
 
 - Plantas utilizadas.
 - Quantidades.
@@ -874,14 +1181,14 @@ O sistema poderá gerar uma lista de materiais com:
 - Substrato.
 - Outros materiais.
 
-Os valores deverão ser identificados como estimativas quando não vierem de fornecedores com preços atualizados.
+Os valores deverão ser identificados como estimativas quando não forem obtidos de fornecedores com preços atualizados.
 
 ## Fase 4 — Ferramentas profissionais
 
 Possíveis recursos:
 
 - Cadastro de clientes.
-- Projetos por cliente.
+- Projetos organizados por cliente.
 - Identidade visual do profissional.
 - Relatórios.
 - Exportação de PDF.
@@ -902,63 +1209,72 @@ Esses recursos exigirão validações adicionais para evitar apresentar estimati
 
 # 16. RISCOS DO PROJETO
 
-## Escopo excessivo
+## 16.1. Escopo excessivo
 
-Risco: tentar desenvolver editor, IA, orçamento e marketplace simultaneamente.
+**Risco:** tentar desenvolver editor, inteligência artificial, orçamento e ferramentas profissionais simultaneamente.
 
-Mitigação: entregar primeiro o editor funcional.
+**Mitigação:** priorizar a entrega do editor visual funcional e dos recursos essenciais do MVP.
 
-## Perda de alterações
+## 16.2. Perda de alterações
 
-Risco: falhas de rede, encerramento da aplicação ou falta de espaço no dispositivo durante o salvamento ou a sincronização.
+**Risco:** falhas de rede, encerramento da aplicação ou falta de espaço no dispositivo durante o salvamento ou sincronização.
 
-Mitigação: gravar localmente antes de confirmar, manter fila persistente, indicar estados de sincronização e informar falhas de armazenamento.
+**Mitigação:** persistir localmente antes de confirmar o salvamento, manter fila persistente, indicar estados de sincronização e informar falhas de armazenamento.
 
-## Conflitos de sincronização
+## 16.3. Conflitos de sincronização
 
-Risco: o mesmo projeto ser alterado em mais de um dispositivo antes da sincronização.
+**Risco:** o mesmo projeto ser alterado em mais de um dispositivo antes da sincronização.
 
-Mitigação: detectar divergência pela versão remota usada como base, preservar as duas cópias e solicitar resolução explícita.
+**Mitigação:** detectar divergências utilizando controle de versão, preservar as duas cópias e solicitar resolução explícita.
 
-## Dados locais no dispositivo
+## 16.4. Dados locais no dispositivo
 
-Risco: outras pessoas com acesso ao mesmo perfil do navegador visualizarem projetos armazenados localmente.
+**Risco:** outras pessoas com acesso ao mesmo perfil do navegador visualizarem projetos armazenados localmente.
 
-Mitigação: associar registros à conta, isolar dados entre sessões, oferecer remoção local segura após sincronização e informar sobre o armazenamento no dispositivo.
+**Mitigação:** associar registros à conta proprietária, isolar dados entre sessões, oferecer remoção local segura após sincronização e informar sobre o armazenamento no dispositivo.
 
-## Problemas de desempenho
+## 16.5. Problemas de desempenho
 
-Risco: lentidão com imagens grandes ou muitos elementos.
+**Risco:** lentidão causada por imagens grandes ou grande quantidade de elementos.
 
-Mitigação: limitar dimensões de upload, otimizar imagens e testar o desempenho.
+**Mitigação:** limitar dimensões de upload, otimizar imagens, controlar o número de elementos renderizados e realizar testes de desempenho.
 
-## Falhas de segurança
+## 16.6. Falhas de segurança
 
-Risco: acesso indevido a projetos de outros usuários.
+**Risco:** acesso indevido a projetos de outros usuários.
 
-Mitigação: políticas RLS, validações no servidor e testes entre contas.
+**Mitigação:** políticas RLS, validações no servidor, permissões adequadas no Storage e testes de isolamento entre contas.
 
-## Interpretação incorreta do resultado
+## 16.7. Interpretação incorreta do resultado
 
-Risco: o usuário acreditar que a composição representa medidas físicas exatas.
+**Risco:** o usuário acreditar que a composição representa medidas físicas exatas.
 
-Mitigação: identificar o projeto como visual e oferecer calibração apenas quando implementada.
+**Mitigação:** identificar o projeto como representação visual e disponibilizar ferramentas de calibração somente quando implementadas e validadas.
+
+## 16.8. Problemas de armazenamento
+
+**Risco:** o dispositivo atingir seu limite de armazenamento ou remover dados locais por pressão de espaço.
+
+**Mitigação:** monitorar a disponibilidade de armazenamento quando possível, tratar falhas de gravação, informar o usuário e orientar a sincronização dos projetos pendentes.
 
 # 17. MÉTRICAS DE VALIDAÇÃO
 
-Para validar o produto, acompanhar:
+Para validar o produto, deverão ser acompanhadas as seguintes métricas:
 
 - Quantidade de usuários que criam o primeiro projeto.
 - Tempo necessário para adicionar três plantas.
 - Percentual de projetos salvos com sucesso.
 - Percentual de projetos reabertos sem perda de dados.
 - Quantidade de exportações.
+- Quantidade de projetos criados.
+- Taxa de falha de sincronização.
+- Quantidade de conflitos identificados.
 - Principais dificuldades relatadas.
 - Frequência de retorno dos usuários.
 
-Recomenda-se realizar os primeiros testes com cinco pessoas interessadas em jardinagem e dois ou três profissionais.
+Recomenda-se realizar os primeiros testes com cinco pessoas interessadas em jardinagem e dois ou três profissionais de paisagismo.
 
-O objetivo é observar se conseguem concluir as tarefas principais sem ajuda.
+O objetivo será observar se os participantes conseguem concluir as tarefas principais sem auxílio.
 
 # 18. DEFINIÇÃO DE SUCESSO
 
@@ -975,39 +1291,45 @@ O MVP será considerado pronto para validação quando um usuário conseguir:
 9. Reabrir a composição.
 10. Exportar o resultado.
 
-Esse fluxo representa o valor central do VerdeForma.
+Além desse fluxo principal, a persistência offline e a sincronização deverão cumprir os critérios de aceitação definidos neste documento.
+
+Esse conjunto representa o valor central do Veranto.
 
 # 19. DECISÕES FINAIS
 
-- Nome do produto: VerdeForma.
-- Público: usuários domésticos e profissionais.
-- Página inicial: dashboard de projetos.
-- Ação principal: botão "+ Novo projeto".
-- Principal diferencial: editor visual com elementos arrastáveis e redimensionáveis.
-- Frontend: React + TypeScript + Vite.
-- Distribuição: PWA instalável com service worker e manifesto.
-- Funcionamento offline: projetos e imagens previamente carregados persistidos em IndexedDB, com fila de sincronização.
-- Canvas: React Konva.
-- Estado: Zustand.
-- Backend: Node.js + Express quando necessário.
-- Banco de dados: Supabase PostgreSQL.
-- Autenticação: Supabase Auth.
-- Arquivos: Supabase Storage.
-- Hospedagem: Vercel para o frontend e serviço Node.js para a API.
-- A geração de imagens em produção usa uma função Vercel em `verdeforma/apps/web/api`; configure `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` como variáveis de ambiente do servidor, sem prefixo `VITE_`.
-- A função também precisa de `SUPABASE_URL` e `SUPABASE_ANON_KEY` para validar a sessão; as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` também são aceitas.
-- Sincronização: Supabase como armazenamento remoto; IndexedDB como cópia local de trabalho.
-- Primeira versão: sem dependência obrigatória de IA.
-- Próxima evolução: geração realista com IA, orçamento e ferramentas profissionais.
+- **Nome do produto:** Veranto.
+- **Público:** usuários domésticos e profissionais de paisagismo.
+- **Página inicial:** dashboard de projetos.
+- **Ação principal:** botão "+ Novo projeto".
+- **Principal diferencial:** editor visual com elementos arrastáveis, redimensionáveis e rotacionáveis.
+- **Frontend:** React + TypeScript + Vite.
+- **Distribuição:** PWA instalável com service worker e manifesto.
+- **Funcionamento offline:** projetos e imagens previamente carregados persistidos em IndexedDB, com fila de sincronização.
+- **Canvas:** React Konva.
+- **Gerenciamento de estado:** Zustand.
+- **Backend:** Node.js + Express, quando necessário.
+- **Banco de dados:** Supabase PostgreSQL.
+- **Autenticação:** Supabase Auth.
+- **Arquivos:** Supabase Storage.
+- **Hospedagem:** Vercel para frontend e funções de servidor; serviço Node.js para a API, quando necessário.
+- **Repositório:** estrutura monorepo existente, com possibilidade de renomeação futura.
+- **Geração de imagens:** função de servidor integrada à Cloudflare, com credenciais protegidas por variáveis de ambiente.
+- **Sincronização:** Supabase como armazenamento remoto e IndexedDB como cópia local de trabalho.
+- **Primeira versão:** sem dependência obrigatória de inteligência artificial.
+- **Próximas evoluções:** geração realista com IA, orçamento e ferramentas profissionais.
 
 ## CONCLUSÃO
 
-O VerdeForma será uma plataforma de paisagismo visual cujo objetivo é permitir que qualquer pessoa planeje um jardim de forma intuitiva e que profissionais criem apresentações iniciais para seus clientes.
+O Veranto será uma plataforma de paisagismo visual cujo objetivo é permitir que qualquer pessoa planeje um jardim de forma intuitiva e que profissionais desenvolvam apresentações iniciais para seus clientes.
 
-O dashboard organizará os projetos e facilitará a criação de novos. O editor permitirá montar composições sobre fotografias reais, controlando individualmente cada elemento.
+O dashboard organizará os projetos e facilitará a criação de novas composições. O editor permitirá montar projetos sobre fotografias reais, controlando individualmente cada elemento.
 
-A prioridade é entregar uma experiência confiável de criação, edição, salvamento offline, sincronização e exportação. A PWA deverá preservar o trabalho no dispositivo quando a rede falhar, comunicar claramente o estado de sincronização e evitar conflitos com sobrescritas silenciosas. A partir dessa base, será possível acrescentar recursos de inteligência artificial e planejamento sem comprometer a simplicidade do produto inicial.
+A prioridade será entregar uma experiência confiável de criação, edição, salvamento offline, sincronização e exportação.
 
-**Primeiro marco de desenvolvimento:** construir o dashboard, o fluxo de criação de projeto e um canvas capaz de receber uma fotografia. Em seguida, implementar o catálogo e as ferramentas de edição.
+A PWA deverá preservar o trabalho no dispositivo quando a conexão falhar, comunicar claramente o estado de sincronização e evitar conflitos com sobrescritas silenciosas.
 
-Esse será o núcleo funcional do VerdeForma e a base para sua evolução como produto comercial e projeto de portfólio Full Stack.
+A partir dessa base, será possível acrescentar recursos de inteligência artificial, orçamento e planejamento técnico sem comprometer a simplicidade do produto inicial.
+
+**Primeiro marco de desenvolvimento:** construir o dashboard, o fluxo de criação de projetos e um canvas capaz de receber uma fotografia. Em seguida, implementar o catálogo e as ferramentas de edição.
+
+Esse será o núcleo funcional do Veranto e a base para sua evolução como produto comercial e projeto de portfólio Full Stack.
